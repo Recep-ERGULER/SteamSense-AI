@@ -1,0 +1,8 @@
+# SteamSense AI arayüz teması (açık tema). Ayrıntılı stiller: src/ui_theme.py
+[theme]
+base = "light"
+primaryColor = "#0F1115"
+backgroundColor = "#F4F5F7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#0F1115"
+font = "sans serif"

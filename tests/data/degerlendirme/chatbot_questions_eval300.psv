@@ -1,0 +1,303 @@
+# SteamSense AI: ikinci, bağımsız 300 soruluk değerlendirme seti (otomatik üretildi)
+# scripts/chatbot/generate_eval_questions.py — kuralları ayarlarken kullanmayın.
+# Biçim: soru|intent(ler)|segment|dönem|duygu|konu|oyun|kategori|önceki soru (varsa)
+Hangi oyunlar analiz edildi?|project_info|||||nms|proje
+Veri setini nereden elde ettiniz?|project_info|||||nms|proje
+Yorumlar hangi dilde yazılmış?|project_info|||||nms|proje
+Ne tür sorular sorabilirim?|help|||||nms|sohbet
+Tamamdır, teşekkür ederim|thanks/acknowledge/goodbye|||||nms|sohbet
+Modelin doğruluk oranı nedir?|fallback/unclassified_analysis/project_info/help/method_info||||||kapsam_disi
+Hangi derin öğrenme modelini kullandınız?|fallback/unclassified_analysis/project_info/help/method_info||||||kapsam_disi
+Veri dengesiz miydi?|fallback/unclassified_analysis/project_info/help/method_info||||||kapsam_disi
+Sonuçlarınızın istatistiksel anlamlılığını nasıl test ettiniz?|fallback/unclassified_analysis/project_info/help/method_info||||||kapsam_disi
+Neden Türkçe yorumları kullanmadınız?|fallback/unclassified_analysis/project_info/help/method_info||||||kapsam_disi
+Shadow of the Erdtree oyuncuları memnun etti mi?|overall_sentiment||||-|eldenring|guncelleme_adi
+No Man's Sky için tavsiye oranı nedir?|overall_sentiment||||-|nms|duygu
+Shockwave oyuncuları memnun etti mi?|overall_sentiment||||-|apex|guncelleme_adi
+NMS'de olumsuz yorumların ana nedenleri neler?|top_complaints|||||nms|konu
+Dota'da oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||dota2|grup
+Dota 2 için incelenen güncellemenin adı ne?|project_info|||||dota2|proje
+Worlds Part I oyuncuları memnun etti mi?|overall_sentiment||||-|nms|guncelleme_adi
+Dota 2'de orta grubun görüşü ne?|segment_sentiment|medium||||dota2|grup
+Counter-Strike 2'de kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|cs2|sayi
+NMS'de kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|nms|sayi
+Counter-Strike 2'de grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|cs2|konu
+Helldivers 2'de oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||helldivers2|grup
+Cyberpunk 2077'de orta grubun görüşü ne?|segment_sentiment|medium||||cyberpunk2077|grup
+PUBG: Battlegrounds'ta oyuncular neden memnun?|topic_analysis|||pos||pubg|konu
+Elden Ring için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||eldenring|grup
+PUBG'de yorumların ne kadarı olumlu?|overall_sentiment||||-|pubg|duygu
+Elden Ring'de grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|eldenring|konu
+HD2'de güncellemenin etkisi ne oldu?|before_after/comparison_report|||||helldivers2|donem
+CS2'de en memnun oyuncu grubu hangisi?|segment_comparison|||||cs2|grup
+Patch 7 oyuncuları memnun etti mi?|overall_sentiment||||-|bg3|guncelleme_adi
+Crownfall sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||dota2|guncelleme_adi
+Dota 2'de yorumların ne kadarı olumlu?|overall_sentiment||||-|dota2|duygu
+No Man's Sky'da performans sorunları ne kadar yaygın?|topic_analysis/top_complaints||||perf|nms|konu
+CS2'de güncellemenin etkisi ne oldu?|before_after/comparison_report|||||cs2|donem
+HD2'de güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||helldivers2|donem
+Dota'da genel memnuniyet ne düzeyde?|overall_sentiment||||-|dota2|duygu
+CS2'de az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||cs2|grup
+CS2'de grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|cs2|konu
+Counter-Strike 2'de performans sorunları ne kadar yaygın?|topic_analysis/top_complaints||||perf|cs2|konu
+Apex'te bug ile ilgili iki yorum göster|example_reviews||||bugs|apex|ornek
+CS2'de oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||cs2|konu
+Elden Ring'de genel memnuniyet ne düzeyde?|overall_sentiment||||-|eldenring|duygu
+BG3'te oyuncular neden memnun?|topic_analysis|||pos||bg3|konu
+No Man's Sky için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||nms|donem
+PUBG'de veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|pubg|sayi
+Elden Ring'de yorumların ne kadarı olumlu?|overall_sentiment||||-|eldenring|duygu
+CS2'de kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|cs2|sayi
+Rust'ta orta grubun görüşü ne?|segment_sentiment|medium||||rust|grup
+Rust'ta oyuncular neden memnun?|topic_analysis|||pos||rust|konu
+Dota'da oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||dota2|grup
+CS2'de oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||cs2|grup
+No Man's Sky'da oyuncular neden memnun?|topic_analysis|||pos||nms|konu
+Cyberpunk'ta en memnun oyuncu grubu hangisi?|segment_comparison|||||cyberpunk2077|grup
+Apex Legends'ta oyuncular neden memnun?|topic_analysis|||pos||apex|konu
+PUBG: Battlegrounds'ta güncellemenin etkisi ne oldu?|before_after/comparison_report|||||pubg|donem
+Elden Ring'de oyuncular neden memnun?|topic_analysis|||pos||eldenring|konu
+Baldur's Gate 3'te olumsuz yorumların ana nedenleri neler?|top_complaints|||||bg3|konu
+Elden Ring'de olumsuz yorumların ana nedenleri neler?|top_complaints|||||eldenring|konu
+Rust için tavsiye oranı nedir?|overall_sentiment||||-|rust|duygu
+Baldur's Gate 3'te oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||bg3|grup
+PUBG: Battlegrounds'ta güncelleme memnuniyeti düşürdü mü?|before_after/comparison_report|||||pubg|donem
+PUBG için incelenen güncellemenin adı ne?|project_info|||||pubg|proje
+Counter-Strike 2'de yorumların ne kadarı olumlu?|overall_sentiment||||-|cs2|duygu
+Counter-Strike 2'de az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||cs2|grup
+Shockwave sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||apex|guncelleme_adi
+Dota 2'de olumsuz yorumların ana nedenleri neler?|top_complaints|||||dota2|konu
+Update 2.2 oyuncuları memnun etti mi?|overall_sentiment||||-|cyberpunk2077|guncelleme_adi
+Update 32.1 oyuncuları memnun etti mi?|overall_sentiment||||-|pubg|guncelleme_adi
+CS2'de orta grubun görüşü ne?|segment_sentiment|medium||||cs2|grup
+HD2'de güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|helldivers2|sayi
+Helldivers 2'de bug ile ilgili iki yorum göster|example_reviews||||bugs|helldivers2|ornek
+Baldur's Gate 3'te performans sorunları ne kadar yaygın?|topic_analysis/top_complaints||||perf|bg3|konu
+Rust'ta oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||rust|grup
+PUBG: Battlegrounds'ta genel memnuniyet ne düzeyde?|overall_sentiment||||-|pubg|duygu
+No Man's Sky'da güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||nms|donem
+NMS'de oyuncular neden memnun?|topic_analysis|||pos||nms|konu
+Elden Ring'de güncellemenin etkisi ne oldu?|before_after/comparison_report|||||eldenring|donem
+Counter-Strike 2'de en memnun oyuncu grubu hangisi?|segment_comparison|||||cs2|grup
+HD2'de yorumların ne kadarı olumlu?|overall_sentiment||||-|helldivers2|duygu
+Dota 2'de genel memnuniyet ne düzeyde?|overall_sentiment||||-|dota2|duygu
+Cyberpunk 2077 için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||cyberpunk2077|grup
+No Man's Sky'da veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|nms|sayi
+Apex'te oyuncular neden memnun?|topic_analysis|||pos||apex|konu
+CS2'de oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||cs2|grup
+Helldivers 2'de yorumların ne kadarı olumlu?|overall_sentiment||||-|helldivers2|duygu
+Rust'ta veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|rust|sayi
+Apex için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||apex|donem
+World Update 2.0 sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||rust|guncelleme_adi
+Apex'te orta grubun görüşü ne?|segment_sentiment|medium||||apex|grup
+Apex'te oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||apex|grup
+Rust için incelenen güncellemenin adı ne?|project_info|||||rust|proje
+Dota 2'de güncellemenin etkisi ne oldu?|before_after/comparison_report|||||dota2|donem
+No Man's Sky'da güncelleme memnuniyeti düşürdü mü?|before_after/comparison_report|||||nms|donem
+Dota 2 için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||dota2|ornek
+NMS'de en memnun oyuncu grubu hangisi?|segment_comparison|||||nms|grup
+Elden Ring'de kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|eldenring|sayi
+Helldivers 2 için incelenen güncellemenin adı ne?|project_info|||||helldivers2|proje
+PUBG için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||pubg|donem
+HD2'de oyuncular neden memnun?|topic_analysis|||pos||helldivers2|konu
+Cyberpunk'ta veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|cyberpunk2077|sayi
+Rust için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||rust|donem
+Baldur's Gate 3'te genel memnuniyet ne düzeyde?|overall_sentiment||||-|bg3|duygu
+BG3 için incelenen güncellemenin adı ne?|project_info|||||bg3|proje
+Rust'ta olumsuz yorumların ana nedenleri neler?|top_complaints|||||rust|konu
+Counter-Strike 2'de oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||cs2|grup
+Apex Legends için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||apex|grup
+No Man's Sky'da en memnun oyuncu grubu hangisi?|segment_comparison|||||nms|grup
+Helldivers 2 için tavsiye oranı nedir?|overall_sentiment||||-|helldivers2|duygu
+Cyberpunk 2077'de bug ile ilgili iki yorum göster|example_reviews||||bugs|cyberpunk2077|ornek
+NMS için toplamda kaç değerlendirme var?|review_count|-|-|-|-|nms|sayi
+Counter-Strike 2'de güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||cs2|donem
+Counter-Strike 2 için toplamda kaç değerlendirme var?|review_count|-|-|-|-|cs2|sayi
+Helldivers 2'de en memnun oyuncu grubu hangisi?|segment_comparison|||||helldivers2|grup
+Elden Ring'de performans sorunları ne kadar yaygın?|topic_analysis/top_complaints||||perf|eldenring|konu
+Counter-Strike 2'de güncellemenin etkisi ne oldu?|before_after/comparison_report|||||cs2|donem
+Helldivers 2'de grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|helldivers2|konu
+BG3'te güncelleme memnuniyeti düşürdü mü?|before_after/comparison_report|||||bg3|donem
+Baldur's Gate 3'te en memnun oyuncu grubu hangisi?|segment_comparison|||||bg3|grup
+Rust'ta kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|rust|sayi
+The Armory oyuncuları memnun etti mi?|overall_sentiment||||-|cs2|guncelleme_adi
+Apex'te en memnun oyuncu grubu hangisi?|segment_comparison|||||apex|grup
+Elden Ring'de oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||eldenring|konu
+Helldivers 2'de oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||helldivers2|konu
+PUBG'de az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||pubg|grup
+HD2'de grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|helldivers2|konu
+Elden Ring'de oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||eldenring|grup
+Dota'da güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||dota2|donem
+Apex Legends'ta güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||apex|donem
+NMS için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||nms|ornek
+Rust'ta grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|rust|konu
+Apex Legends'ta güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|apex|sayi
+Dota 2 için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||dota2|donem
+HD2'de oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||helldivers2|konu
+Cyberpunk 2077'de oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||cyberpunk2077|grup
+Apex'te oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||apex|grup
+PUBG'de kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|pubg|sayi
+Apex Legends'ta oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||apex|grup
+Dota'da performans sorunları ne kadar yaygın?|topic_analysis/top_complaints||||perf|dota2|konu
+Cyberpunk'ta güncellemenin etkisi ne oldu?|before_after/comparison_report|||||cyberpunk2077|donem
+Counter-Strike 2'de olumsuz yorumların ana nedenleri neler?|top_complaints|||||cs2|konu
+Crownfall oyuncuları memnun etti mi?|overall_sentiment||||-|dota2|guncelleme_adi
+Shadow of the Erdtree sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||eldenring|guncelleme_adi
+Helldivers 2'de kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|helldivers2|sayi
+Apex'te performans sorunları ne kadar yaygın?|topic_analysis/top_complaints||||perf|apex|konu
+Dota'da bug ile ilgili iki yorum göster|example_reviews||||bugs|dota2|ornek
+World Update 2.0 oyuncuları memnun etti mi?|overall_sentiment||||-|rust|guncelleme_adi
+Apex Legends'ta oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||apex|konu
+Baldur's Gate 3'te oyuncular neden memnun?|topic_analysis|||pos||bg3|konu
+BG3'te orta grubun görüşü ne?|segment_sentiment|medium||||bg3|grup
+Baldur's Gate 3'te oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||bg3|grup
+Cyberpunk'ta orta grubun görüşü ne?|segment_sentiment|medium||||cyberpunk2077|grup
+Counter-Strike 2'de oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||cs2|konu
+Helldivers 2'de güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||helldivers2|donem
+Apex Legends için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||apex|donem
+Dota 2'de kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|dota2|sayi
+Apex'te genel memnuniyet ne düzeyde?|overall_sentiment||||-|apex|duygu
+Elden Ring'de veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|eldenring|sayi
+Apex için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||apex|ornek
+Baldur's Gate 3'te bug ile ilgili iki yorum göster|example_reviews||||bugs|bg3|ornek
+Baldur's Gate 3'te grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|bg3|konu
+PUBG: Battlegrounds'ta oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||pubg|konu
+Apex Legends'ta güncellemenin etkisi ne oldu?|before_after/comparison_report|||||apex|donem
+No Man's Sky'da genel memnuniyet ne düzeyde?|overall_sentiment||||-|nms|duygu
+CS2 için incelenen güncellemenin adı ne?|project_info|||||cs2|proje
+PUBG'de olumsuz yorumların ana nedenleri neler?|top_complaints|||||pubg|konu
+No Man's Sky'da grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|nms|konu
+Elden Ring'de güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||eldenring|donem
+PUBG için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||pubg|grup
+BG3'te oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||bg3|grup
+Counter-Strike 2'de orta grubun görüşü ne?|segment_sentiment|medium||||cs2|grup
+Rust'ta az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||rust|grup
+Dota'da güncelleme memnuniyeti düşürdü mü?|before_after/comparison_report|||||dota2|donem
+BG3 için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||bg3|grup
+Helldivers 2 için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||helldivers2|donem
+No Man's Sky'da güncellemenin etkisi ne oldu?|before_after/comparison_report|||||nms|donem
+Elden Ring'de güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|eldenring|sayi
+CS2 için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||cs2|ornek
+Baldur's Gate 3 için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||bg3|donem
+HD2'de olumsuz yorumların ana nedenleri neler?|top_complaints|||||helldivers2|konu
+Rust için toplamda kaç değerlendirme var?|review_count|-|-|-|-|rust|sayi
+Cyberpunk 2077'de güncelleme memnuniyeti düşürdü mü?|before_after/comparison_report|||||cyberpunk2077|donem
+Rust'ta oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||rust|grup
+Dota 2 için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||dota2|grup
+Cyberpunk'ta güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||cyberpunk2077|donem
+Elden Ring için incelenen güncellemenin adı ne?|project_info|||||eldenring|proje
+No Man's Sky için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||nms|ornek
+Counter-Strike 2 için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||cs2|grup
+PUBG'de oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||pubg|konu
+Baldur's Gate 3 için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||bg3|grup
+Cyberpunk'ta güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|cyberpunk2077|sayi
+Counter-Strike 2'de veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|cs2|sayi
+Elden Ring'de az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||eldenring|grup
+BG3'te güncellemenin etkisi ne oldu?|before_after/comparison_report|||||bg3|donem
+Cyberpunk 2077 için toplamda kaç değerlendirme var?|review_count|-|-|-|-|cyberpunk2077|sayi
+Rust'ta en memnun oyuncu grubu hangisi?|segment_comparison|||||rust|grup
+Counter-Strike 2 için tavsiye oranı nedir?|overall_sentiment||||-|cs2|duygu
+Rust'ta güncellemenin etkisi ne oldu?|before_after/comparison_report|||||rust|donem
+Baldur's Gate 3'te güncelleme memnuniyeti düşürdü mü?|before_after/comparison_report|||||bg3|donem
+BG3'te yorumların ne kadarı olumlu?|overall_sentiment||||-|bg3|duygu
+Dota'da güncellemenin etkisi ne oldu?|before_after/comparison_report|||||dota2|donem
+HD2'de kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|helldivers2|sayi
+Dota'da kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|dota2|sayi
+HD2'de oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||helldivers2|grup
+Helldivers 2'de güncellemenin etkisi ne oldu?|before_after/comparison_report|||||helldivers2|donem
+Update 32.1 sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||pubg|guncelleme_adi
+Helldivers 2'de az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||helldivers2|grup
+Baldur's Gate 3'te güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||bg3|donem
+Rust'ta bug ile ilgili iki yorum göster|example_reviews||||bugs|rust|ornek
+HD2'de az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||helldivers2|grup
+BG3'te oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||bg3|grup
+Dota 2 için toplamda kaç değerlendirme var?|review_count|-|-|-|-|dota2|sayi
+Rust'ta güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|rust|sayi
+Rust'ta oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||rust|konu
+Elden Ring için tavsiye oranı nedir?|overall_sentiment||||-|eldenring|duygu
+Apex için toplamda kaç değerlendirme var?|review_count|-|-|-|-|apex|sayi
+HD2'de veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|helldivers2|sayi
+Elden Ring için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||eldenring|donem
+PUBG: Battlegrounds'ta oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||pubg|grup
+CS2'de genel memnuniyet ne düzeyde?|overall_sentiment||||-|cs2|duygu
+Helldivers 2'de performans sorunları ne kadar yaygın?|topic_analysis/top_complaints||||perf|helldivers2|konu
+Baldur's Gate 3'te yorumların ne kadarı olumlu?|overall_sentiment||||-|bg3|duygu
+PUBG'de oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||pubg|grup
+Apex'te güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|apex|sayi
+Cyberpunk'ta olumsuz yorumların ana nedenleri neler?|top_complaints|||||cyberpunk2077|konu
+Apex Legends'ta genel memnuniyet ne düzeyde?|overall_sentiment||||-|apex|duygu
+PUBG: Battlegrounds'ta veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|pubg|sayi
+HD2'de en memnun oyuncu grubu hangisi?|segment_comparison|||||helldivers2|grup
+Escalation of Freedom oyuncuları memnun etti mi?|overall_sentiment||||-|helldivers2|guncelleme_adi
+Dota 2'de performans sorunları ne kadar yaygın?|topic_analysis/top_complaints||||perf|dota2|konu
+Dota 2'de oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||dota2|konu
+PUBG için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||pubg|ornek
+Baldur's Gate 3 için toplamda kaç değerlendirme var?|review_count|-|-|-|-|bg3|sayi
+BG3'te kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|bg3|sayi
+Escalation of Freedom sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||helldivers2|guncelleme_adi
+NMS için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||nms|grup
+Elden Ring'de orta grubun görüşü ne?|segment_sentiment|medium||||eldenring|grup
+HD2'de bug ile ilgili iki yorum göster|example_reviews||||bugs|helldivers2|ornek
+Baldur's Gate 3'te oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||bg3|konu
+Apex'te az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||apex|grup
+Dota 2'de en memnun oyuncu grubu hangisi?|segment_comparison|||||dota2|grup
+Cyberpunk'ta oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||cyberpunk2077|grup
+PUBG'de en memnun oyuncu grubu hangisi?|segment_comparison|||||pubg|grup
+Cyberpunk 2077'de yorumların ne kadarı olumlu?|overall_sentiment||||-|cyberpunk2077|duygu
+CS2'de oyuncular neden memnun?|topic_analysis|||pos||cs2|konu
+PUBG'de güncellemenin etkisi ne oldu?|before_after/comparison_report|||||pubg|donem
+Update 2.2 sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||cyberpunk2077|guncelleme_adi
+Apex'te güncelleme memnuniyeti düşürdü mü?|before_after/comparison_report|||||apex|donem
+Cyberpunk 2077'de veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|cyberpunk2077|sayi
+No Man's Sky'da yorumların ne kadarı olumlu?|overall_sentiment||||-|nms|duygu
+Elden Ring'de en memnun oyuncu grubu hangisi?|segment_comparison|||||eldenring|grup
+CS2 için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||cs2|grup
+Cyberpunk'ta kaç kişi olumlu yorum bırakmış?|review_count|-|-|pos|-|cyberpunk2077|sayi
+Apex Legends için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||apex|ornek
+BG3'te güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||bg3|donem
+Counter-Strike 2 için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||cs2|donem
+Elden Ring için toplamda kaç değerlendirme var?|review_count|-|-|-|-|eldenring|sayi
+Rust için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||rust|ornek
+Apex'te grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|apex|konu
+Dota 2'de oyuncular neden memnun?|topic_analysis|||pos||dota2|konu
+Cyberpunk'ta oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||cyberpunk2077|grup
+NMS'de güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|nms|sayi
+Elden Ring için bir tane olumsuz yorum okuyabilir miyim?|example_reviews|||neg||eldenring|ornek
+Elden Ring'de bug ile ilgili iki yorum göster|example_reviews||||bugs|eldenring|ornek
+Helldivers 2'de güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|helldivers2|sayi
+NMS'de yorumların ne kadarı olumlu?|overall_sentiment||||-|nms|duygu
+Patch 7 sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||bg3|guncelleme_adi
+Rust için oyuncu gruplarını kıyaslar mısın?|segment_comparison|||||rust|grup
+PUBG için tavsiye oranı nedir?|overall_sentiment||||-|pubg|duygu
+NMS için tavsiye oranı nedir?|overall_sentiment||||-|nms|duygu
+Cyberpunk 2077 için tavsiye oranı nedir?|overall_sentiment||||-|cyberpunk2077|duygu
+Cyberpunk 2077'de grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|cyberpunk2077|konu
+PUBG'de orta grubun görüşü ne?|segment_sentiment|medium||||pubg|grup
+PUBG'de güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|pubg|sayi
+Dota'da oyuncuları en çok ne rahatsız ediyor?|top_complaints|||||dota2|konu
+Apex Legends'ta olumsuz yorumların ana nedenleri neler?|top_complaints|||||apex|konu
+Helldivers 2'de orta grubun görüşü ne?|segment_sentiment|medium||||helldivers2|grup
+Apex'te yorumların ne kadarı olumlu?|overall_sentiment||||-|apex|duygu
+Baldur's Gate 3 için incelenen güncellemenin adı ne?|project_info|||||bg3|proje
+Dota'da grafikler hakkında oyuncular ne düşünüyor?|topic_analysis||||gfx|dota2|konu
+NMS'de oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||nms|grup
+Dota 2'de güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|dota2|sayi
+No Man's Sky'da az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||nms|grup
+HD2'de oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||helldivers2|grup
+No Man's Sky için toplamda kaç değerlendirme var?|review_count|-|-|-|-|nms|sayi
+Rust'ta yorumların ne kadarı olumlu?|overall_sentiment||||-|rust|duygu
+No Man's Sky'da bug ile ilgili iki yorum göster|example_reviews||||bugs|nms|ornek
+HD2'de güncelleme memnuniyeti düşürdü mü?|before_after/comparison_report|||||helldivers2|donem
+Worlds Part I sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||nms|guncelleme_adi
+Apex Legends'ta oynama süresi azaldıkça olumlu oran nasıl değişiyor?|segment_comparison|||||apex|grup
+BG3'te genel memnuniyet ne düzeyde?|overall_sentiment||||-|bg3|duygu
+BG3'te az oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|low||||bg3|grup
+The Armory sonrasında olumsuz oran ne?|overall_sentiment/before_after||after|||cs2|guncelleme_adi
+Dota 2'de veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|dota2|sayi
+CS2 için iki dönem arasındaki farkı yorumlar mısın?|before_after/comparison_report|||||cs2|donem
+Baldur's Gate 3'te güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|bg3|sayi
+Rust'ta güncelleme öncesine kıyasla sonrasında olumlu oran nasıl değişti?|before_after/comparison_report|||||rust|donem
+Apex Legends'ta veri kümesi kaç yorumdan oluşuyor?|review_count|-|-|-|-|apex|sayi
+No Man's Sky için incelenen güncellemenin adı ne?|project_info|||||nms|proje
+Counter-Strike 2'de oynama süresi yüksek olan grubun olumsuz oranı nedir?|segment_sentiment|high||||cs2|grup
+PUBG: Battlegrounds'ta güncellemeden sonra yazılan olumsuz yorum adedi nedir?|review_count|-|after|neg|-|pubg|sayi

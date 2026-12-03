@@ -1,0 +1,8 @@
+﻿,Tahmin before_after,Tahmin example_reviews,Tahmin overall_sentiment,Tahmin segment_comparison,Tahmin segment_sentiment,Tahmin top_complaints,Tahmin topic_analysis
+Gerçek before_after,7,1,0,0,0,2,0
+Gerçek example_reviews,0,8,1,0,0,1,0
+Gerçek overall_sentiment,0,1,3,1,0,4,1
+Gerçek segment_comparison,0,0,0,9,1,0,0
+Gerçek segment_sentiment,0,0,0,0,10,0,0
+Gerçek top_complaints,2,0,0,0,0,8,0
+Gerçek topic_analysis,0,0,1,2,0,3,4

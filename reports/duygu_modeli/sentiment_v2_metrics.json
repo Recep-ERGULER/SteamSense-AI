@@ -1,0 +1,220 @@
+{
+  "sizes": {
+    "total": 57384,
+    "train": 40168,
+    "val": 8608,
+    "test": 8608
+  },
+  "validation": {
+    "val_loss": 0.4356968402862549,
+    "val_accuracy": 0.9074117100371747,
+    "val_macro_precision": 0.8712667955939516,
+    "val_macro_recall": 0.8825641953371856,
+    "val_macro_f1": 0.876682546500123,
+    "val_negative_precision": 0.7971869328493648,
+    "val_negative_recall": 0.8338870431893688,
+    "val_negative_f1": 0.8151241011366273,
+    "val_positive_precision": 0.9453466583385384,
+    "val_positive_recall": 0.9312413474850023,
+    "val_positive_f1": 0.9382409918636188,
+    "val_runtime": 109.7425,
+    "val_samples_per_second": 78.438,
+    "val_steps_per_second": 1.23,
+    "epoch": 3.0
+  },
+  "test": {
+    "test_loss": 0.4154924154281616,
+    "test_accuracy": 0.9111291821561338,
+    "test_macro_precision": 0.8753890186584781,
+    "test_macro_recall": 0.8895473653481244,
+    "test_macro_f1": 0.882105884603046,
+    "test_negative_precision": 0.8012561686855092,
+    "test_negative_recall": 0.8472485768500949,
+    "test_negative_f1": 0.8236107908692645,
+    "test_positive_precision": 0.9495218686314469,
+    "test_positive_recall": 0.9318461538461539,
+    "test_positive_f1": 0.9406009783368274,
+    "test_runtime": 107.1697,
+    "test_samples_per_second": 80.321,
+    "test_steps_per_second": 1.26,
+    "epoch": 3.0
+  },
+  "per_game": [
+    {
+      "game": "Tümü",
+      "name": "Tümü",
+      "old": {
+        "n": 8608,
+        "accuracy": 0.8597,
+        "macro_f1": 0.7818,
+        "negative_f1": 0.6515
+      },
+      "new": {
+        "n": 8608,
+        "accuracy": 0.911,
+        "macro_f1": 0.8819,
+        "negative_f1": 0.8233
+      }
+    },
+    {
+      "game": "helldivers2",
+      "name": "Helldivers 2",
+      "old": {
+        "n": 1145,
+        "accuracy": 0.8393,
+        "macro_f1": 0.8042,
+        "negative_f1": 0.7212
+      },
+      "new": {
+        "n": 1145,
+        "accuracy": 0.9118,
+        "macro_f1": 0.9022,
+        "negative_f1": 0.8717
+      }
+    },
+    {
+      "game": "bg3",
+      "name": "Baldur's Gate 3",
+      "old": {
+        "n": 1236,
+        "accuracy": 0.9579,
+        "macro_f1": 0.7758,
+        "negative_f1": 0.5738
+      },
+      "new": {
+        "n": 1236,
+        "accuracy": 0.9595,
+        "macro_f1": 0.794,
+        "negative_f1": 0.6094
+      }
+    },
+    {
+      "game": "nms",
+      "name": "No Man's Sky",
+      "old": {
+        "n": 962,
+        "accuracy": 0.9917,
+        "macro_f1": 0.9688,
+        "negative_f1": 0.942
+      },
+      "new": {
+        "n": 962,
+        "accuracy": 0.9647,
+        "macro_f1": 0.8828,
+        "negative_f1": 0.7848
+      }
+    },
+    {
+      "game": "dota2",
+      "name": "Dota 2",
+      "old": {
+        "n": 479,
+        "accuracy": 0.785,
+        "macro_f1": 0.7191,
+        "negative_f1": 0.583
+      },
+      "new": {
+        "n": 479,
+        "accuracy": 0.8288,
+        "macro_f1": 0.8115,
+        "negative_f1": 0.7545
+      }
+    },
+    {
+      "game": "eldenring",
+      "name": "Elden Ring",
+      "old": {
+        "n": 1047,
+        "accuracy": 0.9398,
+        "macro_f1": 0.7695,
+        "negative_f1": 0.5714
+      },
+      "new": {
+        "n": 1047,
+        "accuracy": 0.9427,
+        "macro_f1": 0.8079,
+        "negative_f1": 0.6471
+      }
+    },
+    {
+      "game": "cyberpunk2077",
+      "name": "Cyberpunk 2077",
+      "old": {
+        "n": 975,
+        "accuracy": 0.9477,
+        "macro_f1": 0.7971,
+        "negative_f1": 0.6222
+      },
+      "new": {
+        "n": 975,
+        "accuracy": 0.9538,
+        "macro_f1": 0.8302,
+        "negative_f1": 0.6853
+      }
+    },
+    {
+      "game": "apex",
+      "name": "Apex Legends",
+      "old": {
+        "n": 972,
+        "accuracy": 0.6091,
+        "macro_f1": 0.6008,
+        "negative_f1": 0.6583
+      },
+      "new": {
+        "n": 972,
+        "accuracy": 0.8735,
+        "macro_f1": 0.8363,
+        "negative_f1": 0.9143
+      }
+    },
+    {
+      "game": "cs2",
+      "name": "Counter-Strike 2",
+      "old": {
+        "n": 899,
+        "accuracy": 0.7697,
+        "macro_f1": 0.7129,
+        "negative_f1": 0.5852
+      },
+      "new": {
+        "n": 899,
+        "accuracy": 0.8521,
+        "macro_f1": 0.843,
+        "negative_f1": 0.8053
+      }
+    },
+    {
+      "game": "rust",
+      "name": "Rust",
+      "old": {
+        "n": 601,
+        "accuracy": 0.8386,
+        "macro_f1": 0.7348,
+        "negative_f1": 0.5689
+      },
+      "new": {
+        "n": 601,
+        "accuracy": 0.8303,
+        "macro_f1": 0.7637,
+        "negative_f1": 0.6383
+      }
+    },
+    {
+      "game": "pubg",
+      "name": "PUBG: Battlegrounds",
+      "old": {
+        "n": 292,
+        "accuracy": 0.7842,
+        "macro_f1": 0.7478,
+        "negative_f1": 0.6519
+      },
+      "new": {
+        "n": 292,
+        "accuracy": 0.8767,
+        "macro_f1": 0.8678,
+        "negative_f1": 0.8333
+      }
+    }
+  ]
+}

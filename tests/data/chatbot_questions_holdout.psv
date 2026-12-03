@@ -1,0 +1,129 @@
+# Bağımsız doğrulama seti: kurallar bu sorulara bakılarak ayarlanmadı.
+# Biçim chatbot_questions.psv ile aynıdır.
+#
+# --- Yorum sayısı ---
+kaç yorum var|review_count|-|-|-|-
+Toplamda kaç adet yorum bulunuyor?|review_count|-|-|-|-
+Analiz edilen yorum sayısı ne kadar?|review_count|-|-|-|-
+Kaç inceleme var?|review_count/unclassified_analysis|-|-|-|-
+Kaç yorum toplandı?|review_count|-|-|-|-
+Güncellemeden önce kaç kişi yorum yazmış?|review_count|-|before|-|-
+Güncelleme sonrasında yazılan yorum sayısı|review_count|-|after|-|-
+Kaç negatif yorum var?|review_count|-|-|neg|-
+kac olumlu yorum var|review_count|-|-|pos|-
+Olumsuz yorumların sayısı nedir?|review_count|-|-|neg|-
+Kaç kişi oyunu tavsiye etmemiş?|review_count/overall_sentiment||||
+Grafik hakkında kaç yorum yazılmış?|review_count/topic_analysis|-|-|-|gfx
+Crash ile ilgili kaç yorum var?|review_count/topic_analysis|-|-|-|bugs
+Az oynayan oyunculardan kaç yorum var?|review_count|low|-|-|-
+#
+# --- Genel duygu ---
+Oyuncular bu güncellemeyi sevmiş mi?|overall_sentiment||||
+Worlds Part I beğenildi mi?|overall_sentiment||||
+oyuncular memnun mu genel olarak|overall_sentiment||||
+Genel olarak tepkiler olumlu mu?|overall_sentiment||||
+Güncelleme hakkında genel izlenim ne?|overall_sentiment/unclassified_analysis||||
+Oyuncuların yüzde kaçı memnun?|overall_sentiment||||
+Olumlu yorumların oranı ne kadar?|overall_sentiment||||
+Yüzde kaç olumsuz yorum var?|overall_sentiment/review_count||||
+Güncelleme sonrası yorumların yüzde kaçı olumsuz?|overall_sentiment||after||
+Güncellemeden önce olumlu yorum oranı neydi?|overall_sentiment||before||
+Oyun tavsiye ediliyor mu?|overall_sentiment||||
+İnsanlar No Man's Sky'ı seviyor mu?|overall_sentiment/fallback||||
+Güncelleme oyunculara nasıl geldi?|overall_sentiment/unclassified_analysis||||
+Güncelleme başarılı oldu mu sence?|overall_sentiment||||
+Oyuncular güncellemeden hoşnut mu?|overall_sentiment||||
+#
+# --- Önce / sonra ---
+Güncelleme sonrası memnuniyet düştü mü?|before_after/comparison_report||||
+Güncellemeden sonra olumsuz yorum arttı mı?|before_after/comparison_report||||
+Önce ve sonra arasında ne fark var?|before_after/comparison_report||||
+güncelleme öncesi sonrası karşılaştırma|before_after/comparison_report||||
+Güncelleme yorumları nasıl etkiledi?|before_after/comparison_report||||
+Güncellemeden sonra oyuncular daha mı mutlu?|before_after/comparison_report/overall_sentiment||||
+Worlds Part I öncesi ve sonrası olumlu oranları|before_after/comparison_report||||
+Yama sonrası tepkiler değişti mi?|before_after/comparison_report||||
+Orta oynama süreli oyuncularda güncelleme öncesi ve sonrası fark|before_after/comparison_report|medium|||
+Yüksek oynama süreli oyuncuların memnuniyeti düştü mü?|before_after/comparison_report/segment_sentiment|high|||
+Güncellemeden sonra deneyimli oyuncular daha mı memnun?|before_after/comparison_report|high|||
+Tüm gruplarda önce sonra değişim nasıl?|comparison_report/before_after||||
+#
+# --- Tek grup ---
+Yeni oyuncular güncellemeyi sevmiş mi?|segment_sentiment|low|||
+Düşük oynama süreli oyuncular memnun mu?|segment_sentiment|low|||
+Yüksek oynama süreli oyuncuların tepkisi ne?|segment_sentiment|high|||
+Deneyimli oyuncular ne diyor?|segment_sentiment|high|||
+Orta oynama süreli oyuncuların olumlu oranı ne?|segment_sentiment|medium|||
+Az oynayanların olumsuz yorum oranı|segment_sentiment|low|||
+Çok oynayan oyuncular güncellemeyi beğendi mi?|segment_sentiment|high|||
+#
+# --- Gruplar arası ---
+Hangi grup daha memnun?|segment_comparison||||
+Hangi segment daha olumlu?|segment_comparison||||
+En mutsuz oyuncu grubu hangisi?|segment_comparison||||
+Oyuncu grupları arasında memnuniyet farkı var mı?|segment_comparison/comparison_report||||
+Gruplara göre olumlu oranlar|segment_comparison||||
+Düşük, orta ve yüksek oynama süreli oyuncuları kıyasla|segment_comparison||||
+Yeni oyuncularla deneyimli oyuncular arasındaki fark ne?|segment_comparison||||
+Segmentlerin olumsuz oranları neler?|segment_comparison||||
+#
+# --- Şikâyetler ---
+Oyuncular en çok neyden şikayetçi?|top_complaints||||
+Şikayetler en çok ne hakkında?|top_complaints||||
+Neden olumsuz yorum yapılmış?|top_complaints||||
+Oyuncular neden memnun değil?|top_complaints||||
+Oyuncuların sorunları neler?|top_complaints||||
+Olumsuz yorumlarda en çok hangi konu var?|top_complaints||||
+Kötü yorumların sebebi ne?|top_complaints||||
+En çok eleştirilen konu ne?|top_complaints||||
+Güncellemeden sonra oyuncular neden şikayet ediyor?|top_complaints||after||
+Yeni oyuncuların şikayetleri neler?|top_complaints|low|||
+Çok oynayan oyuncuların en büyük şikâyeti ne?|top_complaints|high|||
+Negatif yorumlar neden yazılmış?|top_complaints||||
+#
+# --- Konular ---
+Yorumlarda en çok ne konuşulmuş?|topic_analysis||||
+Oyuncular en çok ne hakkında yazmış?|topic_analysis||||
+Konulara göre yorum dağılımı|topic_analysis||||
+Hangi konuda kaç yorum var?|topic_analysis/review_count||||
+Performans sorunları hakkında ne diyorlar?|topic_analysis||||perf
+Takılma sorunu var mı?|topic_analysis/unclassified_analysis/fallback||||
+Oyun çöküyor mu?|topic_analysis/unclassified_analysis/fallback||||
+Hatalar hakkında yorumlar ne diyor?|topic_analysis||||bugs
+Grafikler beğenilmiş mi?|topic_analysis||||gfx
+Gezegenler hakkında ne konuşulmuş?|topic_analysis/unclassified_analysis/fallback||||
+Yeni özellikler beğenilmiş mi?|topic_analysis||||content
+Menüler hakkında yorum var mı?|topic_analysis/review_count||||ui
+Optimizasyon hakkında ne diyorlar?|topic_analysis||||perf
+Güncellemeden sonra bug yorumlarının oranı|topic_analysis/review_count||after||bugs
+Olumlu yorumlarda en çok hangi konu geçiyor?|topic_analysis|||pos|
+#
+# --- Örnek yorumlar ---
+Bir örnek yorum göster|example_reviews||||
+2 olumsuz yorum göster|example_reviews|||neg|
+Rastgele birkaç yorum getir|example_reviews||||
+Olumlu yorumları göster|example_reviews|||pos|
+Oyuncuların yazdığı yorumlardan örnekler|example_reviews||||
+Performansla ilgili yorumları göster|example_reviews||||perf
+Bug şikayeti içeren 3 yorum getir|example_reviews||||bugs
+Güncelleme öncesi yazılmış bir yorum göster|example_reviews||before||
+Deneyimli oyuncuların olumsuz yorumlarından örnek ver|example_reviews|high||neg|
+Yorumları görebilir miyim?|example_reviews/unclassified_analysis||||
+#
+# --- Grup tanımı ---
+Oyuncular hangi kritere göre gruplandı?|segment_definition/unclassified_analysis||||
+Gruplar nasıl belirlendi?|segment_definition||||
+Orta oynama süresi kaç saat?|segment_definition||||
+#
+# --- Günlük sohbet ---
+Selamlar|greeting||||
+Hey|greeting||||
+iyi akşamlar|greeting||||
+Nasıl gidiyor?|how_are_you||||
+Eyvallah|thanks||||
+Hoşça kal|goodbye||||
+Neler yapabilirsin?|help||||
+Adın ne?|identity||||
+Canım sıkılıyor|fallback||||
+Yemek önerir misin?|fallback||||
+Bugün maç var mı?|fallback||||

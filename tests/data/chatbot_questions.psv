@@ -1,0 +1,287 @@
+# SteamSense AI chatbot soru bankası
+# Biçim: soru|beklenen intent(ler)|segment|dönem|duygu|konu
+# Birden fazla kabul edilebilir intent "/" ile ayrılır.
+# Filtre alanları: boş = kontrol edilmez, - = filtre olmamalı.
+# segment: low/medium/high  dönem: before/after  duygu: pos/neg
+# konu: perf/bugs/gfx/world/gameplay/content/ui/other
+#
+# --- Yorum sayısı ---
+Toplam kaç yorum var?|review_count|-|-|-|-
+toplam kac yorum var|review_count|-|-|-|-
+Kaç tane yorum analiz edildi?|review_count|-|-|-|-
+Veri setinde kaç yorum var?|review_count|-|-|-|-
+Kaç yorum incelendi?|review_count|-|-|-|-
+Yorum sayısı nedir?|review_count|-|-|-|-
+yorum sayisi ne|review_count|-|-|-|-
+Bugün kaç yorum geldi?|review_count|-|-|-|-
+Kaç kişi yorum yapmış?|review_count|-|-|-|-
+Güncellemeden sonra kaç yorum yazılmış?|review_count|-|after|-|-
+Güncelleme öncesinde kaç yorum var?|review_count|-|before|-|-
+Güncelleme sonrası toplam yorum sayısı kaç?|review_count|-|after|-|-
+Kaç olumsuz yorum var?|review_count|-|-|neg|-
+Kaç tane olumlu yorum var?|review_count|-|-|pos|-
+Negatif yorum sayısı kaç?|review_count|-|-|neg|-
+Kaç kişi olumsuz yorum yapmış?|review_count|-|-|neg|-
+Güncellemeden sonra kaç olumsuz yorum var?|review_count|-|after|neg|-
+Bug hakkında kaç yorum var?|review_count/topic_analysis|-|-|-|bugs
+Buglardan bahseden kaç yorum var?|review_count/topic_analysis|-|-|-|bugs
+Performans ile ilgili kaç yorum var?|review_count/topic_analysis|-|-|-|perf
+Grafiklerle ilgili kaç yorum var?|review_count/topic_analysis|-|-|-|gfx
+FPS sorunundan bahseden kaç yorum var?|review_count/topic_analysis|-|-|-|perf
+Arayüz hakkında kaç yorum yazılmış?|review_count/topic_analysis|-|-|-|ui
+Düşük oynama süreli oyunculardan kaç yorum var?|review_count|low|-|-|-
+Yeni oyunculardan kaç yorum gelmiş?|review_count|low|-|-|-
+Yüksek oynama süreli oyuncuların kaç yorumu var?|review_count|high|-|-|-
+Orta oynama süreli kaç yorum var?|review_count|medium|-|-|-
+Deneyimli oyuncuların kaç olumsuz yorumu var?|review_count|high|-|neg|-
+Güncellemeden sonra bug ile ilgili kaç yorum var?|review_count/topic_analysis|-|after|-|bugs
+General / Other kategorisinde kaç yorum var?|review_count/topic_analysis|-|-|-|other
+#
+# --- Genel duygu ---
+Oyuncular güncellemeyi sevdi mi?|overall_sentiment|-|||-
+Güncelleme beğenildi mi?|overall_sentiment|-|||-
+Güncelleme genel olarak sevildi mi?|overall_sentiment|-|||-
+Worlds Part I nasıl karşılandı?|overall_sentiment|-|||-
+Oyuncular memnun mu?|overall_sentiment|-|||-
+Genel olarak oyuncular memnun mu?|overall_sentiment|-|||-
+Oyuncular güncellemeden memnun mu?|overall_sentiment|-|||-
+Güncelleme başarılı olmuş mu?|overall_sentiment|-|||-
+guncelleme basarili mi|overall_sentiment|-|||-
+Olumlu yorum oranı nedir?|overall_sentiment|-|||-
+Yorumların yüzde kaçı olumlu?|overall_sentiment|-|||-
+Bütün yorumların yüzde kaçı olumlu?|overall_sentiment|-|||-
+Tüm yorumların yüzde kaçı olumsuz?|overall_sentiment|-|||-
+Olumsuz yorum oranı ne?|overall_sentiment|-|||-
+Olumlu ve olumsuz yorum oranı nedir?|overall_sentiment|-|||-
+Genel duygu durumu nasıl?|overall_sentiment|-|||-
+Genel tepki nasıl?|overall_sentiment|-|||-
+Oyuncuların genel görüşü ne?|overall_sentiment|-|||-
+Oyuncular güncellemeyi nasıl karşılamış?|overall_sentiment|-|||-
+Oyuncular güncelleme hakkında ne düşünüyor?|overall_sentiment|-|||-
+Oyuncular Worlds Part I hakkında ne düşünüyor?|overall_sentiment|-|||-
+Güncelleme iyi mi kötü mü?|overall_sentiment|-|||-
+Güncelleme olumlu mu karşılandı?|overall_sentiment|-|||-
+Güncelleme olumsuz mu karşılandı?|overall_sentiment|-|||-
+İnsanlar oyunu tavsiye ediyor mu?|overall_sentiment|-|||-
+Oyuncuların çoğu olumlu mu düşünüyor?|overall_sentiment|-|||-
+Güncelleme sonrası olumlu oran ne?|overall_sentiment|-|after||-
+Güncellemeden sonra olumlu yorum oranı nedir?|overall_sentiment|-|after||-
+Güncelleme öncesinde olumsuz yorum oranı neydi?|overall_sentiment|-|before||-
+Steam yorumlarının genel sonucu nedir?|overall_sentiment|-|||-
+Yorumların geneli nasıl?|overall_sentiment|-|||-
+Genel memnuniyet oranı nedir?|overall_sentiment|-|||-
+#
+# --- Önce / sonra karşılaştırması ---
+Güncellemeden önce ve sonra tepki nasıl değişti?|before_after/comparison_report||||
+Güncelleme öncesi ve sonrası karşılaştır|before_after/comparison_report||||
+Güncellemeden önce ve sonra ne değişti?|before_after/comparison_report||||
+Update öncesi ve sonrası arasındaki fark ne?|before_after/comparison_report||||
+Yama öncesi ve sonrası arasındaki fark ne?|before_after/comparison_report||||
+Güncelleme sonrası olumlu oran arttı mı?|before_after/comparison_report||||
+Güncellemeden sonra memnuniyet arttı mı?|before_after/comparison_report||||
+Güncellemeden sonra olumsuz yorumlar azaldı mı?|before_after/comparison_report||||
+Güncellemeden sonra olumlu oran düştü mü?|before_after/comparison_report||||
+Güncelleme oyuncu memnuniyetini değiştirdi mi?|before_after/comparison_report||||
+Güncellemeden sonra yorumlar daha mı olumlu?|before_after/comparison_report||||
+Güncelleme sonrası oyuncular daha mı memnun?|before_after/comparison_report||||
+Önceki ve sonraki dönem arasında fark var mı?|before_after/comparison_report||||
+Güncellemenin oyuncu tepkisine etkisi ne oldu?|before_after/comparison_report||||
+Güncellemenin etkisi ne oldu?|before_after/comparison_report||||
+Yama çıktıktan sonra yorumlar değişti mi?|before_after/comparison_report||||
+Güncelleme öncesi olumlu oran ile sonrası arasında ne kadar fark var?|before_after/comparison_report||||
+güncellemeden once ve sonra olumlu oran|before_after/comparison_report||||
+Düşük oynama süreli oyuncular güncellemeden önce ve sonra nasıl tepki verdi?|before_after/comparison_report|low|||
+Yüksek oynama süreli oyuncular için önce ve sonra karşılaştırması yap|before_after/comparison_report|high|||
+Yeni oyuncuların memnuniyeti güncellemeden sonra arttı mı?|before_after/comparison_report|low|||
+Deneyimli oyuncular güncellemeden sonra daha mı olumsuz?|before_after/comparison_report|high|||
+Oyuncu gruplarına göre güncelleme öncesi ve sonrası olumlu oranları karşılaştır|comparison_report||||
+Her oyuncu grubunda önce ve sonra değişimi göster|comparison_report||||
+#
+# --- Tek oyuncu grubu ---
+Yeni oyuncular ne düşünüyor?|segment_sentiment|low|||
+Az oynayan oyuncular memnun mu?|segment_sentiment|low|||
+Düşük oynama süreli oyuncular güncellemeyi nasıl buldu?|segment_sentiment|low|||
+Düşük oynama süreli oyuncuların olumsuz oranı kaç?|segment_sentiment|low|||
+Yüksek oynama süreli oyuncular ne düşünüyor?|segment_sentiment|high|||
+Yüksek oynama süreli oyuncuların olumlu oranı nedir?|segment_sentiment|high|||
+Deneyimli oyuncuların görüşü ne?|segment_sentiment|high|||
+Çok oynayan oyuncular memnun mu?|segment_sentiment|high|||
+Veteran oyuncular güncellemeyi sevmiş mi?|segment_sentiment|high|||
+Orta oynama süreli oyuncular güncellemeyi nasıl bulmuş?|segment_sentiment|medium|||
+Orta oynama süreli oyuncuların tepkisi nasıl?|segment_sentiment|medium|||
+Orta seviyedeki oyuncular memnun mu?|segment_sentiment|medium|||
+Acemi oyuncular güncellemeyi beğenmiş mi?|segment_sentiment|low|||
+Uzun süre oynayan oyuncuların olumsuz yorum oranı ne?|segment_sentiment|high|||
+Güncellemeden sonra yeni oyuncular memnun mu?|segment_sentiment|low|after||
+Güncelleme sonrası yüksek oynama süreli oyuncuların olumlu oranı|segment_sentiment|high|after||
+#
+# --- Gruplar arası karşılaştırma ---
+Hangi oyuncu grubu daha olumlu?|segment_comparison||||
+Hangi oyuncu grubu daha memnun?|segment_comparison||||
+En memnun oyuncu grubu hangisi?|segment_comparison||||
+En az memnun oyuncu grubu hangisi?|segment_comparison||||
+En olumsuz grup hangisi?|segment_comparison||||
+En olumlu oyuncu grubu hangisi?|segment_comparison||||
+Oyuncu gruplarını karşılaştır|segment_comparison||||
+Oyuncu segmentlerini karşılaştır.|segment_comparison||||
+Segmentleri karşılaştır|segment_comparison||||
+Segment karşılaştırması yap|segment_comparison||||
+Oyuncu grupları arasında fark var mı?|segment_comparison||||
+Oyuncu grupları arasında nasıl farklar var?|segment_comparison||||
+Segmentler arasında fark var mı?|segment_comparison||||
+Düşük ve yüksek oynama süreli oyuncuları karşılaştır|segment_comparison||||
+Yeni oyuncular mı yoksa deneyimli oyuncular mı daha memnun?|segment_comparison||||
+Oynama süresine göre memnuniyet değişiyor mu?|segment_comparison/comparison_report||||
+Oyuncu gruplarının olumlu oranları nedir?|segment_comparison||||
+Hangi segment güncellemeyi daha çok sevmiş?|segment_comparison||||
+Güncellemeden sonra hangi oyuncu grubu daha memnun?|segment_comparison||after||
+Hangi grup daha çok şikayet ediyor?|segment_comparison/top_complaints||||
+#
+# --- Şikâyetler ---
+En çok neden şikayet ediliyor?|top_complaints|||neg|
+Oyuncular en çok neden şikâyet ediyor?|top_complaints||||
+oyuncular en cok neden sikayet ediyor|top_complaints||||
+En büyük şikayet ne?|top_complaints||||
+Oyuncuların en büyük şikâyeti ne?|top_complaints||||
+En çok şikayet edilen konu ne?|top_complaints||||
+En sık görülen şikayet nedir?|top_complaints||||
+Şikayet konuları neler?|top_complaints||||
+Şikayet dağılımını göster|top_complaints||||
+Oyuncular neden kızgın?|top_complaints||||
+Oyuncular neyi sevmemiş?|top_complaints||||
+Oyuncular neyi beğenmemiş?|top_complaints||||
+Oyuncular neyi eleştiriyor?|top_complaints||||
+En büyük sorun ne?|top_complaints||||
+Oyunun en büyük problemi ne?|top_complaints||||
+Oyuncular hangi sorunlardan bahsediyor?|top_complaints||||
+Olumsuz yorumlar ne hakkında?|top_complaints||||
+Olumsuz yorumların nedeni ne?|top_complaints||||
+Negatif yorumların ana nedeni nedir?|top_complaints||||
+Kötü yorumlarda ne anlatılıyor?|top_complaints||||
+Olumsuz yorumlar en çok hangi konuda?|top_complaints||||
+Negatif yorumların konu dağılımı nedir?|top_complaints||||
+En çok hangi konuda sorun var?|top_complaints||||
+Güncellemeden sonra en büyük şikayet ne?|top_complaints||after||
+Güncelleme sonrası şikâyet konuları neler?|top_complaints||after||
+Güncelleme öncesinde oyuncular neden şikayet ediyordu?|top_complaints||before||
+Yüksek oynama süreli oyuncular en çok neden şikâyet etmiş?|top_complaints|high|||
+Deneyimli oyuncular neden şikayet etmiş?|top_complaints|high|||
+Yeni oyuncular en çok neyden şikayet ediyor?|top_complaints|low|||
+Orta oynama süreli oyuncuların şikayetleri neler?|top_complaints|medium|||
+Düşük oynama süreli oyuncular neyi eleştirmiş?|top_complaints|low|||
+Oyuncular neden oyunu tavsiye etmiyor?|top_complaints||||
+#
+# --- Konu analizi ---
+Hangi konular en çok konuşulmuş?|topic_analysis||||-
+En çok hangi konular konuşuluyor?|topic_analysis||||-
+Yorumlar ne hakkında?|topic_analysis||||-
+Oyuncular nelerden bahsediyor?|topic_analysis||||-
+Konu dağılımı nedir?|topic_analysis||||-
+Konu dağılımı nasıl görünüyor?|topic_analysis||||-
+Yorumların konuları neler?|topic_analysis||||-
+Yorumların ana konuları neler?|topic_analysis||||-
+Yorumlarda hangi temalar var?|topic_analysis||||-
+Hangi konular öne çıkıyor?|topic_analysis||||-
+Hangi konudan en az bahsedilmiş?|topic_analysis||||-
+Olumlu yorumlar ne hakkında?|topic_analysis||||-
+Olumlu yorumların konu dağılımı nedir?|topic_analysis|||pos|-
+Güncellemeden sonra hangi konular konuşulmuş?|topic_analysis||after||-
+Yüksek oynama süreli oyuncular nelerden bahsediyor?|topic_analysis|high|||-
+Performans hakkında oyuncular ne diyor?|topic_analysis||||perf
+Performans hakkında ne düşünülüyor?|topic_analysis||||perf
+FPS hakkında yorumlar nasıl?|topic_analysis||||perf
+Lag sorunu var mı?|topic_analysis||||perf
+Buglar hakkında oyuncular ne diyor?|topic_analysis||||bugs
+Oyunda bug var mı?|topic_analysis||||bugs
+Crash sorunu yaşayan var mı?|topic_analysis||||bugs
+Grafikler hakkında yorumlar nasıl?|topic_analysis||||gfx
+Görseller beğenilmiş mi?|topic_analysis||||gfx
+Dünya üretimi hakkında ne diyorlar?|topic_analysis||||world
+Gezegen üretimiyle ilgili yorumlar|topic_analysis||||world
+Biome değişiklikleri hakkında ne konuşulmuş?|topic_analysis||||world
+Oynanış hakkında ne konuşulmuş?|topic_analysis||||gameplay
+Gameplay hakkında yorumlar ne diyor?|topic_analysis||||gameplay
+Yeni içerik hakkında ne diyorlar?|topic_analysis||||content
+Expedition hakkında yorumlar nasıl?|topic_analysis||||content
+Arayüz hakkında ne diyorlar?|topic_analysis||||ui
+Envanter sistemi hakkında yorumlar|topic_analysis||||ui
+Güncellemeden sonra performans yorumlarının oranı ne?|topic_analysis/review_count||after||perf
+Olumsuz yorumlarda performans oranı ne?|topic_analysis/review_count|||neg|perf
+#
+# --- Örnek yorumlar ---
+Örnek yorum göster|example_reviews||||
+Bana birkaç yorum göster|example_reviews||||
+Bana üç tane olumsuz yorum göster.|example_reviews|||neg|
+3 olumlu yorum getir|example_reviews|||pos|
+Bana 5 yorum listele|example_reviews||||
+Gerçek yorumlardan örnek ver|example_reviews||||
+Birkaç gerçek yorum göster|example_reviews||||
+Olumsuz yorumlardan örnek göster|example_reviews|||neg|
+Olumlu yorum örnekleri göster|example_reviews|||pos|
+Buglarla ilgili iki örnek yorum göster.|example_reviews||||bugs
+Bug ile ilgili yorumları göster|example_reviews||||bugs
+Performans şikayeti olan bir yorum göster|example_reviews||||perf
+Grafiklerle ilgili örnek yorumlar|example_reviews||||gfx
+Güncelleme sonrası 5 yorum getir.|example_reviews||after||
+Güncellemeden önceki yorumlardan örnek ver|example_reviews||before||
+Yüksek oynama süreli oyunculardan birkaç gerçek yorum göster.|example_reviews|high|||
+Deneyimli oyunculardan örnek yorum göster|example_reviews|high|||
+Yeni oyuncuların yorumlarından örnek ver|example_reviews|low|||
+Olumsuz bir yorum okumak istiyorum|example_reviews|||neg|
+ornek yorum goster|example_reviews||||
+#
+# --- Grup tanımı ---
+Oyuncu grupları nasıl oluşturuldu?|segment_definition||||
+Düşük oynama süresi kaç saat?|segment_definition||||
+Oyuncu gruplarının saat aralıkları neler?|segment_definition||||
+Gruplar haftalık oynama süresine göre mi?|segment_definition||||
+Oynama süresi grupları neye göre ayrıldı?|segment_definition||||
+Yüksek oynama süresi ne demek?|segment_definition||||
+#
+# --- Günlük sohbet ---
+Merhaba|greeting||||
+merhaba|greeting||||
+Selam|greeting||||
+slm|greeting||||
+Selam nasılsın?|greeting/how_are_you||||
+Nasılsın?|how_are_you||||
+naber|how_are_you||||
+Teşekkürler|thanks||||
+Çok teşekkür ederim|thanks||||
+sağol|thanks||||
+Görüşürüz|goodbye||||
+İyi geceler|goodbye||||
+Sen kimsin?|identity||||
+Ne yapabilirsin?|help||||
+Hangi soruları sorabilirim?|help||||
+Yardım|help||||
+Tamam|acknowledge||||
+Bugün çok yoruldum|fallback||||
+Bir şaka yapar mısın?|fallback||||
+Hava bugün nasıl?|fallback||||
+Ben bilgisayar mühendisliği okuyorum|fallback||||
+En sevdiğin oyun ne?|fallback||||
+#
+# --- Proje / oyun bilgisi ---
+Hangi oyun üzerinde inceleme yapıyoruz şu an|project_info||||
+Hangi oyunu inceliyoruz?|project_info||||
+Oyunun adı ne?|project_info||||
+Bu proje hangi oyun hakkında?|project_info||||
+Hangi güncelleme inceleniyor?|project_info||||
+Güncelleme ne zaman çıktı?|project_info||||
+Güncellemenin adı ne?|project_info||||
+Verinin tarih aralığı nedir?|project_info||||
+Veriler nereden alındı?|project_info||||
+Proje ne hakkında?|project_info||||
+Neyi analiz ediyorsun?|project_info||||
+Araştırma sorusu ne?|project_info||||
+Oyun ne kadar beğenildi?|overall_sentiment||||
+Hangi oyuncu grubu daha memnun değil?|segment_comparison||||
+# --- Kısa grup ifadeleri ve "diğer" (2026-11-26) ---
+Yüksek oynayanlar güncellemeyi beğenmiş mi?|segment_sentiment|high|||-
+Düşük oynayanların olumsuz oranı nedir?|segment_sentiment|low||neg|-
+Orta oynayanlar ne düşünüyor?|segment_sentiment|medium|||-
+Diğer oyuncu gruplarıyla karşılaştır|segment_comparison|||||-
+Güncelleme öncesi yüksek oynayanlar en çok neden şikayet etmiş?|top_complaints|high|before||
+Oyuncular neden memnun?|topic_analysis|-|-|pos|-
+Oyuncular oyunu neden beğenmiş?|topic_analysis|-|-|pos|-

@@ -1,0 +1,60 @@
+# SteamSense AI chatbot soru bankası: soruda oyun adı geçen sorular (10 oyun)
+# Biçim: soru|beklenen intent(ler)|segment|dönem|duygu|konu|oyun
+# Son sütun cevabın hangi oyunun verisinden hesaplanması gerektiğini söyler
+# (config.GAMES anahtarı). Diğer alanlar chatbot_questions.psv ile aynıdır.
+#
+# --- No Man's Sky, CS2, Helldivers 2 ---
+No Man's Sky güncellemesi beğenildi mi?|overall_sentiment||||-|nms
+CS2'de en çok ne şikayet ediliyor?|top_complaints|||||cs2
+Helldivers 2'de kaç yorum var?|review_count|-|-|-|-|helldivers2
+#
+# --- Cyberpunk 2077 ---
+Cyberpunk 2077 oyuncuları güncellemeden memnun mu?|overall_sentiment||||-|cyberpunk2077
+Cyberpunk'ta kaç yorum var?|review_count|-|-|-|-|cyberpunk2077
+Cyberpunk 2077'de en çok ne şikayet ediliyor?|top_complaints|||||cyberpunk2077
+Cyberpunk 2077 için güncelleme öncesi ve sonrası karşılaştır|before_after/comparison_report||||-|cyberpunk2077
+Cyberpunk 2077'de performans hakkında ne diyorlar?|topic_analysis||||perf|cyberpunk2077
+Update 2.2 sonrası Cyberpunk'ta kaç olumsuz yorum var?|review_count|-|after|neg|-|cyberpunk2077
+#
+# --- Baldur's Gate 3 ---
+Baldur's Gate 3 güncellemesi sevildi mi?|overall_sentiment||||-|bg3
+BG3'te en çok hangi konular konuşuluyor?|topic_analysis|||||bg3
+BG3'te kaç yorum var?|review_count|-|-|-|-|bg3
+Baldur's Gate 3'te yüksek oynama süreli oyuncular ne düşünüyor?|segment_sentiment|high||||bg3
+Baldur's Gate 3'ten üç olumsuz yorum göster|example_reviews|||neg||bg3
+Patch 7 sonrası BG3 oyuncuları memnun mu?|overall_sentiment||after|||bg3
+#
+# --- Elden Ring ---
+Elden Ring oyuncuları DLC'den memnun mu?|overall_sentiment||||-|eldenring
+Elden Ring'de en çok ne şikayet ediliyor?|top_complaints|||||eldenring
+Elden Ring için güncelleme öncesi ve sonrası karşılaştır|before_after/comparison_report||||-|eldenring
+Elden Ring'de performans sorunları hakkında kaç yorum var?|review_count/topic_analysis|-|-|-|perf|eldenring
+Elden Ring'de oyuncu grupları arasında fark var mı?|segment_comparison|||||eldenring
+#
+# --- Dota 2 ---
+Dota 2'de kaç yorum var?|review_count|-|-|-|-|dota2
+Dota 2 oyuncuları güncellemeyi nasıl buldu?|overall_sentiment||||-|dota2
+Dota 2'de en çok ne şikayet ediliyor?|top_complaints|||||dota2
+Dota'da az oynayan oyuncular memnun mu?|segment_sentiment|low||||dota2
+Dota 2 için güncelleme öncesi ve sonrası karşılaştır|before_after/comparison_report||||-|dota2
+#
+# --- Rust ---
+Rust'ta kaç yorum var?|review_count|-|-|-|-|rust
+Rust oyuncuları güncellemeden memnun mu?|overall_sentiment||||-|rust
+Rust'ta en çok ne şikayet ediliyor?|top_complaints|||||rust
+Rust'ta buglar hakkında ne diyorlar?|topic_analysis||||bugs|rust
+Rust'tan iki olumlu yorum göster|example_reviews|||pos||rust
+#
+# --- Apex Legends ---
+Apex Legends güncellemesi sevildi mi?|overall_sentiment||||-|apex
+Apex'te en çok ne şikayet ediliyor?|top_complaints|||||apex
+Apex'te kaç olumsuz yorum var?|review_count|-|-|neg|-|apex
+Apex Legends için güncelleme öncesi ve sonrası karşılaştır|before_after/comparison_report||||-|apex
+Apex Legends'ta hangi oyuncu grubu daha olumlu?|segment_comparison|||||apex
+#
+# --- PUBG: Battlegrounds ---
+PUBG oyuncuları güncellemeden memnun mu?|overall_sentiment||||-|pubg
+PUBG'de en çok ne şikayet ediliyor?|top_complaints|||||pubg
+PUBG'de kaç yorum var?|review_count|-|-|-|-|pubg
+PUBG Battlegrounds için güncelleme öncesi ve sonrası karşılaştır|before_after/comparison_report||||-|pubg
+PUBG'de bug ile ilgili yorumlar ne diyor?|topic_analysis||||bugs|pubg

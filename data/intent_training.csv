@@ -1,0 +1,350 @@
+﻿text,intent
+Olumsuz yorumların nedeni ne?,top_complaints
+Negatif geri bildirim göster,example_reviews
+Gameplay ile ilgili yorum göster,example_reviews
+UI konusu ne kadar geçiyor?,topic_analysis
+Güncellemenin en fazla şikayet edilen tarafı ne?,top_complaints
+Hangi grup güncellemeye daha iyi tepki vermiş?,segment_comparison
+Steam yorumlarından örnek göster,example_reviews
+Yorumların temalarını göster,topic_analysis
+Yüksek oynama süreli grup diğerlerinden farklı mı?,segment_comparison
+En çok hangi konuda problem var?,top_complaints
+az oynayan oyuncular arasında olumsuz yorum oranı nedir?,segment_sentiment
+Güncellemeden sonra görüşler iyileşti mi?,before_after
+Olumsuz yorumlar hangi konuda yoğunlaşıyor?,top_complaints
+Önce sonrası analizi yap,before_after
+Güncelleme sonrası şikayetlerin konusu ne?,top_complaints
+Worlds Part I oyuncular tarafından beğenildi mi?,overall_sentiment
+Hangi deneyim grubu daha olumlu?,segment_comparison
+az oynayan oyuncular nasıl tepki vermiş?,segment_sentiment
+düşük oynama süreli oyuncular nasıl tepki vermiş?,segment_sentiment
+Güncellemenin etkisini öncesi ve sonrası olarak göster,before_after
+Graphics hakkında konuşan kaç kişi var?,topic_analysis
+Güncellemenin genel tepkisini göster,overall_sentiment
+En çok tepki neye verilmiş?,top_complaints
+Oyuncu segmentlerinin negatif oranları nedir?,segment_comparison
+orta seviyede oynayan oyuncular arasında olumsuz yorum oranı nedir?,segment_sentiment
+Yorumların geneli nasıl?,overall_sentiment
+En popüler yorum konusu ne?,topic_analysis
+Toplam yorumların ne kadarı olumsuz?,overall_sentiment
+uzun süre oynayan oyuncular güncellemeyi sevmiş mi?,segment_sentiment
+Şikayetlerin başında ne geliyor?,top_complaints
+Oyuncuları oynama süresine göre karşılaştır,segment_comparison
+Oyuncular neden memnun değil?,top_complaints
+Oyuncular memnun görünüyor mu?,overall_sentiment
+Güncelleme çıkmadan önceki durum nasıldı?,before_after
+Oynama süresine göre memnuniyeti karşılaştır,segment_comparison
+düşük oynama süreli oyuncular güncellemeden memnun mu?,segment_sentiment
+Tüm oyuncuların görüşü nasıl?,overall_sentiment
+Kaç kişi olumlu yorum yapmış?,overall_sentiment
+Oyuncular hangi konuları tartışıyor?,topic_analysis
+Pozitif yorum örneği göster,example_reviews
+Güncelleme sonrası tepki daha olumlu mu?,before_after
+orta seviyede oynayan oyuncular nasıl tepki vermiş?,segment_sentiment
+Performance şikayetlerinden yorum getir,example_reviews
+Oyuncular bu güncellemeden memnun mu?,overall_sentiment
+Oyuncu gruplarını karşılaştır,segment_comparison
+Negatif yorumlarda hangi konular öne çıkıyor?,top_complaints
+orta oynama süreli oyuncular ne düşünüyor?,segment_sentiment
+Oyuncu grupları arasında nasıl farklar var?,segment_comparison
+az oynayan oyuncular olumlu mu düşünüyor?,segment_sentiment
+Bir Steam yorumu göster,example_reviews
+Grafiklerden bahseden yorumları göster,example_reviews
+Genel tepki olumlu mu?,overall_sentiment
+Güncelleme oyuncu görüşlerini değiştirmiş mi?,before_after
+Update öncesi ve sonrasını karşılaştır,before_after
+Yorumlarda hangi temalar baskın?,topic_analysis
+Hangi grup daha fazla olumlu yorum yapmış?,segment_comparison
+Olumlu mu olumsuz mu daha fazla?,overall_sentiment
+Oyuncular daha çok ne hakkında konuşuyor?,topic_analysis
+az oynayan oyuncular güncellemeyi sevmiş mi?,segment_sentiment
+Güncelleme öncesi negatif oran kaçtı?,before_after
+En sık rastlanan şikayet konusu nedir?,top_complaints
+Steam topluluğunun genel görüşünü söyle,overall_sentiment
+orta oynama süreli oyuncular nasıl tepki vermiş?,segment_sentiment
+Oyuncuların gerçek cümlelerini görmek istiyorum,example_reviews
+az oynayan oyuncular güncellemeden memnun mu?,segment_sentiment
+uzun süre oynayan oyuncular olumlu mu düşünüyor?,segment_sentiment
+Oyuncular en çok hangi konuda negatif?,top_complaints
+Şikayet dağılımını göster,top_complaints
+Oyuncular en çok hangi konulardan bahsediyor?,topic_analysis
+Olumlu Steam yorumlarından bazılarını göster,example_reviews
+Steam yorumlarını konulara göre özetle,topic_analysis
+orta seviyede oynayan oyuncular ne düşünüyor?,segment_sentiment
+çok oynayan oyuncular güncellemeden memnun mu?,segment_sentiment
+Bu güncellemenin sentiment sonucu ne?,overall_sentiment
+yüksek oynama süreli oyuncular olumlu mu düşünüyor?,segment_sentiment
+Segment bazında karşılaştırma yap,segment_comparison
+Genel olumsuz yorum oranı nedir?,overall_sentiment
+Worlds Part I öncesi ve sonrası nasıl?,before_after
+Steam yorumlarında hangi konular var?,topic_analysis
+Güncelleme sonrası yorumlardan örnek ver,example_reviews
+Yüksek oynama süreli oyunculardan yorum göster,example_reviews
+Güncelleme tarihinden önce ve sonra nasıl bir fark var?,before_after
+Oyuncular en fazla neyden rahatsız?,top_complaints
+Güncelleme öncesi ve sonrası yorumları karşılaştır,before_after
+Hangi oyuncular daha fazla şikayet etmiş?,segment_comparison
+orta oynama süreli oyuncular arasında olumlu yorum oranı nedir?,segment_sentiment
+Gerçek yorumlardan bazılarını paylaş,example_reviews
+Yorumların topic analizini göster,topic_analysis
+Hangi oyuncu grubu daha olumlu?,segment_comparison
+Konu analizi yap,topic_analysis
+Orta oynama süreli oyunculardan yorum göster,example_reviews
+Oyuncular genel olarak pozitif mi negatif mi?,overall_sentiment
+Önceki dönemle sonraki dönem arasında fark var mı?,before_after
+Worlds Part I sevildi mi?,overall_sentiment
+Örnek oyuncu yorumları ver,example_reviews
+Çok oynayan oyuncuların yorumlarından örnek ver,example_reviews
+Yorumların içerik dağılımı nasıl?,topic_analysis
+Konu dağılımı nasıl görünüyor?,topic_analysis
+Yorum örnekleri nelerdir?,example_reviews
+En büyük oyuncu şikayeti nedir?,top_complaints
+Öncesi ve sonrası olumlu oranlarını ver,before_after
+En negatif oyuncu grubu hangisi?,segment_comparison
+Oyuncu geri bildirimlerinden örnek ver,example_reviews
+Teknik sorun yaşayanların yorumlarını göster,example_reviews
+Steam yorumlarının genel sonucu nedir?,overall_sentiment
+Worlds Part I öncesi ve sonrası karşılaştırması yap,before_after
+orta seviyede oynayan oyuncular güncellemeyi sevmiş mi?,segment_sentiment
+İki dönemi kıyasla,before_after
+Güncellemenin genel değerlendirmesi nasıl?,overall_sentiment
+Topic analysis sonucu ne?,topic_analysis
+Önceki ve sonraki sentiment oranlarını göster,before_after
+Oyuncu segmentlerinin olumlu oranları nedir?,segment_comparison
+Kaç kişi olumsuz yorum yapmış?,overall_sentiment
+Az oynayanlarla çok oynayanları kıyasla,segment_comparison
+Zamana göre sentiment değişimini göster,before_after
+Negatif yorumların konu dağılımı nasıl?,top_complaints
+Az oynayanların yorumlarını göster,example_reviews
+Beş tane yorum göster,example_reviews
+Az oynayanlar mı daha negatif?,segment_comparison
+Oyuncular neyi eleştiriyor?,top_complaints
+orta oynama süreli oyuncular olumlu mu düşünüyor?,segment_sentiment
+Yama öncesi ve sonrası yorumları karşılaştır,before_after
+En olumlu segmenti söyle,segment_comparison
+Güncellemeden önceki olumlu oran neydi?,before_after
+Güncelleme öncesi ile sonrası aynı mı?,before_after
+Genel oyuncu memnuniyeti nedir?,overall_sentiment
+En sık konuşulan başlıkları göster,topic_analysis
+Genel olumlu yorum oranı nedir?,overall_sentiment
+Orta ve yüksek oynama süreli oyuncuları karşılaştır,segment_comparison
+Performance konusu ne kadar konuşulmuş?,topic_analysis
+Steam kullanıcıları güncellemeyi sevmiş mi?,overall_sentiment
+İnsanlar neden negatif yorum yapmış?,top_complaints
+Segmentler arasında negatif görüş farkı var mı?,segment_comparison
+orta seviyede oynayan oyuncular arasında olumlu yorum oranı nedir?,segment_sentiment
+Yorumlardaki konuları sırala,topic_analysis
+Oyuncuların negatif tepki verdiği konular neler?,top_complaints
+En çok eleştiri hangi alanda?,top_complaints
+Oyuncuların en büyük problemi ne?,top_complaints
+Bugs konusu kaç yorumda var?,topic_analysis
+Güncellemeyi sevmeyenlerin yorumlarını göster,example_reviews
+uzun süre oynayan oyuncular ne düşünüyor?,segment_sentiment
+yüksek oynama süreli oyuncular güncellemeden memnun mu?,segment_sentiment
+Olumsuz yorumlardan örnek ver,example_reviews
+uzun süre oynayan oyuncular arasında olumsuz yorum oranı nedir?,segment_sentiment
+Güncelleme öncesine göre nasıl bir değişim olmuş?,before_after
+Oyuncu deneyim gruplarını karşılaştır,segment_comparison
+uzun süre oynayan oyuncular güncellemeden memnun mu?,segment_sentiment
+Oyunculardan birkaç yorum getir,example_reviews
+yüksek oynama süreli oyuncular arasında olumsuz yorum oranı nedir?,segment_sentiment
+Bu update iyi karşılanmış mı?,overall_sentiment
+Güncelleme olumsuz mu karşılandı?,overall_sentiment
+Güncellemenin sentiment üzerindeki etkisini göster,before_after
+Olumlu yorum oranındaki değişim ne?,before_after
+yüksek oynama süreli oyuncular arasında olumlu yorum oranı nedir?,segment_sentiment
+Düşük oynama süreli grup diğerlerinden farklı mı?,segment_comparison
+Oynama süresine göre sentiment dağılımı nasıl değişiyor?,segment_comparison
+Güncellemeden sonra görüşler kötüleşti mi?,before_after
+Yama çıktıktan sonra yorumlar değişti mi?,before_after
+Oyuncular güncellemenin hangi yönünü sevmemiş?,top_complaints
+çok oynayan oyuncular güncellemeyi sevmiş mi?,segment_sentiment
+Oynama süresine göre grupları kıyasla,segment_comparison
+Yorumları konu bazında göster,topic_analysis
+Segment sonuçlarını karşılaştır,segment_comparison
+En fazla şikayet hangi konuda?,top_complaints
+Segment karşılaştırması yap,segment_comparison
+Kötü yorumlarda ne anlatılıyor?,top_complaints
+Hangi konudan en az bahsedilmiş?,topic_analysis
+Konular arasında en büyüğü hangisi?,topic_analysis
+Oyuncu yorumlarının konusal analizi nedir?,topic_analysis
+Güncellemeden önce ve sonra oyuncuların görüşlerini kıyasla,before_after
+Oyuncuların genel memnuniyet oranını göster,overall_sentiment
+Oyuncular Worlds Part I hakkında ne düşünüyor?,overall_sentiment
+En fazla bahsedilen üç konu ne?,topic_analysis
+Kullanıcıların temel sorunları nelerdir?,top_complaints
+Güncellemeden sonraki olumlu oran ne oldu?,before_after
+Konuların oranlarını göster,topic_analysis
+Oyuncu segmentleri arasında fark var mı?,segment_comparison
+Önce ve sonra oyuncu memnuniyetini karşılaştır,before_after
+Oyuncuların söylediklerinden örnek ver,example_reviews
+Bug şikayetlerinden örnek yorum göster,example_reviews
+Bana birkaç negatif Steam yorumu getir,example_reviews
+Buglarla ilgili yorum göster,example_reviews
+En fazla tepki alan konu hangisi?,top_complaints
+Grupların tepkilerini karşılaştır,segment_comparison
+Yorum örneklerini getir,example_reviews
+En çok eleştirilen konu ne?,top_complaints
+Oyuncular en çok gameplay mi konuşmuş?,topic_analysis
+Oyuncuların genel görüşü nasıl?,overall_sentiment
+Güncelleme sonrası negatif oran kaç?,before_after
+Oyuncular update hakkında ne konuşmuş?,topic_analysis
+En fazla olumsuz geri bildirim hangi konuda?,top_complaints
+Orta oynama süreli oyuncular diğerlerine göre nasıl?,segment_comparison
+Güncelleme çıktıktan sonraki durum nasıl?,before_after
+Hangi grup daha fazla olumsuz yorum yapmış?,segment_comparison
+Oyuncuların eleştirdiği başlıca noktaları söyle,top_complaints
+Olumlu yorumlardan örnek ver,example_reviews
+Güncellemenin öncesi ve sonrasındaki fark nedir?,before_after
+az oynayan oyuncular arasında olumlu yorum oranı nedir?,segment_sentiment
+En memnun oyuncu segmenti hangisi?,segment_comparison
+Güncelleme hakkında genel görüş nedir?,overall_sentiment
+orta seviyede oynayan oyuncular güncellemeden memnun mu?,segment_sentiment
+Grupların olumlu yorum oranlarını kıyasla,segment_comparison
+Öncesiyle sonrası arasında fark var mı?,before_after
+Hangi kategori daha fazla?,topic_analysis
+Yorumlarda en çok hangi konu geçiyor?,topic_analysis
+Öncesi ve sonrası olumsuz oranlarını ver,before_after
+Oyuncular hangi konudan yakınmış?,top_complaints
+Hangi segment güncellemeyi daha çok sevmiş?,segment_comparison
+Bu güncellemenin genel sentiment analizini yap,overall_sentiment
+Update features ile ilgili yorum göster,example_reviews
+yüksek oynama süreli oyuncular güncellemeyi sevmiş mi?,segment_sentiment
+Hangi oyuncular daha memnun?,segment_comparison
+çok oynayan oyuncular ne düşünüyor?,segment_sentiment
+Olumsuz değerlendirmelerin ana konusu ne?,top_complaints
+yüksek oynama süreli oyuncular nasıl tepki vermiş?,segment_sentiment
+Oyuncular neden güncellemeyi sevmemiş?,top_complaints
+Worlds Part I genel olarak nasıl karşılanmış?,overall_sentiment
+Genel yorum dağılımı nasıl?,overall_sentiment
+Oyuncu tepkilerinin genel özeti nedir?,overall_sentiment
+Oyuncular hangi sorunlardan bahsediyor?,top_complaints
+Update sonrası oyuncular daha memnun mu?,before_after
+En büyük şikayet konusu nedir?,top_complaints
+Oyuncular nelerden bahsetmiş?,topic_analysis
+Güncelleme sentimenti değiştirdi mi?,before_after
+Konuların sıralaması nedir?,topic_analysis
+düşük oynama süreli oyuncular güncellemeyi sevmiş mi?,segment_sentiment
+uzun süre oynayan oyuncular arasında olumlu yorum oranı nedir?,segment_sentiment
+Oynama süresi arttıkça görüş değişiyor mu?,segment_comparison
+Güncellemenin en fazla eleştirilen yönü hangisi?,top_complaints
+Yorumların ana konuları neler?,topic_analysis
+Negatif yorum oranındaki değişim ne?,before_after
+Genel görüşleri özetle,overall_sentiment
+çok oynayan oyuncular arasında olumsuz yorum oranı nedir?,segment_sentiment
+Orta seviyedeki oyunculardan örnek yorum ver,example_reviews
+En çok konuşulan konu nedir?,topic_analysis
+İki zaman dönemini karşılaştır,before_after
+Genel olarak olumlu yorum mu daha fazla?,overall_sentiment
+Pozitif geri bildirim göster,example_reviews
+Güncellemenin ardından olumlu tepki arttı mı?,before_after
+Grupların olumsuz yorum oranlarını kıyasla,segment_comparison
+Güncelleme başarılı olmuş mu?,overall_sentiment
+Oyuncular güncellemeyi genel olarak sevmiş mi?,overall_sentiment
+Gerçek yorumlardan üç tane göster,example_reviews
+Bana örnek yorum göster,example_reviews
+Performance ile ilgili yorum göster,example_reviews
+Öncesi ve sonrasını karşılaştır,before_after
+Oyuncu yorumlarında hangi temalar var?,topic_analysis
+Kötü yorumlarda en sık geçen konu ne?,top_complaints
+Birkaç yorum göster,example_reviews
+Update features hakkında ne kadar konuşulmuş?,topic_analysis
+Oyuncular performanstan bahsediyor mu?,topic_analysis
+Güncellemeden sonra olumsuz yorumlar azaldı mı?,before_after
+Negatif görüşlerin sebebi ne?,top_complaints
+uzun süre oynayan oyuncular nasıl tepki vermiş?,segment_sentiment
+Güncellemeye tepki pozitif mi?,overall_sentiment
+Grafikler hakkında kaç yorum var?,topic_analysis
+orta oynama süreli oyuncular arasında olumsuz yorum oranı nedir?,segment_sentiment
+Genel Steam tepkisi ne durumda?,overall_sentiment
+Oyuncular bu update için ne demiş?,overall_sentiment
+Yorumların konu dağılımını göster,topic_analysis
+Güncelleme öncesi yorumlardan örnek ver,example_reviews
+Genel değerlendirmeyi göster,overall_sentiment
+Oyuncu gruplarına göre sentiment farkını göster,segment_comparison
+Gameplay kaç yorumda geçiyor?,topic_analysis
+Oyuncu gruplarının görüşlerini kıyasla,segment_comparison
+Negatif yorumların ana nedeni nedir?,top_complaints
+Oyuncu segmentlerinin genel farkı nedir?,segment_comparison
+Güncellemenin oyuncu tepkisine etkisi nedir?,before_after
+orta oynama süreli oyuncular güncellemeden memnun mu?,segment_sentiment
+Güncelleme sonrası memnuniyet düşmüş mü?,before_after
+Worlds Part I çıktıktan sonra tepki değişmiş mi?,before_after
+Toplam yorumların ne kadarı olumlu?,overall_sentiment
+yüksek oynama süreli oyuncular ne düşünüyor?,segment_sentiment
+Oyuncuların çoğu olumlu mu düşünüyor?,overall_sentiment
+Oyuncuların temel şikayetleri neler?,top_complaints
+Yorumların çoğunluğu hangi yönde?,overall_sentiment
+UI ile ilgili örnek yorum ver,example_reviews
+En az memnun oyuncu segmenti hangisi?,segment_comparison
+World generation hakkında konuşulmuş mu?,topic_analysis
+Gerçek oyuncu yorumlarını göster,example_reviews
+Content konusu ne kadar yaygın?,topic_analysis
+Hangi başlıklar daha fazla konuşulmuş?,topic_analysis
+Oyuncular gameplay hakkında konuşuyor mu?,topic_analysis
+Grafikler hakkında yorum göster,example_reviews
+Hangi grup daha olumsuz?,segment_comparison
+Steam yorumlarından beş örnek ver,example_reviews
+World generation yorumu göster,example_reviews
+Düşük orta ve yüksek grubu karşılaştır,segment_comparison
+Hangi konular öne çıkıyor?,topic_analysis
+En sık görülen şikayet nedir?,top_complaints
+Oyuncu yorumları genel olarak ne söylüyor?,overall_sentiment
+UI hakkında yorum var mı?,topic_analysis
+Güncellemeden memnun olmayanlar neden memnun değil?,top_complaints
+Segmentlerin sentiment oranlarını karşılaştır,segment_comparison
+Güncelleme öncesinde oyuncular ne düşünüyordu?,before_after
+düşük oynama süreli oyuncular arasında olumlu yorum oranı nedir?,segment_sentiment
+Bu güncelleme beğenilmiş mi?,overall_sentiment
+Oyuncuların genel yaklaşımı nasıl?,overall_sentiment
+orta seviyede oynayan oyuncular olumlu mu düşünüyor?,segment_sentiment
+Topic dağılımını göster,topic_analysis
+Bu güncellemenin oyuncular üzerindeki genel etkisi ne?,overall_sentiment
+Oynama süresine göre görüş farkı var mı?,segment_comparison
+çok oynayan oyuncular nasıl tepki vermiş?,segment_sentiment
+düşük oynama süreli oyuncular olumlu mu düşünüyor?,segment_sentiment
+Çok oynayanlar mı daha olumlu?,segment_comparison
+Topic kategorilerini göster,topic_analysis
+Bu güncellemeye gelen tepkiler nasıl?,overall_sentiment
+çok oynayan oyuncular arasında olumlu yorum oranı nedir?,segment_sentiment
+Hangi segment daha memnun?,segment_comparison
+Oyuncuların rahatsız olduğu konular neler?,top_complaints
+Örnek kullanıcı yorumu ver,example_reviews
+Güncelleme sonrası memnuniyet yükselmiş mi?,before_after
+Birkaç gerçek yorum okumak istiyorum,example_reviews
+Gameplay eleştirilerinden örnek göster,example_reviews
+Yorumları konularına göre ayır,topic_analysis
+düşük oynama süreli oyuncular arasında olumsuz yorum oranı nedir?,segment_sentiment
+düşük oynama süreli oyuncular ne düşünüyor?,segment_sentiment
+Olumsuz yorumlarda ne öne çıkıyor?,top_complaints
+En çok hangi özellik eleştirilmiş?,top_complaints
+Bana yorumlardan örnekler sun,example_reviews
+Güncelleme hangi konuda eleştirilmiş?,top_complaints
+En çok hangi problemden söz edilmiş?,top_complaints
+orta oynama süreli oyuncular güncellemeyi sevmiş mi?,segment_sentiment
+Oyuncular güncellemeden hoşnut mu?,overall_sentiment
+World Generation yorum sayısı nedir?,topic_analysis
+Düşük ve yüksek oynama süreli oyuncuları karşılaştır,segment_comparison
+Genel sentiment dağılımını göster,overall_sentiment
+Düşük oynama süreli oyunculardan yorum göster,example_reviews
+Güncelleme sonrası en çok neden şikayet edilmiş?,top_complaints
+Segmentler arasında olumlu görüş farkı var mı?,segment_comparison
+Negatif oyuncular en çok neyden bahsediyor?,top_complaints
+En olumsuz segmenti söyle,segment_comparison
+En olumlu oyuncu grubu hangisi?,segment_comparison
+Negatif yorum örneği göster,example_reviews
+Oyuncular en çok neden şikayet etmiş?,top_complaints
+Update etkisini göster,before_after
+Olumsuz yorumlarda en çok ne konuşuluyor?,top_complaints
+Güncellemeden önce ve sonra ne değişti?,before_after
+çok oynayan oyuncular olumlu mu düşünüyor?,segment_sentiment
+Güncellemeyi sevenlerin yorumlarını göster,example_reviews
+Buglardan ne kadar bahsedilmiş?,topic_analysis
+Sentiment değişimini göster,before_after
+Oyuncuların yazdığı yorumlardan örnek ver,example_reviews
+Olumlu ve olumsuz yorum oranını söyle,overall_sentiment
+Oyuncuların hoşlanmadığı şeyler neler?,top_complaints
+az oynayan oyuncular ne düşünüyor?,segment_sentiment
+Güncellemeden sonra oyuncular ne düşünüyor?,before_after
+Üç oyuncu segmentini kıyasla,segment_comparison
+Güncellemeden sonra olumlu yorumlar arttı mı?,before_after

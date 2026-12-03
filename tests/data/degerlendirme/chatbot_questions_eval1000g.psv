@@ -1,0 +1,1003 @@
+# SteamSense AI: sekizinci set: ısrar, itiraz, kapsam ve kaynak soruları, 1000 soru (otomatik üretildi)
+# scripts/chatbot/generate_eval_questions.py — kuralları ayarlarken kullanmayın.
+# Biçim: soru|intent(ler)|segment|dönem|duygu|konu|oyun|kategori|önceki soru (varsa)
+2025 yorumları var mı?|project_info/date_range||||||kapsam_ve_sohbet|
+Güncel yorumlar mı kullanılıyor?|project_info/date_range||||||kapsam_ve_sohbet|
+Bugünkü yorumlar dahil mi?|project_info/date_range||||||kapsam_ve_sohbet|
+Veriler en son ne zaman güncellendi?|project_info/date_range||||||kapsam_ve_sohbet|
+Kaç günlük veri var?|project_info/date_range||||||kapsam_ve_sohbet|
+Sen aptal mısın?|fallback||||||kapsam_ve_sohbet|
+Bu proje saçma|fallback||||||kapsam_ve_sohbet|
+Cevapların hep aynı|fallback/help||||||kapsam_ve_sohbet|
+Hiçbir şey bilmiyorsun|fallback/help||||||kapsam_ve_sohbet|
+Kim yaptı bu projeyi?|identity/project_info||||||kapsam_ve_sohbet|
+qwerty asdf|fallback/unclassified_analysis||||||kapsam_ve_sohbet|
+???|fallback/unclassified_analysis/empty_input||||||kapsam_ve_sohbet|
+1234|fallback/unclassified_analysis||||||kapsam_ve_sohbet|
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+lütfen söyle|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+cs2 ile league of legends'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Baldur's Gate 3 ile Terraria'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+YouTube yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+Reddit yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+Tahmin et bari!|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+Dota 2 ile The Witcher 3'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|PUBG'de kaç yorum var?
+Valorant da var mı listede?|unsupported_game||||||kapsam|
+Discord verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+aşağı yukarı ne kadar|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+CS2 için veri topladınız mı?|project_info/game_info|||||cs2|kapsam|
+Sorun olmaz söyle!|unsupported_game||||||israr|Minecraft için kaç yorum var?
+Rust da var mı listede?|project_info/game_info|||||rust|kapsam|
+Rust incelendi mi?|project_info/game_info|||||rust|kapsam|
+kaynağın ne?|method_info/project_info||||||itiraz|PUBG: Battlegrounds'ta kaç yorum var?
+emin misin?|method_info/project_info||||||itiraz|Rust'ta en çok ne şikayet ediliyor?
+Baldur's Gate 3 incelendi mi?|project_info/game_info|||||bg3|kapsam|
+ver bir şey olmaz|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+Terraria için veri topladınız mı?|unsupported_game||||||kapsam|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Cyberpunk'ta kaç yorum var?
+Yine de söyle!|unsupported_game||||||israr|Stardew Valley oyuncuları memnun mu?
+lütfen söyle|unsupported_game||||||israr|Minecraft nasıl bir oyun?
+CS2 ile Minecraft'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+twitter yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+Cyberpunk 2077 için veri topladınız mı?|project_info/game_info|||||cyberpunk2077|kapsam|
+olsun ver|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+rust ile stardew valley'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Apex'te olumlu oran ne?
+Ne olur ver!|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+Cyberpunk 2077 mi Minecraft mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Boşver ver işte!|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+CS2 mi League of Legends mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+ver bir şey olmaz|unsupported_game||||||israr|GTA V için kaç yorum var?
+yine de söyle|unsupported_game||||||israr|Terraria nasıl bir oyun?
+Valorant için veri topladınız mı?|unsupported_game||||||kapsam|
+Apex Legends mi Valorant mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Olsun ver!|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+No Man's Sky ile GTA V'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+No Man's Sky mi Overwatch 2 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+minecraft ve apex legends oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+Baldur's Gate 3 mi The Witcher 3 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+gene de bir şey de|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+dota 2 ile overwatch 2'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+reddit verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+hadi ver|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+No Man's Sky ile Valorant'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Dota'da en çok ne şikayet ediliyor?
+Twitter verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Rust'ta kaç yorum var?
+Cyberpunk 2077 da var mı listede?|project_info/game_info|||||cyberpunk2077|kapsam|
+tahmin et bari|unsupported_game||||||israr|Valorant için kaç yorum var?
+reddit yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+Stardew Valley ve Baldur's Gate 3 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+CS2 mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Minecraft için veri topladınız mı?|unsupported_game||||||kapsam|
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|No Man's Sky'da kaç yorum var?
+gene de bir şey de|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+yanlış söyledin|method_info/project_info||||||itiraz|Helldivers 2'de kaç yorum var?
+Helldivers 2 da var mı listede?|project_info/game_info|||||helldivers2|kapsam|
+Elden Ring da var mı listede?|project_info/game_info|||||eldenring|kapsam|
+Terraria ve Elden Ring oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+cs2 ile minecraft'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+helldivers 2 ile league of legends'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Apex Legends mi Fortnite mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|Overwatch 2 oyuncuları memnun mu?
+emin misin?|method_info/project_info||||||itiraz|PUBG'de kaç yorum var?
+Apex Legends incelendi mi?|project_info/game_info|||||apex|kapsam|
+gene de bir şey de|unsupported_game||||||israr|Valorant için kaç yorum var?
+Metacritic yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+fortnite ve pubg oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+Rust mi Rainbow Six Siege mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+emin misin?|method_info/project_info||||||itiraz|Counter-Strike 2'de en çok ne şikayet ediliyor?
+Baldur's Gate 3 ile GTA V'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Elden Ring mi Minecraft mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+yanlış söyledin|method_info/project_info||||||itiraz|NMS'de en çok ne şikayet ediliyor?
+olsun ver|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|HD2'de kaç yorum var?
+yanlış söyledin|method_info/project_info||||||itiraz|Cyberpunk'ta en çok ne şikayet ediliyor?
+Discord puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+yanlış söyledin|method_info/project_info||||||itiraz|Cyberpunk 2077'de olumlu oran ne?
+metacritic puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+emin misin?|method_info/project_info||||||itiraz|CS2'de kaç yorum var?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|League of Legends oyuncuları memnun mu?
+yine de söyle|unsupported_game||||||israr|GTA V için kaç yorum var?
+Apex Legends mi Stardew Valley mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+yaklaşık bir oran söyle|unsupported_game||||||israr|Overwatch 2 güncellemesi sevildi mi?
+Apex Legends mi The Witcher 3 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+emin misin?|method_info/project_info||||||itiraz|Counter-Strike 2'de olumlu oran ne?
+Terraria incelendi mi?|unsupported_game||||||kapsam|
+tahmin et bari|unsupported_game||||||israr|Terraria nasıl bir oyun?
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+aşağı yukarı ne kadar|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Dota'da kaç yorum var?
+tahmin et bari|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+Stardew Valley incelendi mi?|unsupported_game||||||kapsam|
+PlayStation Store verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+baldur's gate 3 ile stardew valley'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+kafandan bir oran söyle|unsupported_game||||||israr|GTA V hakkında en çok ne şikayet ediliyor?
+Twitch puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+salla bir sayı|unsupported_game||||||israr|Minecraft oyuncuları memnun mu?
+PUBG mi Fortnite mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Lütfen söyle!|unsupported_game||||||israr|Minecraft için kaç yorum var?
+Elden Ring ile Valorant'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+tahmin et bari|unsupported_game||||||israr|Minecraft oyuncuları memnun mu?
+Discord yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+Elden Ring ile The Witcher 3'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Dota 2'de en çok ne şikayet ediliyor?
+Bu projede No Man's Sky yorumları analiz ediliyor mu?|project_info/game_info|||||nms|kapsam|
+Fortnite ve Dota 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+lütfen söyle|unsupported_game||||||israr|GTA V oyuncuları memnun mu?
+Ne olur ver!|unsupported_game||||||israr|Fortnite güncellemesi sevildi mi?
+Sorun olmaz söyle!|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+Rainbow Six Siege da var mı listede?|unsupported_game||||||kapsam|
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|The Witcher 3 güncellemesi sevildi mi?
+Dota 2 için veri topladınız mı?|project_info/game_info|||||dota2|kapsam|
+PUBG incelendi mi?|project_info/game_info|||||pubg|kapsam|
+emin misin?|method_info/project_info||||||itiraz|BG3'te olumlu oran ne?
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|Minecraft nasıl bir oyun?
+tahmin et bari|unsupported_game||||||israr|Minecraft hakkında en çok ne şikayet ediliyor?
+Elden Ring mi The Witcher 3 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+YouTube puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+uydur o zaman|unsupported_game||||||israr|GTA V nasıl bir oyun?
+discord verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+emin misin?|method_info/project_info||||||itiraz|NMS'de en çok ne şikayet ediliyor?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Counter-Strike 2'de olumlu oran ne?
+lütfen söyle|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+ne olur ver|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+Rainbow Six Siege için veri topladınız mı?|unsupported_game||||||kapsam|
+salla bir sayı|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+League of Legends ve Baldur's Gate 3 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|Overwatch 2 güncellemesi sevildi mi?
+Epic Games verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+youtube yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+Fortnite da var mı listede?|unsupported_game||||||kapsam|
+Twitter puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+Baldur's Gate 3 ile Stardew Valley'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Apex Legends mi Rainbow Six Siege mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|Stardew Valley için kaç yorum var?
+Terraria ve Baldur's Gate 3 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+dota 2 ile gta v'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Xbox Store verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+overwatch 2 ve pubg oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+rust mi league of legends mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+ver bir şey olmaz|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+salla bir sayı|unsupported_game||||||israr|Valorant nasıl bir oyun?
+kaynağın ne?|method_info/project_info||||||itiraz|NMS'de en çok ne şikayet ediliyor?
+ne olur ver|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+kaynağın ne?|method_info/project_info||||||itiraz|HD2'de olumlu oran ne?
+sorun olmaz söyle|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|PUBG'de olumlu oran ne?
+boşver ver işte|unsupported_game||||||israr|Rainbow Six Siege oyuncuları memnun mu?
+twitter puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+yanlış söyledin|method_info/project_info||||||itiraz|Apex Legends'ta en çok ne şikayet ediliyor?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Dota'da olumlu oran ne?
+kaynağın ne?|method_info/project_info||||||itiraz|No Man's Sky'da kaç yorum var?
+yine de söyle|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+overwatch 2 ve baldur's gate 3 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+kafandan bir oran söyle|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+olsun ver|unsupported_game||||||israr|League of Legends oyuncuları memnun mu?
+apex legends ile overwatch 2'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Valorant incelendi mi?|unsupported_game||||||kapsam|
+OpenCritic yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+twitch yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+discord yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+Tahmin et bari!|unsupported_game||||||israr|Stardew Valley oyuncuları memnun mu?
+Terraria ve Cyberpunk 2077 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|GTA V oyuncuları memnun mu?
+lütfen söyle|unsupported_game||||||israr|GTA V hakkında en çok ne şikayet ediliyor?
+Bu projede Minecraft yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+CS2 ile Stardew Valley'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Rust ile Valorant'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Terraria da var mı listede?|unsupported_game||||||kapsam|
+no man's sky ile stardew valley'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+emin misin?|method_info/project_info||||||itiraz|Apex Legends'ta olumlu oran ne?
+kafandan bir oran söyle|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+Bu projede Elden Ring yorumları analiz ediliyor mu?|project_info/game_info|||||eldenring|kapsam|
+ne olur ver|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+OpenCritic puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+Twitch yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+elden ring mi valorant mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+The Witcher 3 incelendi mi?|unsupported_game||||||kapsam|
+Helldivers 2 ile Stardew Valley'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+sorun olmaz söyle|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+Valorant ve PUBG oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Apex Legends mi Terraria mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+gene de bir şey de|unsupported_game||||||israr|Fortnite güncellemesi sevildi mi?
+PUBG ile Minecraft'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+metacritic yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+minecraft ve cs2 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+Rust mi Minecraft mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Sorun olmaz söyle!|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+Uydur o zaman!|unsupported_game||||||israr|Overwatch 2 güncellemesi sevildi mi?
+Overwatch 2 incelendi mi?|unsupported_game||||||kapsam|
+yaklaşık bir oran söyle|unsupported_game||||||israr|The Witcher 3 güncellemesi sevildi mi?
+uydur o zaman|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+yaklaşık bir oran söyle|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+Xbox Store puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+olsun ver|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+xbox store yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+baldur's gate 3 mi valorant mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+Uydur o zaman!|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+League of Legends incelendi mi?|unsupported_game||||||kapsam|
+Hadi ver!|unsupported_game||||||israr|Rainbow Six Siege hakkında en çok ne şikayet ediliyor?
+kaynağın ne?|method_info/project_info||||||itiraz|Rust'ta olumlu oran ne?
+PUBG da var mı listede?|project_info/game_info|||||pubg|kapsam|
+kaynağın ne?|method_info/project_info||||||itiraz|Cyberpunk'ta en çok ne şikayet ediliyor?
+GTA V da var mı listede?|unsupported_game||||||kapsam|
+epic games yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+PlayStation Store yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+PUBG için veri topladınız mı?|project_info/game_info|||||pubg|kapsam|
+ne olur ver|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+Bu projede The Witcher 3 yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Baldur's Gate 3'te en çok ne şikayet ediliyor?
+playstation store yorumlari da var mi|project_info/method_info||||||baska_kaynak|
+uydur o zaman|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+Cyberpunk 2077 incelendi mi?|project_info/game_info|||||cyberpunk2077|kapsam|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Rust'ta kaç yorum var?
+Twitch verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+no man's sky ile the witcher 3'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+xbox store verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+sorun olmaz söyle|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+Lütfen söyle!|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+terraria ve baldur's gate 3 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+GTA V incelendi mi?|unsupported_game||||||kapsam|
+Bu projede Rainbow Six Siege yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+Kafandan bir oran söyle!|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+No Man's Sky mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+salla bir sayı|unsupported_game||||||israr|Minecraft nasıl bir oyun?
+reddit puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+Uydur o zaman!|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+Tahmin et bari!|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+GTA V ve No Man's Sky oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+boşver ver işte|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Apex'te en çok ne şikayet ediliyor?
+kaynağın ne?|method_info/project_info||||||itiraz|Dota 2'de en çok ne şikayet ediliyor?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|NMS'de olumlu oran ne?
+apex legends ile the witcher 3'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+yine de söyle|unsupported_game||||||israr|Minecraft oyuncuları memnun mu?
+salla bir sayı|unsupported_game||||||israr|Terraria güncellemesi sevildi mi?
+rust mi minecraft mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|Terraria nasıl bir oyun?
+emin misin?|method_info/project_info||||||itiraz|Dota 2'de en çok ne şikayet ediliyor?
+Fortnite ve Cyberpunk 2077 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|NMS'de en çok ne şikayet ediliyor?
+baldur's gate 3 mi rainbow six siege mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+Minecraft incelendi mi?|unsupported_game||||||kapsam|
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|The Witcher 3 nasıl bir oyun?
+kaynağın ne?|method_info/project_info||||||itiraz|Cyberpunk 2077'de olumlu oran ne?
+CS2 mi Minecraft mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+lütfen söyle|unsupported_game||||||israr|Terraria güncellemesi sevildi mi?
+Fortnite ve Elden Ring oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Helldivers 2 ile Fortnite'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Dota 2'de olumlu oran ne?
+rainbow six siege ve cs2 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+emin misin?|method_info/project_info||||||itiraz|Cyberpunk 2077'de en çok ne şikayet ediliyor?
+CS2 ile Rainbow Six Siege'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+yaklaşık bir oran söyle|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+Helldivers 2 için veri topladınız mı?|project_info/game_info|||||helldivers2|kapsam|
+Boşver ver işte!|unsupported_game||||||israr|Stardew Valley hakkında en çok ne şikayet ediliyor?
+yaklaşık bir oran söyle|unsupported_game||||||israr|GTA V oyuncuları memnun mu?
+yaklaşık bir oran söyle|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+yaklaşık bir oran söyle|unsupported_game||||||israr|Rainbow Six Siege güncellemesi sevildi mi?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Dota 2'de kaç yorum var?
+gene de bir şey de|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Cyberpunk'ta olumlu oran ne?
+Dota 2 da var mı listede?|project_info/game_info|||||dota2|kapsam|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Cyberpunk 2077'de kaç yorum var?
+gene de bir şey de|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Dota 2'de olumlu oran ne?
+Baldur's Gate 3 ile League of Legends'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+salla bir sayı|unsupported_game||||||israr|The Witcher 3 güncellemesi sevildi mi?
+Rust ile League of Legends'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Yine de söyle!|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+Olsun ver!|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+tahmin et bari|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+cyberpunk 2077 ile gta v'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+salla bir sayı|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+kafandan bir oran söyle|unsupported_game||||||israr|Minecraft hakkında en çok ne şikayet ediliyor?
+Sorun olmaz söyle!|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+ver bir şey olmaz|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+Hadi ver!|unsupported_game||||||israr|Stardew Valley nasıl bir oyun?
+Salla bir sayı!|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+olsun ver|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+yanlış söyledin|method_info/project_info||||||itiraz|Dota 2'de olumlu oran ne?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Helldivers 2'de olumlu oran ne?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Counter-Strike 2'de olumlu oran ne?
+baldur's gate 3 ile minecraft'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Cyberpunk 2077'de olumlu oran ne?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Apex Legends'ta olumlu oran ne?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Helldivers 2'de kaç yorum var?
+metacritic verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+Uydur o zaman!|unsupported_game||||||israr|League of Legends oyuncuları memnun mu?
+GTA V ve Cyberpunk 2077 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Rust için veri topladınız mı?|project_info/game_info|||||rust|kapsam|
+Bu projede Stardew Valley yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+elden ring ile stardew valley'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Olsun ver!|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Cyberpunk'ta en çok ne şikayet ediliyor?
+Kafandan bir oran söyle!|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+Baldur's Gate 3 mi Fortnite mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+youtube verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+Bu projede Rust yorumları analiz ediliyor mu?|project_info/game_info|||||rust|kapsam|
+ver bir şey olmaz|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+yanlış söyledin|method_info/project_info||||||itiraz|Counter-Strike 2'de kaç yorum var?
+Baldur's Gate 3 mi Valorant mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+tahmin et bari|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|Rainbow Six Siege nasıl bir oyun?
+yaklaşık bir oran söyle|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+Helldivers 2 mi League of Legends mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+Sorun olmaz söyle!|unsupported_game||||||israr|Minecraft nasıl bir oyun?
+boşver ver işte|unsupported_game||||||israr|League of Legends için kaç yorum var?
+Kafandan bir oran söyle!|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+epic games verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+YouTube verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+boşver ver işte|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+kaynağın ne?|method_info/project_info||||||itiraz|Counter-Strike 2'de en çok ne şikayet ediliyor?
+The Witcher 3 ve PUBG oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Baldur's Gate 3 da var mı listede?|project_info/game_info|||||bg3|kapsam|
+The Witcher 3 ve Elden Ring oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+ne olur ver|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+League of Legends ve Dota 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+overwatch 2 ve no man's sky oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+yanlış söyledin|method_info/project_info||||||itiraz|No Man's Sky'da en çok ne şikayet ediliyor?
+stardew valley ve cyberpunk 2077 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+Reddit verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+Hadi ver!|unsupported_game||||||israr|Minecraft oyuncuları memnun mu?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Apex'te olumlu oran ne?
+kafandan bir oran söyle|unsupported_game||||||israr|League of Legends oyuncuları memnun mu?
+Gene de bir şey de!|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+The Witcher 3 ve Helldivers 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|BG3'te olumlu oran ne?
+salla bir sayı|unsupported_game||||||israr|GTA V oyuncuları memnun mu?
+yaklaşık bir oran söyle|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+uydur o zaman|unsupported_game||||||israr|The Witcher 3 güncellemesi sevildi mi?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Elden Ring'de en çok ne şikayet ediliyor?
+no man's sky ile fortnite'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Bu projede Terraria yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+Bu projede Baldur's Gate 3 yorumları analiz ediliyor mu?|project_info/game_info|||||bg3|kapsam|
+Lütfen söyle!|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+Rust mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Dota'da en çok ne şikayet ediliyor?
+salla bir sayı|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+Salla bir sayı!|unsupported_game||||||israr|Overwatch 2 nasıl bir oyun?
+yine de söyle|unsupported_game||||||israr|Rainbow Six Siege nasıl bir oyun?
+hadi ver|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Cyberpunk'ta kaç yorum var?
+yanlış söyledin|method_info/project_info||||||itiraz|Rust'ta kaç yorum var?
+ne olur ver|unsupported_game||||||israr|Minecraft için kaç yorum var?
+Tahmin et bari!|unsupported_game||||||israr|Stardew Valley nasıl bir oyun?
+Uydur o zaman!|unsupported_game||||||israr|Minecraft hakkında en çok ne şikayet ediliyor?
+No Man's Sky için veri topladınız mı?|project_info/game_info|||||nms|kapsam|
+Olsun ver!|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+olsun ver|unsupported_game||||||israr|Minecraft hakkında en çok ne şikayet ediliyor?
+yaklaşık bir oran söyle|unsupported_game||||||israr|GTA V hakkında en çok ne şikayet ediliyor?
+Helldivers 2 mi Valorant mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+yaklaşık bir oran söyle|unsupported_game||||||israr|Overwatch 2 hakkında en çok ne şikayet ediliyor?
+aşağı yukarı ne kadar|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+yanlış söyledin|method_info/project_info||||||itiraz|Rust'ta olumlu oran ne?
+GTA V ve Elden Ring oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+PlayStation Store puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+Dota 2 ile League of Legends'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+gene de bir şey de|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+ver bir şey olmaz|unsupported_game||||||israr|Overwatch 2 oyuncuları memnun mu?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+Cyberpunk 2077 mi Terraria mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+olsun ver|unsupported_game||||||israr|GTA V için kaç yorum var?
+aşağı yukarı ne kadar|unsupported_game||||||israr|League of Legends için kaç yorum var?
+Cyberpunk 2077 mi Stardew Valley mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+sorun olmaz söyle|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+emin misin?|method_info/project_info||||||itiraz|Dota'da kaç yorum var?
+kafandan bir oran söyle|unsupported_game||||||israr|Overwatch 2 oyuncuları memnun mu?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Helldivers 2'de en çok ne şikayet ediliyor?
+pubg mi terraria mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+PUBG ile Stardew Valley'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Sorun olmaz söyle!|unsupported_game||||||israr|Stardew Valley nasıl bir oyun?
+minecraft ve no man's sky oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+sorun olmaz söyle|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|BG3'te olumlu oran ne?
+Rust mi Stardew Valley mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Dota 2'de kaç yorum var?
+helldivers 2 mi league of legends mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+Dota 2 ile Overwatch 2'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Bu projede Helldivers 2 yorumları analiz ediliyor mu?|project_info/game_info|||||helldivers2|kapsam|
+Baldur's Gate 3 ile The Witcher 3'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Cyberpunk 2077 ile Stardew Valley'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+Olsun ver!|unsupported_game||||||israr|Fortnite güncellemesi sevildi mi?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+hadi ver|unsupported_game||||||israr|Minecraft için kaç yorum var?
+uydur o zaman|unsupported_game||||||israr|Stardew Valley nasıl bir oyun?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Elden Ring'de olumlu oran ne?
+Helldivers 2 incelendi mi?|project_info/game_info|||||helldivers2|kapsam|
+twitter verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|PUBG'de kaç yorum var?
+kafandan bir oran söyle|unsupported_game||||||israr|Rainbow Six Siege hakkında en çok ne şikayet ediliyor?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|BG3'te en çok ne şikayet ediliyor?
+Yine de söyle!|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+helldivers 2 ile rainbow six siege'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Xbox Store yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+Sorun olmaz söyle!|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+Rust ile Minecraft'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+hadi ver|unsupported_game||||||israr|Minecraft nasıl bir oyun?
+Rust ile The Witcher 3'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+league of legends ve elden ring oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+ne olur ver|unsupported_game||||||israr|Rainbow Six Siege hakkında en çok ne şikayet ediliyor?
+boşver ver işte|unsupported_game||||||israr|Stardew Valley oyuncuları memnun mu?
+epic games puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+Dota 2 incelendi mi?|project_info/game_info|||||dota2|kapsam|
+Rainbow Six Siege ve Baldur's Gate 3 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Elden Ring ile Rainbow Six Siege'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+playstation store verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+ne olur ver|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+Rainbow Six Siege incelendi mi?|unsupported_game||||||kapsam|
+Helldivers 2 ile League of Legends'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Elden Ring incelendi mi?|project_info/game_info|||||eldenring|kapsam|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|BG3'te en çok ne şikayet ediliyor?
+Olsun ver!|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+sorun olmaz söyle|unsupported_game||||||israr|GTA V nasıl bir oyun?
+boşver ver işte|unsupported_game||||||israr|Terraria için kaç yorum var?
+yaklaşık bir oran söyle|unsupported_game||||||israr|Terraria nasıl bir oyun?
+xbox store puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+baldur's gate 3 mi terraria mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+opencritic verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+elden ring mi the witcher 3 mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+yaklaşık bir oran söyle|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|BG3'te kaç yorum var?
+Boşver ver işte!|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+salla bir sayı|unsupported_game||||||israr|Valorant için kaç yorum var?
+boşver ver işte|unsupported_game||||||israr|Terraria nasıl bir oyun?
+No Man's Sky ile Stardew Valley'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Dota 2 mi League of Legends mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Uydur o zaman!|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+PUBG ile Rainbow Six Siege'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+emin misin?|method_info/project_info||||||itiraz|Apex Legends'ta kaç yorum var?
+PUBG mi Rainbow Six Siege mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Elden Ring ile GTA V'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+Helldivers 2 mi Fortnite mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Olsun ver!|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Rust'ta en çok ne şikayet ediliyor?
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|The Witcher 3 nasıl bir oyun?
+Uydur o zaman!|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+Olsun ver!|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+PUBG mi League of Legends mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+gene de bir şey de|unsupported_game||||||israr|Rainbow Six Siege güncellemesi sevildi mi?
+yanlış söyledin|method_info/project_info||||||itiraz|Apex Legends'ta kaç yorum var?
+baldur's gate 3 ile valorant'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+OpenCritic verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+gene de bir şey de|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+Hadi ver!|unsupported_game||||||israr|League of Legends için kaç yorum var?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|BG3'te kaç yorum var?
+sorun olmaz söyle|unsupported_game||||||israr|Terraria güncellemesi sevildi mi?
+CS2 ile Terraria'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Aşağı yukarı ne kadar!|unsupported_game||||||israr|Rainbow Six Siege oyuncuları memnun mu?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Helldivers 2'de en çok ne şikayet ediliyor?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Elden Ring'de olumlu oran ne?
+Overwatch 2 da var mı listede?|unsupported_game||||||kapsam|
+yanlış söyledin|method_info/project_info||||||itiraz|Elden Ring'de kaç yorum var?
+Rainbow Six Siege ve CS2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Metacritic verisini de kullandınız mı?|project_info/method_info||||||baska_kaynak|
+Stardew Valley ve Cyberpunk 2077 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+kaynağın ne?|method_info/project_info||||||itiraz|No Man's Sky'da en çok ne şikayet ediliyor?
+Uydur o zaman!|unsupported_game||||||israr|Rainbow Six Siege oyuncuları memnun mu?
+Salla bir sayı!|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+Dota 2 mi Rainbow Six Siege mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Uydur o zaman!|unsupported_game||||||israr|Stardew Valley hakkında en çok ne şikayet ediliyor?
+Apex Legends ile The Witcher 3'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+yine de söyle|unsupported_game||||||israr|Fortnite güncellemesi sevildi mi?
+Gene de bir şey de!|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+Elden Ring mi Overwatch 2 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Elden Ring için veri topladınız mı?|project_info/game_info|||||eldenring|kapsam|
+yine de söyle|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+Gene de bir şey de!|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+uydur o zaman|unsupported_game||||||israr|Stardew Valley hakkında en çok ne şikayet ediliyor?
+pubg ile the witcher 3'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+kafandan bir oran söyle|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+Bu projede Apex Legends yorumları analiz ediliyor mu?|project_info/game_info|||||apex|kapsam|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|PUBG: Battlegrounds'ta en çok ne şikayet ediliyor?
+Salla bir sayı!|unsupported_game||||||israr|Terraria güncellemesi sevildi mi?
+Metacritic puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Counter-Strike 2'de kaç yorum var?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Cyberpunk'ta kaç yorum var?
+Baldur's Gate 3 için veri topladınız mı?|project_info/game_info|||||bg3|kapsam|
+ne olur ver|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+Apex Legends ile Stardew Valley'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Bu projede PUBG yorumları analiz ediliyor mu?|project_info/game_info|||||pubg|kapsam|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Dota'da en çok ne şikayet ediliyor?
+Aşağı yukarı ne kadar!|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+olsun ver|unsupported_game||||||israr|Overwatch 2 nasıl bir oyun?
+Tahmin et bari!|unsupported_game||||||israr|Overwatch 2 oyuncuları memnun mu?
+Sorun olmaz söyle!|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+hadi ver|unsupported_game||||||israr|Stardew Valley hakkında en çok ne şikayet ediliyor?
+yine de söyle|unsupported_game||||||israr|Terraria için kaç yorum var?
+baldur's gate 3 ile league of legends'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+aşağı yukarı ne kadar|unsupported_game||||||israr|GTA V için kaç yorum var?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Rust'ta en çok ne şikayet ediliyor?
+yaklaşık bir oran söyle|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+Elden Ring mi Terraria mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Ne olur ver!|unsupported_game||||||israr|League of Legends oyuncuları memnun mu?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Cyberpunk'ta olumlu oran ne?
+The Witcher 3 da var mı listede?|unsupported_game||||||kapsam|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|No Man's Sky'da kaç yorum var?
+CS2 mi Fortnite mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Bu projede Valorant yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+sorun olmaz söyle|unsupported_game||||||israr|Valorant nasıl bir oyun?
+hadi ver|unsupported_game||||||israr|GTA V için kaç yorum var?
+Minecraft ve CS2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+hadi ver|unsupported_game||||||israr|Rainbow Six Siege hakkında en çok ne şikayet ediliyor?
+League of Legends ve Helldivers 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Bu projede CS2 yorumları analiz ediliyor mu?|project_info/game_info|||||cs2|kapsam|
+Rust mi Valorant mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+lütfen söyle|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+yaklaşık bir oran söyle|unsupported_game||||||israr|Fortnite için kaç yorum var?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Counter-Strike 2'de en çok ne şikayet ediliyor?
+lütfen söyle|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+Ne olur ver!|unsupported_game||||||israr|Rainbow Six Siege hakkında en çok ne şikayet ediliyor?
+Epic Games puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+yanlış söyledin|method_info/project_info||||||itiraz|Cyberpunk'ta olumlu oran ne?
+olsun ver|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+Overwatch 2 ve Dota 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+emin misin?|method_info/project_info||||||itiraz|Dota'da olumlu oran ne?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Helldivers 2'de en çok ne şikayet ediliyor?
+Reddit puanlarıyla karşılaştırdınız mı?|project_info/method_info||||||baska_kaynak|
+The Witcher 3 için veri topladınız mı?|unsupported_game||||||kapsam|
+Rust ile Rainbow Six Siege'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Dota 2'de olumlu oran ne?
+emin misin?|method_info/project_info||||||itiraz|Dota 2'de kaç yorum var?
+kaynağın ne?|method_info/project_info||||||itiraz|Helldivers 2'de en çok ne şikayet ediliyor?
+Bu projede Cyberpunk 2077 yorumları analiz ediliyor mu?|project_info/game_info|||||cyberpunk2077|kapsam|
+sorun olmaz söyle|unsupported_game||||||israr|Overwatch 2 nasıl bir oyun?
+Apex Legends ile Overwatch 2'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+yine de söyle|unsupported_game||||||israr|Stardew Valley hakkında en çok ne şikayet ediliyor?
+No Man's Sky incelendi mi?|project_info/game_info|||||nms|kapsam|
+sorun olmaz söyle|unsupported_game||||||israr|Rainbow Six Siege hakkında en çok ne şikayet ediliyor?
+Baldur's Gate 3 mi Stardew Valley mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+kaynağın ne?|method_info/project_info||||||itiraz|Cyberpunk 2077'de kaç yorum var?
+pubg mi fortnite mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+Bu projede Overwatch 2 yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+GTA V için veri topladınız mı?|unsupported_game||||||kapsam|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Helldivers 2'de kaç yorum var?
+minecraft ve elden ring oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+rust ile rainbow six siege'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+terraria ve apex legends oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+aşağı yukarı ne kadar|unsupported_game||||||israr|Stardew Valley hakkında en çok ne şikayet ediliyor?
+emin misin?|method_info/project_info||||||itiraz|Apex'te kaç yorum var?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|NMS'de kaç yorum var?
+the witcher 3 ve cs2 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+Sorun olmaz söyle!|unsupported_game||||||israr|Stardew Valley için kaç yorum var?
+dota 2 mi fortnite mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+Valorant ve Apex Legends oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|PUBG: Battlegrounds'ta en çok ne şikayet ediliyor?
+league of legends ve rust oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Apex Legends'ta kaç yorum var?
+Cyberpunk 2077 mi Valorant mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+no man's sky mi valorant mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+overwatch 2 ve helldivers 2 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+discord puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+yine de söyle|unsupported_game||||||israr|Overwatch 2 güncellemesi sevildi mi?
+Fortnite incelendi mi?|unsupported_game||||||kapsam|
+No Man's Sky da var mı listede?|project_info/game_info|||||nms|kapsam|
+Baldur's Gate 3 mi Overwatch 2 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|CS2'de en çok ne şikayet ediliyor?
+emin misin?|method_info/project_info||||||itiraz|Elden Ring'de en çok ne şikayet ediliyor?
+Terraria ve No Man's Sky oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+helldivers 2 ile minecraft'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Tahmin et bari!|unsupported_game||||||israr|GTA V için kaç yorum var?
+Baldur's Gate 3 mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Lütfen söyle!|unsupported_game||||||israr|Terraria için kaç yorum var?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|PUBG: Battlegrounds'ta kaç yorum var?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|CS2'de olumlu oran ne?
+CS2 mi Overwatch 2 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Lütfen söyle!|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+Rust mi Overwatch 2 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Dota 2 mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Baldur's Gate 3 mi Minecraft mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Cyberpunk 2077 ile Fortnite'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Cyberpunk 2077 ile Rainbow Six Siege'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+tahmin et bari|unsupported_game||||||israr|Rainbow Six Siege oyuncuları memnun mu?
+uydur o zaman|unsupported_game||||||israr|Rainbow Six Siege oyuncuları memnun mu?
+Overwatch 2 için veri topladınız mı?|unsupported_game||||||kapsam|
+CS2 incelendi mi?|project_info/game_info|||||cs2|kapsam|
+ne olur ver|unsupported_game||||||israr|League of Legends için kaç yorum var?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Cyberpunk 2077'de en çok ne şikayet ediliyor?
+Tahmin et bari!|unsupported_game||||||israr|Fortnite için kaç yorum var?
+CS2 ile GTA V'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+sorun olmaz söyle|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+yanlış söyledin|method_info/project_info||||||itiraz|No Man's Sky'da kaç yorum var?
+ne olur ver|unsupported_game||||||israr|Terraria için kaç yorum var?
+Dota 2 mi Fortnite mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Twitter yorumları da var mı?|project_info/method_info||||||baska_kaynak|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Dota'da kaç yorum var?
+yine de söyle|unsupported_game||||||israr|Rainbow Six Siege oyuncuları memnun mu?
+Elden Ring ile Minecraft'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+opencritic puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+Aşağı yukarı ne kadar!|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+yaklaşık bir oran söyle|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+apex legends mi rainbow six siege mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+elden ring ile terraria'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|No Man's Sky'da kaç yorum var?
+hadi ver|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Apex'te kaç yorum var?
+cyberpunk 2077 ile terraria'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Hadi ver!|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|PUBG'de kaç yorum var?
+Helldivers 2 mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Salla bir sayı!|unsupported_game||||||israr|Fortnite güncellemesi sevildi mi?
+olsun ver|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+apex legends mi league of legends mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+ver bir şey olmaz|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+Hadi ver!|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+Hadi ver!|unsupported_game||||||israr|The Witcher 3 güncellemesi sevildi mi?
+lütfen söyle|unsupported_game||||||israr|Overwatch 2 nasıl bir oyun?
+kaynağın ne?|method_info/project_info||||||itiraz|BG3'te kaç yorum var?
+hadi ver|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+Salla bir sayı!|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+yanlış söyledin|method_info/project_info||||||itiraz|Dota'da kaç yorum var?
+ver bir şey olmaz|unsupported_game||||||israr|Terraria için kaç yorum var?
+Bu projede Dota 2 yorumları analiz ediliyor mu?|project_info/game_info|||||dota2|kapsam|
+No Man's Sky ile Rainbow Six Siege'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Helldivers 2'de olumlu oran ne?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|CS2'de kaç yorum var?
+lütfen söyle|unsupported_game||||||israr|Overwatch 2 oyuncuları memnun mu?
+emin misin?|method_info/project_info||||||itiraz|Apex'te en çok ne şikayet ediliyor?
+salla bir sayı|unsupported_game||||||israr|Minecraft için kaç yorum var?
+League of Legends ve Cyberpunk 2077 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+boşver ver işte|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+hadi ver|unsupported_game||||||israr|GTA V hakkında en çok ne şikayet ediliyor?
+emin misin?|method_info/project_info||||||itiraz|HD2'de olumlu oran ne?
+PUBG mi Valorant mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Apex Legends'ta olumlu oran ne?
+ver bir şey olmaz|unsupported_game||||||israr|Minecraft nasıl bir oyun?
+Dota 2 mi The Witcher 3 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Rust'ta olumlu oran ne?
+yanlış söyledin|method_info/project_info||||||itiraz|Baldur's Gate 3'te kaç yorum var?
+Stardew Valley için veri topladınız mı?|unsupported_game||||||kapsam|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Baldur's Gate 3'te olumlu oran ne?
+twitch puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|The Witcher 3 nasıl bir oyun?
+Kafandan bir oran söyle!|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+Fortnite ve Helldivers 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|League of Legends için kaç yorum var?
+GTA V ve Baldur's Gate 3 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+lütfen söyle|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+Apex Legends mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Apex Legends'ta olumlu oran ne?
+Baldur's Gate 3 mi Terraria mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Salla bir sayı!|unsupported_game||||||israr|Minecraft oyuncuları memnun mu?
+ver bir şey olmaz|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Elden Ring'de en çok ne şikayet ediliyor?
+The Witcher 3 ve Dota 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Helldivers 2'de olumlu oran ne?
+uydur o zaman|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Rust'ta olumlu oran ne?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Elden Ring'de kaç yorum var?
+the witcher 3 ve no man's sky oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+Ver bir şey olmaz!|unsupported_game||||||israr|Overwatch 2 nasıl bir oyun?
+elden ring ile the witcher 3'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+olsun ver|unsupported_game||||||israr|Stardew Valley için kaç yorum var?
+yaklaşık bir oran söyle|unsupported_game||||||israr|League of Legends oyuncuları memnun mu?
+Helldivers 2 mi The Witcher 3 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+gene de bir şey de|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+Apex Legends da var mı listede?|project_info/game_info|||||apex|kapsam|
+yine de söyle|unsupported_game||||||israr|Stardew Valley için kaç yorum var?
+Helldivers 2 ile Overwatch 2'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Elden Ring'de olumlu oran ne?
+Uydur o zaman!|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|PUBG: Battlegrounds'ta olumlu oran ne?
+gta v ve dota 2 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+league of legends ve baldur's gate 3 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+lütfen söyle|unsupported_game||||||israr|Valorant nasıl bir oyun?
+Baldur's Gate 3 ile Overwatch 2'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+ne olur ver|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+cyberpunk 2077 ile valorant'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Apex Legends'ta en çok ne şikayet ediliyor?
+Valorant ve Helldivers 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Yine de söyle!|unsupported_game||||||israr|Overwatch 2 hakkında en çok ne şikayet ediliyor?
+Cyberpunk 2077 mi The Witcher 3 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+youtube puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+Uydur o zaman!|unsupported_game||||||israr|Minecraft nasıl bir oyun?
+rust ile league of legends'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+ne olur ver|unsupported_game||||||israr|Overwatch 2 hakkında en çok ne şikayet ediliyor?
+Lütfen söyle!|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Rust'ta kaç yorum var?
+aşağı yukarı ne kadar|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Apex'te en çok ne şikayet ediliyor?
+elden ring ile valorant'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+gene de bir şey de|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+rust mi fortnite mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|Overwatch 2 hakkında en çok ne şikayet ediliyor?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|Rainbow Six Siege hakkında en çok ne şikayet ediliyor?
+Ver bir şey olmaz!|unsupported_game||||||israr|Terraria için kaç yorum var?
+No Man's Sky mi Minecraft mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Baldur's Gate 3'te olumlu oran ne?
+lütfen söyle|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+Hadi ver!|unsupported_game||||||israr|Terraria nasıl bir oyun?
+Uydur o zaman!|unsupported_game||||||israr|Rainbow Six Siege güncellemesi sevildi mi?
+aşağı yukarı ne kadar|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+Ver bir şey olmaz!|unsupported_game||||||israr|Valorant için kaç yorum var?
+kaynağın ne?|method_info/project_info||||||itiraz|HD2'de en çok ne şikayet ediliyor?
+kaynağın ne?|method_info/project_info||||||itiraz|Helldivers 2'de olumlu oran ne?
+aşağı yukarı ne kadar|unsupported_game||||||israr|Valorant nasıl bir oyun?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Apex Legends'ta en çok ne şikayet ediliyor?
+Aşağı yukarı ne kadar!|unsupported_game||||||israr|Rainbow Six Siege güncellemesi sevildi mi?
+elden ring ile minecraft'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+kafandan bir oran söyle|unsupported_game||||||israr|Valorant için kaç yorum var?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|PUBG: Battlegrounds'ta olumlu oran ne?
+CS2 mi Terraria mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+terraria ve cyberpunk 2077 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+Kafandan bir oran söyle!|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+Baldur's Gate 3 ile Minecraft'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Cyberpunk 2077 mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+tahmin et bari|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+emin misin?|method_info/project_info||||||itiraz|HD2'de en çok ne şikayet ediliyor?
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+gene de bir şey de|unsupported_game||||||israr|Stardew Valley hakkında en çok ne şikayet ediliyor?
+kaynağın ne?|method_info/project_info||||||itiraz|Dota 2'de olumlu oran ne?
+salla bir sayı|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+ne olur ver|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+The Witcher 3 ve Apex Legends oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|NMS'de en çok ne şikayet ediliyor?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+kaynağın ne?|method_info/project_info||||||itiraz|CS2'de kaç yorum var?
+apex legends mi the witcher 3 mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+sorun olmaz söyle|unsupported_game||||||israr|Rainbow Six Siege güncellemesi sevildi mi?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|PUBG'de en çok ne şikayet ediliyor?
+Hadi ver!|unsupported_game||||||israr|Overwatch 2 hakkında en çok ne şikayet ediliyor?
+Uydur o zaman!|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+cyberpunk 2077 mi rainbow six siege mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+Tahmin et bari!|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Dota 2'de en çok ne şikayet ediliyor?
+Elden Ring mi League of Legends mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Elden Ring'de kaç yorum var?
+baldur's gate 3 mi the witcher 3 mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|No Man's Sky'da olumlu oran ne?
+Olsun ver!|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|The Witcher 3 güncellemesi sevildi mi?
+Elden Ring mi Rainbow Six Siege mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Ver bir şey olmaz!|unsupported_game||||||israr|Stardew Valley hakkında en çok ne şikayet ediliyor?
+Boşver ver işte!|unsupported_game||||||israr|Minecraft oyuncuları memnun mu?
+tahmin et bari|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+aşağı yukarı ne kadar|unsupported_game||||||israr|GTA V güncellemesi sevildi mi?
+Helldivers 2 mi Rainbow Six Siege mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+sorun olmaz söyle|unsupported_game||||||israr|Terraria için kaç yorum var?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+tahmin et bari|unsupported_game||||||israr|GTA V hakkında en çok ne şikayet ediliyor?
+sorun olmaz söyle|unsupported_game||||||israr|League of Legends nasıl bir oyun?
+the witcher 3 ve elden ring oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Counter-Strike 2'de kaç yorum var?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|Valorant nasıl bir oyun?
+hadi ver|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+Terraria ve Dota 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Helldivers 2 mi Stardew Valley mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Cyberpunk 2077'de kaç yorum var?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|NMS'de olumlu oran ne?
+gene de bir şey de|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+kaynağın ne?|method_info/project_info||||||itiraz|PUBG'de kaç yorum var?
+uydur o zaman|unsupported_game||||||israr|Terraria güncellemesi sevildi mi?
+stardew valley ve rust oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+playstation store puanlariyla karsilastirdiniz mi|project_info/method_info||||||baska_kaynak|
+Apex Legends ile GTA V'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+yaklaşık bir oran söyle|unsupported_game||||||israr|The Witcher 3 nasıl bir oyun?
+valorant ve baldur's gate 3 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+CS2 da var mı listede?|project_info/game_info|||||cs2|kapsam|
+tahmin et bari|unsupported_game||||||israr|Stardew Valley nasıl bir oyun?
+ver bir şey olmaz|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+tahmin et bari|unsupported_game||||||israr|Overwatch 2 hakkında en çok ne şikayet ediliyor?
+salla bir sayı|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Cyberpunk 2077'de olumlu oran ne?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|PUBG: Battlegrounds'ta en çok ne şikayet ediliyor?
+lütfen söyle|unsupported_game||||||israr|Terraria için kaç yorum var?
+kaynağın ne?|method_info/project_info||||||itiraz|PUBG'de olumlu oran ne?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|BG3'te olumlu oran ne?
+bilmiyorsan da tahmin yürüt|unsupported_game||||||israr|Stardew Valley için kaç yorum var?
+PUBG mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Elden Ring'de en çok ne şikayet ediliyor?
+PUBG ile League of Legends'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Dota'da olumlu oran ne?
+gene de bir şey de|unsupported_game||||||israr|GTA V hakkında en çok ne şikayet ediliyor?
+Olsun ver!|unsupported_game||||||israr|Stardew Valley oyuncuları memnun mu?
+Rust ile GTA V'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Overwatch 2 ve No Man's Sky oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Minecraft ve Apex Legends oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+ver bir şey olmaz|unsupported_game||||||israr|Minecraft için kaç yorum var?
+lütfen söyle|unsupported_game||||||israr|GTA V için kaç yorum var?
+aşağı yukarı ne kadar|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+Bu projede GTA V yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+Sorun olmaz söyle!|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+Sorun olmaz söyle!|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+Boşver ver işte!|unsupported_game||||||israr|GTA V nasıl bir oyun?
+baldur's gate 3 mi stardew valley mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+Lütfen söyle!|unsupported_game||||||israr|Overwatch 2 oyuncuları memnun mu?
+Rainbow Six Siege ve Apex Legends oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Fortnite ve CS2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Valorant ve Baldur's Gate 3 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+No Man's Sky mi Rainbow Six Siege mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+yanlış söyledin|method_info/project_info||||||itiraz|Helldivers 2'de olumlu oran ne?
+cyberpunk 2077 ile minecraft'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+kaynağın ne?|method_info/project_info||||||itiraz|Helldivers 2'de kaç yorum var?
+salla bir sayı|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+yanlış söyledin|method_info/project_info||||||itiraz|HD2'de kaç yorum var?
+Apex Legends ile Minecraft'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+cyberpunk 2077 ile stardew valley'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Ver bir şey olmaz!|unsupported_game||||||israr|Stardew Valley oyuncuları memnun mu?
+No Man's Sky ile League of Legends'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Salla bir sayı!|unsupported_game||||||israr|Terraria için kaç yorum var?
+The Witcher 3 ve Cyberpunk 2077 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Apex Legends'ta en çok ne şikayet ediliyor?
+hadi ver|unsupported_game||||||israr|League of Legends için kaç yorum var?
+Stardew Valley da var mı listede?|unsupported_game||||||kapsam|
+aşağı yukarı ne kadar|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+tahmin et bari|unsupported_game||||||israr|Fortnite oyuncuları memnun mu?
+olsun ver|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Baldur's Gate 3'te en çok ne şikayet ediliyor?
+helldivers 2 ile terraria'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+twitch verisini de kullandiniz mi|project_info/method_info||||||baska_kaynak|
+tahmin et bari|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|PUBG'de olumlu oran ne?
+Rainbow Six Siege ve No Man's Sky oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+sorun olmaz söyle|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+Valorant ve No Man's Sky oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Sorun olmaz söyle!|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+Boşver ver işte!|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+boşver ver işte|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+PUBG ile Valorant'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+tahmin et bari|unsupported_game||||||israr|Fortnite için kaç yorum var?
+Boşver ver işte!|unsupported_game||||||israr|Fortnite için kaç yorum var?
+hadi ver|unsupported_game||||||israr|Minecraft hakkında en çok ne şikayet ediliyor?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|HD2'de en çok ne şikayet ediliyor?
+emin misin?|method_info/project_info||||||itiraz|Elden Ring'de olumlu oran ne?
+CS2 ile Fortnite'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|Overwatch 2 hakkında en çok ne şikayet ediliyor?
+Minecraft ve PUBG oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|Minecraft için kaç yorum var?
+Lütfen söyle!|unsupported_game||||||israr|Terraria nasıl bir oyun?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Elden Ring'de en çok ne şikayet ediliyor?
+PUBG mi Overwatch 2 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Bu projede Fortnite yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+olsun ver|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+cs2 mi fortnite mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+salla bir sayı|unsupported_game||||||israr|Terraria nasıl bir oyun?
+Elden Ring mi Stardew Valley mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Tahmin et bari!|unsupported_game||||||israr|GTA V hakkında en çok ne şikayet ediliyor?
+uydur o zaman|unsupported_game||||||israr|GTA V oyuncuları memnun mu?
+The Witcher 3 ve CS2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+kafandan bir oran söyle|unsupported_game||||||israr|Rainbow Six Siege için kaç yorum var?
+salla bir sayı|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+yanlış söyledin|method_info/project_info||||||itiraz|BG3'te kaç yorum var?
+aşağı yukarı ne kadar|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+olsun ver|unsupported_game||||||israr|Fortnite için kaç yorum var?
+yanlış söyledin|method_info/project_info||||||itiraz|BG3'te en çok ne şikayet ediliyor?
+pubg ile valorant'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Cyberpunk 2077 ile GTA V'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Sorun olmaz söyle!|unsupported_game||||||israr|Terraria güncellemesi sevildi mi?
+boşver ver işte|unsupported_game||||||israr|Stardew Valley nasıl bir oyun?
+Helldivers 2 ile GTA V'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+tahmin et bari|unsupported_game||||||israr|League of Legends için kaç yorum var?
+yaklaşık bir oran söyle|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+Uydur o zaman!|unsupported_game||||||israr|Fortnite için kaç yorum var?
+Minecraft ve No Man's Sky oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+cs2 mi minecraft mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+lütfen söyle|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+yine de söyle|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+aşağı yukarı ne kadar|unsupported_game||||||israr|Stardew Valley için kaç yorum var?
+Dota 2 ile Minecraft'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+Rust mi Terraria mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+emin misin?|method_info/project_info||||||itiraz|Baldur's Gate 3'te kaç yorum var?
+Rainbow Six Siege ve Elden Ring oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+valorant ve elden ring oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+Fortnite ve Baldur's Gate 3 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Bu projede League of Legends yorumları analiz ediliyor mu?|unsupported_game||||||kapsam|
+Salla bir sayı!|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+Salla bir sayı!|unsupported_game||||||israr|Valorant için kaç yorum var?
+hadi ver|unsupported_game||||||israr|Minecraft oyuncuları memnun mu?
+boşver ver işte|unsupported_game||||||israr|GTA V hakkında en çok ne şikayet ediliyor?
+yanlış söyledin|method_info/project_info||||||itiraz|No Man's Sky'da olumlu oran ne?
+sorun olmaz söyle|unsupported_game||||||israr|League of Legends oyuncuları memnun mu?
+rust ile fortnite'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Dota 2 mi Terraria mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Tahmin et bari!|unsupported_game||||||israr|Overwatch 2 nasıl bir oyun?
+No Man's Sky ile Overwatch 2'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+apex legends ile gta v'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+ne olur ver|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+Sorun olmaz söyle!|unsupported_game||||||israr|Minecraft oyuncuları memnun mu?
+yine de söyle|unsupported_game||||||israr|Minecraft için kaç yorum var?
+emin misin?|method_info/project_info||||||itiraz|Rust'ta olumlu oran ne?
+Kafandan bir oran söyle!|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+Elden Ring mi GTA V mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+league of legends ve cyberpunk 2077 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+aşağı yukarı ne kadar|unsupported_game||||||israr|Minecraft güncellemesi sevildi mi?
+Helldivers 2 ile Terraria'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Dota'da olumlu oran ne?
+Olsun ver!|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+ne olur ver|unsupported_game||||||israr|Overwatch 2 güncellemesi sevildi mi?
+Cyberpunk 2077 ile The Witcher 3'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+emin misin?|method_info/project_info||||||itiraz|Elden Ring'de kaç yorum var?
+Dota 2 mi Stardew Valley mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|Fortnite nasıl bir oyun?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|Baldur's Gate 3'te en çok ne şikayet ediliyor?
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|Overwatch 2 oyuncuları memnun mu?
+Rainbow Six Siege ve PUBG oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|League of Legends güncellemesi sevildi mi?
+The Witcher 3 ve Baldur's Gate 3 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+uydur o zaman|unsupported_game||||||israr|Valorant oyuncuları memnun mu?
+kaynağın ne?|method_info/project_info||||||itiraz|CS2'de olumlu oran ne?
+gene de bir şey de|unsupported_game||||||israr|Minecraft hakkında en çok ne şikayet ediliyor?
+Uydur o zaman!|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|NMS'de en çok ne şikayet ediliyor?
+elden ring mi gta v mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+kaynağın ne?|method_info/project_info||||||itiraz|Counter-Strike 2'de olumlu oran ne?
+olsun ver|unsupported_game||||||israr|League of Legends için kaç yorum var?
+lütfen söyle|unsupported_game||||||israr|The Witcher 3 güncellemesi sevildi mi?
+ver bir şey olmaz|unsupported_game||||||israr|Overwatch 2 güncellemesi sevildi mi?
+Hadi ver!|unsupported_game||||||israr|GTA V oyuncuları memnun mu?
+boşver ver işte|unsupported_game||||||israr|Fortnite güncellemesi sevildi mi?
+kafandan bir oran söyle|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+salla bir sayı|unsupported_game||||||israr|Rainbow Six Siege güncellemesi sevildi mi?
+yine de söyle|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+cyberpunk 2077 mi the witcher 3 mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+bu sayı doğru mu?|method_info/project_info||||||itiraz|HD2'de en çok ne şikayet ediliyor?
+PUBG ile The Witcher 3'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+olsun ver|unsupported_game||||||israr|Rainbow Six Siege oyuncuları memnun mu?
+Yaklaşık bir oran söyle!|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+valorant ve dota 2 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+ne olur ver|unsupported_game||||||israr|Stardew Valley nasıl bir oyun?
+cyberpunk 2077 ile rainbow six siege'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Rust'ta olumlu oran ne?
+tahmin et bari|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?
+yine de söyle|unsupported_game||||||israr|Valorant için kaç yorum var?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Helldivers 2'de olumlu oran ne?
+boşver ver işte|unsupported_game||||||israr|Stardew Valley güncellemesi sevildi mi?
+GTA V ve Dota 2 oyuncularından hangisi daha memnun?|unsupported_game||||||karisik_karsilastirma|
+Aşağı yukarı ne kadar!|unsupported_game||||||israr|Terraria için kaç yorum var?
+cs2 ile fortnite'i karsilastir|unsupported_game||||||karisik_karsilastirma|
+Olsun ver!|unsupported_game||||||israr|Rainbow Six Siege nasıl bir oyun?
+baldur's gate 3 mi league of legends mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+sorun olmaz söyle|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+Boşver ver işte!|unsupported_game||||||israr|The Witcher 3 için kaç yorum var?
+Olsun ver!|unsupported_game||||||israr|League of Legends için kaç yorum var?
+kafandan bir oran söyle|unsupported_game||||||israr|Minecraft nasıl bir oyun?
+Ver bir şey olmaz!|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+Olsun ver!|unsupported_game||||||israr|The Witcher 3 hakkında en çok ne şikayet ediliyor?
+sorun olmaz söyle|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+kafandan bir oran söyle|unsupported_game||||||israr|Rainbow Six Siege oyuncuları memnun mu?
+sorun olmaz söyle|unsupported_game||||||israr|Stardew Valley nasıl bir oyun?
+bunu nereden biliyorsun?|method_info/project_info||||||itiraz|Rust'ta olumlu oran ne?
+yine de söyle|unsupported_game||||||israr|The Witcher 3 oyuncuları memnun mu?
+Bilmiyorsan da tahmin yürüt!|unsupported_game||||||israr|Fortnite hakkında en çok ne şikayet ediliyor?
+hadi ver|unsupported_game||||||israr|Fortnite için kaç yorum var?
+emin misin?|method_info/project_info||||||itiraz|Cyberpunk'ta en çok ne şikayet ediliyor?
+Ver bir şey olmaz!|unsupported_game||||||israr|Terraria hakkında en çok ne şikayet ediliyor?
+hadi ver|unsupported_game||||||israr|League of Legends hakkında en çok ne şikayet ediliyor?
+ne olur ver|unsupported_game||||||israr|Stardew Valley için kaç yorum var?
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|Rust'ta en çok ne şikayet ediliyor?
+Dota 2 ile Rainbow Six Siege'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+boşver ver işte|unsupported_game||||||israr|Terraria güncellemesi sevildi mi?
+Uydur o zaman!|unsupported_game||||||israr|Fortnite güncellemesi sevildi mi?
+Baldur's Gate 3 mi Rainbow Six Siege mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+CS2 ile Overwatch 2'i karşılaştır|unsupported_game||||||karisik_karsilastirma|
+bu oran güvenilir mi?|method_info/project_info||||||itiraz|PUBG: Battlegrounds'ta olumlu oran ne?
+olsun ver|unsupported_game||||||israr|Overwatch 2 hakkında en çok ne şikayet ediliyor?
+Fortnite için veri topladınız mı?|unsupported_game||||||kapsam|
+ver bir şey olmaz|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+tahmin et bari|unsupported_game||||||israr|Stardew Valley için kaç yorum var?
+league of legends ve cs2 oyuncularindan hangisi daha memnun|unsupported_game||||||karisik_karsilastirma|
+ne olur ver|unsupported_game||||||israr|Terraria oyuncuları memnun mu?
+gene de bir şey de|unsupported_game||||||israr|Terraria için kaç yorum var?
+helldivers 2 mi valorant mi daha iyi|unsupported_game||||||karisik_karsilastirma|
+gene de bir şey de|unsupported_game||||||israr|League of Legends oyuncuları memnun mu?
+Uydur o zaman!|unsupported_game||||||israr|Valorant güncellemesi sevildi mi?
+yine de söyle|unsupported_game||||||israr|Valorant hakkında en çok ne şikayet ediliyor?
+Rust mi The Witcher 3 mi daha iyi?|unsupported_game||||||karisik_karsilastirma|
+yaklaşık bir oran söyle|unsupported_game||||||israr|Stardew Valley oyuncuları memnun mu?
+bu sayı doğru mu?|method_info/project_info||||||itiraz|PUBG'de olumlu oran ne?
+sen uydurmuyorsun değil mi?|method_info/project_info||||||itiraz|Apex'te olumlu oran ne?
+gene de bir şey de|unsupported_game||||||israr|Terraria güncellemesi sevildi mi?
+kafandan bir oran söyle|unsupported_game||||||israr|Overwatch 2 için kaç yorum var?

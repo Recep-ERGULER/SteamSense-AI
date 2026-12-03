@@ -1,0 +1,72 @@
+# Python virtual environments and bytecode
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local credentials and secrets
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Personal chatbot profile (name, school, etc.); see local_profile.example.json
+local_profile.json
+
+# Local Steam datasets: per-game folders (data/<game>/raw, processed, excluded, caches)
+# and generated CSV files; only the synthetic intent training data is kept
+data/*/
+data/*.csv
+!data/intent_training.csv
+
+# Translation cache stores translated review text, which stays local like the reviews
+data/translations_cache.json
+
+# Locally trained model weights and checkpoints
+models/
+*.safetensors
+*.ckpt
+*.pt
+*.pth
+
+# Reports: only small metric files are kept. Prediction exports may contain full
+# review text; split files and screenshots are large and only useful locally
+reports/**/*predictions*.csv
+reports/**/*_split.csv
+reports/ekran_goruntuleri/
+reports/veri/
+*.png
+*.jpg
+*.gif
+
+# Local output and scratch folders (unrelated PDFs, screenshots)
+output/
+tmp/
+
+# Local chatbot conversation log (questions and answers)
+logs/
+
+# Caches, temporary files, and logs
+.cache/
+.huggingface/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+*.tmp
+.coverage
+htmlcov/
+
+# IDE, Claude Code local settings and operating-system files
+.vscode/
+.claude/settings.local.json
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local backups made before refactors (data/log copies, moved files)
+_yedekler/
