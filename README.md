@@ -1,26 +1,5 @@
 # SteamSense AI
 
-## Overview (English)
-
-SteamSense AI analyzes how players react to major game updates on Steam. It collects reviews from a window of ±30 days around an update, cleans them, compares player sentiment before and after the update, groups players by playtime and presents the results in an interactive Streamlit dashboard. It currently supports 10 games, including No Man's Sky, Counter-Strike 2, Helldivers 2, Cyberpunk 2077, Baldur's Gate 3 and Elden Ring.
-
-**Key features**
-
-- Downloads Steam reviews for a chosen date range, cleans them and detects their language
-- Compares positive and negative recommendation rates before and after an update
-- Splits players into low, medium and high playtime groups
-- DistilBERT sentiment classifier trained on 57K+ reviews from 10 games (88.2% macro F1 on the test set)
-- Topic classification (performance, technical issues, graphics, world generation, gameplay, update content, UI/QoL) using keywords and semantic similarity
-- Built-in assistant that answers questions in Turkish, using rule-based routing and a multilingual intent model; free-form chat can optionally run on a local Gemma model through Ollama
-
-**Tech stack:** Python, Pandas, NumPy, scikit-learn, PyTorch, Hugging Face Transformers, Sentence Transformers, Streamlit, Plotly
-
-**Getting started:** installation and usage steps are documented in Turkish below (*Kurulum* and *Çalıştırma*), and the commands work as written. In short: install `requirements.txt`, prepare the data with the scripts in `scripts/`, then run `streamlit run app.py`. Steam review data and trained model weights are not included in the repository.
-
----
-
-*The full documentation below is in Turkish.*
-
 **Steam oyuncu yorumlarını analiz eden, güncelleme etkisini inceleyen ve doğal dilde soruları yanıtlayan bir destek uygulaması.**
 
 SteamSense AI, bir oyun güncellemesi çevresindeki Steam değerlendirmelerini inceler. Varsayılan oyun *No Man’s Sky* (**Worlds Part I**, 17 Temmuz 2024); ayrıca *Counter-Strike 2* (**The Armory**, 2 Ekim 2024) *Helldivers 2* (**Escalation of Freedom**, 6 Ağustos 2024) ile 02.12.2026'da eklenen 7 oyun daha (toplam 10 oyun, aşağıdaki tablo) desteklenir. Uygulama; oyuncu yorumlarını temizler, güncelleme öncesi ve sonrası dönemleri karşılaştırır, oyuncuları oynama süresine göre gruplar ve analiz sonuçlarını Streamlit arayüzünde sunar.
