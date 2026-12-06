@@ -2,7 +2,7 @@
 # prepare_data.py — 2. adım: veriyi hazırla
 # --------------------------------------------------------------------------
 # Temizlik, dil filtresi, konu, duygu tahmini ve etiket kontrolü yapar.
-# Örnek: python scripts/veri/prepare_data.py --game cs2 --gemma cache
+# Örnek: python scripts/veri/prepare_data.py --game cs2
 # Çıktı: data/<oyun>/processed_reviews.csv ve excluded_reviews.csv
 # ==========================================================================
 
@@ -38,9 +38,6 @@ def main():
     parser.add_argument("--game", default=DEFAULT_GAME, choices=sorted(GAMES))
     parser.add_argument("--skip-topics", action="store_true")
     parser.add_argument("--skip-sentiment-model", action="store_true")
-    # Gemma etiket kontrolü: "run" = önbellekte olmayanları Gemma'ya sor,
-    # "cache" = yalnızca önbelleği kullan (Ollama gerekmez).
-    parser.add_argument("--gemma", choices=["run", "cache"], default="run")
     args = parser.parse_args()
 
     game = get_game(args.game)
@@ -68,7 +65,11 @@ def main():
 
     print(f"Çıkarılan boş yorum sayısı: {removed_count}")
 
-    df = prepare_reviews(df, UPDATE_DATE)
+    # Dil algılayıcının yanlışlıkla İngilizce saymadığı, yapay zekânın kontrol ettiği yorumlar.
+    df = prepare_reviews(
+        df, UPDATE_DATE,
+        keep_ids=lc.language_keep_ids(game["label_review_path"]),
+    )
     print(f"Ön işleme sonrası yorum sayısı: {len(df)}")
 
     if not args.skip_topics:
@@ -99,18 +100,9 @@ def main():
     print("Hazır metin duygu modeli uygulanıyor (önbellekli)...")
     df = add_text_sentiment(df, TEXT_SENTIMENT_MODEL_DIR, game["text_cache_path"])
     df["conflict_reason"] = [lc.conflict_reason(r) for r in df.to_dict("records")]
-    print(f"Gemma'ya sorulacak şüpheli yorum: {int(df['conflict_reason'].ne('').sum())}")
-    df["gemma_verdict"] = lc.run_gemma_on_candidates(
-        df, game["gemma_cache_path"], allow_requests=(args.gemma == "run"),
-    )
-    if args.gemma == "run":
-        lc.unload_gemma()
-    from config import REQUIRE_MANUAL_CONFIRMATION
-    df = lc.finalize_labels(
-        df,
-        manual=lc.load_manual_review(game["manual_review_path"]),
-        require_manual=REQUIRE_MANUAL_CONFIRMATION,
-    )
+    print(f"Şüpheli yorum: {int(df['conflict_reason'].ne('').sum())}")
+    # yapay zekânın okuyup karara bağladığı yorumlar (data/<oyun>/label_review.csv).
+    df = lc.finalize_labels(df, review=lc.load_label_review(game["label_review_path"]))
     lc.add_exclusion_reason(df)
     summary = lc.correction_summary(df)
     print(lc.summary_json(summary))

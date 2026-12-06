@@ -63,8 +63,7 @@ GAMES = {
         "processed_path": NMS_DATA_DIR / "processed_reviews.csv",
         "excluded_path": NMS_DATA_DIR / "excluded_reviews.csv",
         "text_cache_path": NMS_DATA_DIR / "text_sentiment_cache.csv",
-        "gemma_cache_path": NMS_DATA_DIR / "gemma_label_cache.csv",
-        "manual_review_path": NMS_DATA_DIR / "manual_label_review.csv",
+        "label_review_path": NMS_DATA_DIR / "label_review.csv",
         "aliases": ["no man's sky", "no mans sky", "no man s sky", "nms"],
         "source_url": None,
     },
@@ -86,8 +85,7 @@ GAMES = {
         "processed_path": DATA_DIR / "cs2" / "processed_reviews.csv",
         "excluded_path": DATA_DIR / "cs2" / "excluded_reviews.csv",
         "text_cache_path": DATA_DIR / "cs2" / "text_sentiment_cache.csv",
-        "gemma_cache_path": DATA_DIR / "cs2" / "gemma_label_cache.csv",
-        "manual_review_path": DATA_DIR / "cs2" / "manual_label_review.csv",
+        "label_review_path": DATA_DIR / "cs2" / "label_review.csv",
         "aliases": ["counter-strike 2", "counter strike 2", "counter strike",
                     "counter-strike", "cs2", "cs 2", "csgo", "cs go"],
         "source_url": (
@@ -112,8 +110,7 @@ GAMES = {
         "processed_path": DATA_DIR / "helldivers2" / "processed_reviews.csv",
         "excluded_path": DATA_DIR / "helldivers2" / "excluded_reviews.csv",
         "text_cache_path": DATA_DIR / "helldivers2" / "text_sentiment_cache.csv",
-        "gemma_cache_path": DATA_DIR / "helldivers2" / "gemma_label_cache.csv",
-        "manual_review_path": DATA_DIR / "helldivers2" / "manual_label_review.csv",
+        "label_review_path": DATA_DIR / "helldivers2" / "label_review.csv",
         "aliases": ["helldivers 2", "helldivers2", "helldivers", "hd2", "hell divers"],
         "source_url": (
             "https://store.steampowered.com/news/app/553850/view/5963413728352726120"
@@ -149,8 +146,7 @@ def _new_game(key, name, short_name, app_id, update_name, update_date,
         "processed_path": folder / "processed_reviews.csv",
         "excluded_path": folder / "excluded_reviews.csv",
         "text_cache_path": folder / "text_sentiment_cache.csv",
-        "gemma_cache_path": folder / "gemma_label_cache.csv",
-        "manual_review_path": folder / "manual_label_review.csv",
+        "label_review_path": folder / "label_review.csv",
         "aliases": aliases,
         "source_url": f"https://store.steampowered.com/news/app/{app_id}/view/{news_gid}",
     }
@@ -261,17 +257,11 @@ def update_timestamp(game=None):
     return info["update_time_utc"] or info["update_date"]
 
 
-# Analizlerde kullanılan duygu etiketi. "final_sentiment": Steam etiketi,
-# metinle açıkça çelişen yorumlarda Gemma'nın metne göre düzelttiği etiket
-# (bkz. src/label_correction.py). Orijinal etiket "steam_sentiment"
-# sütununda değişmeden durur.
+# Analizlerde kullanılan duygu etiketi. "final_sentiment": Steam etiketi;
+# metinle açıkça çelişen yorumlarda yapay zekânın metne göre belirlediği etiket
+# (bkz. src/label_correction.py, data/<oyun>/label_review.csv).
+# Orijinal etiket "steam_sentiment" sütununda değişmeden durur.
 SENTIMENT_COLUMN = "final_sentiment"
-
-# Gemma'nın önerdiği etiket değişiklikleri yalnızca elle onaylanınca uygulanır
-# (data/<oyun>/manual_label_review.csv, scripts/veri/manual_review.py). Gemma 4B
-# bu işte çok yanlış alarm verdi (önerilerin yalnızca ~%27'si doğruydu; ayrıntılı
-# rapor yerel arşivde: _yedekler/2026-12-02_kullanilmayanlar/reports/veri/).
-REQUIRE_MANUAL_CONFIRMATION = True
 
 # 27.11.2026'dan itibaren düşük bilgili ve duygusu anlaşılamayan yorumlar
 # işlenmiş veriden ayrılıp data/<oyun>/excluded_reviews.csv dosyasına

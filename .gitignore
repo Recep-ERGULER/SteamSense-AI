@@ -60,9 +60,8 @@ logs/
 .coverage
 htmlcov/
 
-# IDE, Claude Code local settings and operating-system files
+# IDE,local settings and operating-system files
 .vscode/
-.claude/settings.local.json
 .idea/
 .DS_Store
 Thumbs.db

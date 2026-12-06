@@ -789,18 +789,19 @@ def answer_date_range(question: str) -> Optional[str]:
 EXPLANATION_HEADER = "\n\n**Gemma’nın açıklaması:**\n\n"
 
 
-TYPING_DELAY = 0.02
+TYPING_DELAY = 0  # Eski sürümle uyumluluk için duruyor; artık bekleme yok.
 
 
 def _type_out(on_chunk, prefix, text, delay=TYPING_DELAY):
-    """prefix'ten sonra text'i birkaç kelimelik adımlarla on_chunk'a yazar."""
-    words = re.split(r"(\s+)", text)
-    # Uzun metinlerde adım büyür; yazma toplamda ~1-2 saniye sürer.
-    step = max(2, len(words) // 80)
-    for end in range(step, len(words), step):
-        on_chunk(prefix + "".join(words[:end]))
-        time.sleep(delay)
+    """prefix + text'i on_chunk'a hemen verir.
+
+    Yazma efekti artık arayüzde (app.watch_chat_job + src/stream_pacer.py)
+    sabit hızda yapılır; burada yapay bekleme olsaydı Gemma'lı cevaplar
+    Gemma'sız cevaplardan farklı hızda akardı.
+    """
     on_chunk(prefix + text)
+    if delay:
+        time.sleep(delay)
     return prefix + text
 
 

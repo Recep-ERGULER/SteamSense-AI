@@ -692,7 +692,7 @@ def answer_comparison_report(df, question, segment=None):
     groups = [segment] if segment else list(SEGMENTS.values())
     notes = [
         "**Kaynak:** Aşağıdaki oranlar `final_sentiment` etiketinden hesaplandı: "
-        "Steam'in tavsiye etiketi; metinle açıkça çelişen yorumlarda Gemma'nın "
+        "Steam'in tavsiye etiketi; metinle açıkça çelişen yorumlarda yapay zekânın "
         "metne göre verdiği etiket. Duygusu anlaşılamayan ve anlamsız yorumlar "
         "analiz dışıdır; DistilBERT tahminleri oranlarda kullanılmadı.",
         "Bunlar yorum oranlarıdır; bütün oyuncuların memnuniyet oranı değildir.",

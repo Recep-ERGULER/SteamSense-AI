@@ -2,7 +2,7 @@
 # app.py — Streamlit arayüzü (uygulamanın giriş noktası)
 # --------------------------------------------------------------------------
 # Dört sayfayı çizer: Genel Bakış, Oyuncu Segmentleri, Konu & Şikâyet ve
-# Gerçek Yorumlar. Kenar çubuğunda oyun seçilir; sağ üstteki 'Asistan'
+# Yorumlar. Kenar çubuğunda oyun seçilir; sağ üstteki 'Asistan'
 # tuşu her sayfada açılan sohbet panelini getirir.
 # Çalıştırma: streamlit run app.py
 # ==========================================================================
@@ -22,6 +22,7 @@ from config import GAMES, DEFAULT_GAME, SENTIMENT_COLUMN, get_game
 from src.chatbot import ask_chatbot
 from src.conversation import ollama_status, warm_up_model
 from src.chat_log import log_interaction
+from src.stream_pacer import next_reveal, reconcile
 from src.translator import (
     LANGUAGES,
     get_cached_translation,
@@ -58,7 +59,7 @@ PAGES = [
     "Genel Bakış",
     "Oyuncu Segmentleri",
     "Konu & Şikâyet",
-    "Gerçek Yorumlar",
+    "Yorumlar",
 ]
 
 
@@ -104,8 +105,46 @@ def ask_and_log(question, history, progress, game=None):
     return result
 
 
-@st.fragment(run_every=0.2)
+LOADING_HTML = """
+<div class="ss-loading" role="status">
+    <span class="ss-loading-dots" aria-hidden="true">
+        <span></span><span></span><span></span>
+    </span>
+    <span>Yanıt hazırlanıyor…</span>
+</div>
+"""
+
+
+def _finished_message(job):
+    """Biten işin sonucunu sohbet mesajına çevirir."""
+    try:
+        result = job.result()
+        answer = result.get("answer") or "Bir cevap üretilemedi."
+        return {"role": "assistant", "content": answer, "metadata": result}
+    except Exception as error:
+        # Ayrıntı terminale yazılır; kullanıcıya iç hata metni gösterilmez.
+        print(f"[SteamSense] Chatbot hatası: {error!r}", flush=True)
+        return {
+            "role": "assistant",
+            "content": (
+                "Soruyu işlerken bir hata oluştu. "
+                "Ayrıntı uygulamanın çalıştığı terminalde yazıyor."
+            ),
+        }
+
+
+# Parça saniyede ~16 kez çalışır; yalnızca bekleyen/yazılan bir cevap varken
+# çizilir (render_messages_area). Metin stream_pacer ile sabit hızda açılır.
+@st.fragment(run_every=0.06)
 def watch_chat_job():
+    """Cevabı, kaynağı ne olursa olsun aynı akıcı hızla ekrana yazar.
+
+    Arka plan (ask_and_log) metni üretildiği hızda progress["text"]'e koyar:
+    Python sonucu bir anda, Gemma cümle cümle. Burada ise görünen kısım
+    stream_pacer.next_reveal ile sabit hızda büyütülür. Böylece Gemma'lı
+    ve Gemma'sız cevaplar ChatGPT'deki gibi aynı şekilde akar. Cevap tamamen
+    yazıldıktan sonra geçmişe eklenir.
+    """
     job = st.session_state.get("chat_job")
 
     if job is None:
@@ -113,69 +152,34 @@ def watch_chat_job():
 
     progress = st.session_state.get("chat_progress") or {}
 
-    if not job.done():
-        partial = progress.get("text")
+    if job.done() and "final" not in progress:
+        message = _finished_message(job)
+        progress["final"] = message
 
-        with st.chat_message("assistant"):
-            if partial:
-                st.markdown(partial + " ▌")
-                return
+    final = progress.get("final")
+    target = final["content"] if final else (progress.get("text") or "")
 
-            st.html(
-                """
-                <div class="ss-loading" role="status">
-                    <span class="ss-loading-dots" aria-hidden="true">
-                        <span></span><span></span><span></span>
-                    </span>
-                    <span>Yanıt hazırlanıyor…</span>
-                </div>
-                """
-            )
-        return
+    now = time.perf_counter()
+    elapsed = now - progress.get("tick", now)
+    progress["tick"] = now
 
-    try:
-        result = job.result()
-        answer = result.get("answer") or "Bir cevap üretilemedi."
-        message = {
-            "role": "assistant",
-            "content": answer,
-            "metadata": result,
-        }
-    except Exception as error:
-        # Ayrıntı terminale yazılır; kullanıcıya iç hata metni gösterilmez.
-        print(f"[SteamSense] Chatbot hatası: {error!r}", flush=True)
-        answer = (
-            "Soruyu işlerken bir hata oluştu. "
-            "Ayrıntı uygulamanın çalıştığı terminalde yazıyor."
-        )
-        message = {
-            "role": "assistant",
-            "content": answer,
-        }
+    # Hedef metin değiştiyse (ör. Gemma cevabı filtrelendi) ortak kısımdan devam.
+    shown = reconcile(progress.get("shown_text", ""), target)
+    shown = next_reveal(shown, target, elapsed)
+    progress["shown_text"] = target[:shown]
 
-    # Ekrana yazdırmadan önce kaydet:
-    # Sayfa değişse bile tamamlanan cevap kaybolmasın.
-    st.session_state.messages.append(message)
-    st.session_state.chat_job = None
-    already_shown = bool(progress.get("text"))
-    st.session_state.chat_progress = None
-
-    if already_shown:
-        # Cevap zaten parça parça gösterildi; yazma efektini tekrarlama.
+    if final and shown >= len(target):
+        # Tamamen yazıldı: geçmişe ekle ve normal mesaj olarak çiz.
+        st.session_state.messages.append(final)
+        st.session_state.chat_job = None
+        st.session_state.chat_progress = None
         st.rerun()
 
     with st.chat_message("assistant"):
-        answer_area = st.empty()
-
-        # Akıcı "yazılıyor" efekti; uzun cevaplarda adım büyür.
-        step = max(24, len(answer) // 60)
-        for end in range(step, len(answer), step):
-            answer_area.markdown(answer[:end] + " ▌")
-            time.sleep(0.012)
-
-        answer_area.markdown(answer)
-
-    st.rerun()
+        if shown:
+            st.markdown(target[:shown] + " ▌")
+        else:
+            st.html(LOADING_HTML)
 
 
 # ==========================================================
@@ -510,8 +514,7 @@ with st.sidebar:
         <div class="ss-brand">
             <div class="ss-brand-logo">S</div>
             <div>
-                <div class="ss-brand-name">SteamSense AI <span class="ss-pro">Pro</span></div>
-                <div class="ss-brand-sub">Player Feedback Intelligence</div>
+                <div class="ss-brand-name">SteamSense AI</div>
             </div>
         </div>
         <div class="ss-side-label">Menü</div>
@@ -551,8 +554,8 @@ with st.sidebar:
         </div>
         <div class="ss-side-label">Pipeline</div>
         <div class="ss-note">
-            Steam yorumları → Temizleme → Dil filtresi → Etiket kontrolü
-            (RoBERTa + Gemma) → Segmentasyon → Sentence Transformers →
+            Steam yorumları → Temizleme → Dil filtresi → Etiket kontrolü →
+            Segmentasyon → Sentence Transformers →
             Intent motoru → Karar desteği
         </div>
         """
@@ -766,13 +769,6 @@ def render_overview():
 
             st.html("".join(rows_html))
 
-    st.html(
-        '<div class="ss-note">Oranlar düzeltilmiş duygu etiketinden hesaplanır: Steam tavsiye '
-        "etiketi (Recommended / Not Recommended), metinle açıkça çelişen yorumlarda ise Gemma'nın "
-        "metne göre verdiği etiket. Duygusu anlaşılamayan ve anlamsız yorumlar analiz dışıdır. "
-        "Etiket oyunun tamamına yönelik olabilir; güncellemeye özel memnuniyet ve nedensellik "
-        "kanıtı olarak yorumlanmamalıdır.</div>"
-    )
 
 
 # ==========================================================
@@ -1093,7 +1089,7 @@ def reviews_pager(page, page_count, total):
 def render_reviews():
     st.html(
         ui.page_header(
-            "Gerçek Yorumlar",
+            "Yorumlar",
             "Verinin arkasındaki yorumlar",
             "Dönem, oyuncu grubu, duygu ve konuya göre filtreleyin; metin içinde arayın.",
         )
@@ -1184,7 +1180,7 @@ def render_reviews():
         start = (page - 1) * page_size
         shown = filtered.sort_values("review_date", ascending=False).iloc[start:start + page_size]
         corrected = (
-            shown["label_source"].eq("gemma_duzeltme")
+            shown["label_source"].eq("yz_duzeltme")
             if "label_source" in shown.columns
             else pd.Series(False, index=shown.index)
         )
@@ -1624,7 +1620,7 @@ def render_messages_area(busy):
                 st.session_state.pending_question = question
 
     render_chat_messages()
-    # Parça (fragment) her 0,2 sn yeniden çalışır; yalnızca bekleyen bir cevap
+    # Parça (fragment) her 0,06 sn yeniden çalışır; yalnızca bekleyen bir cevap
     # varken çizilir. Boşta çalışmaya devam etseydi saniyede 5 kez DOM'u
     # güncelleyip tüm sayfada stil hesabı yaptırırdı (kasmanın asıl nedeni).
     if st.session_state.get("chat_job") is not None:
@@ -1650,8 +1646,4 @@ elif page == PAGES[2]:
 else:
     render_reviews()
 
-st.html(
-    '<div class="ss-footer"><b>SteamSense AI</b> · Player Feedback Intelligence · '
-    "Veri Madenciliği × NLP × Derin Öğrenme</div>"
-)
 

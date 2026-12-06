@@ -1,4 +1,4 @@
-# Duygu modeli: eski (yalnızca NMS) ve yeni (10 oyun) karşılaştırması
+# Duygu modeli: 10 oyunun karşılaştırması
 
 Veri: 57.384 yorum (en az 3 kelime, tekrar eden metinler bir kez). Eğitim 40.168 · doğrulama 8.608 · test 8.608. Skorlar yalnızca hiçbir modelin eğitimde ya da model seçiminde görmediği test kümesinden hesaplandı (eski modelin NMS satırlarının bir kısmını eğitimde görmüş olabileceğini unutmayın).
 

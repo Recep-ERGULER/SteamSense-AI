@@ -2,7 +2,7 @@
 # test_label_correction.py — Test: etiket kontrolü ve analiz dışı ayrımı
 # ==========================================================================
 
-"""Etiket düzeltme ve analiz kümesi ayrımı testleri (Gemma taklit edilir)."""
+"""Etiket kontrolü ve analiz kümesi ayrımı testleri."""
 
 import tempfile
 import unittest
@@ -94,23 +94,8 @@ class ConflictReasonTests(unittest.TestCase):
         self.assertEqual(self.reason("good game", "Positive"), "")
         self.assertEqual(self.reason("good game", "Negative"), "kisa_celiski")
         self.assertEqual(self.reason("bruh", "Positive"), "kisa_belirsiz")
-        # 3 harften kısa: zaten analiz dışı, Gemma'ya sorulmaz.
+        # 3 harften kısa: kurala göre analiz dışı, şüpheli sayılmaz.
         self.assertEqual(self.reason("gg", "Positive"), "")
-
-
-class GemmaParsingTests(unittest.TestCase):
-    def test_parse(self):
-        self.assertEqual(lc.parse_gemma_answer("AGREES", "Positive"), "Positive")
-        self.assertEqual(lc.parse_gemma_answer(" agrees.", "Negative"), "Negative")
-        self.assertEqual(lc.parse_gemma_answer("**CONTRADICTS**", "Positive"), "Negative")
-        self.assertEqual(lc.parse_gemma_answer("CONTRADICTS", "Negative"), "Positive")
-        self.assertEqual(lc.parse_gemma_answer("UNCLEAR", "Positive"), "Unclear")
-        self.assertEqual(lc.parse_gemma_answer("I think", "Positive"), "Unclear")
-        self.assertEqual(lc.parse_gemma_answer("", "Positive"), "Unclear")
-
-    def test_cache_key_depends_on_label_and_prompt_version(self):
-        self.assertNotEqual(lc.gemma_key_hash("x", "Positive"), lc.gemma_key_hash("x", "Negative"))
-        self.assertNotEqual(lc.gemma_key_hash("x", "Positive"), lc.text_hash("x"))
 
 
 class PipelineTests(unittest.TestCase):
@@ -130,68 +115,23 @@ class PipelineTests(unittest.TestCase):
         df["conflict_reason"] = [lc.conflict_reason(r) for r in df.to_dict("records")]
         return df
 
-    def fake_gemma(self, review, steam_label):
-        answers = {
-            "I hate this game. 10/10 can't stop playing": "AGREES",
-            "Best game ever, if you like crashing": "CONTRADICTS",
-            "Fun but grindy, combat is great, servers bad": "AGREES",
-        }
-        raw = answers[review]
-        return lc.parse_gemma_answer(raw, steam_label), raw
-
-    def test_full_flow_and_cache_resume(self):
+    def test_full_flow(self):
         df = self.build()
-        with tempfile.TemporaryDirectory() as tmp:
-            cache = Path(tmp) / "gemma.csv"
-            calls = []
-
-            def ask(review, steam_label):
-                calls.append(review)
-                return self.fake_gemma(review, steam_label)
-
-            df["gemma_verdict"] = lc.run_gemma_on_candidates(df, cache, ask=ask)
-            # "bruh" (kısa, duygu kelimesi yok) Gemma'ya sorulmaz.
-            self.assertEqual(len(calls), 3)
-            self.assertNotIn("bruh", calls)
-
-            # İkinci çalıştırma tamamen önbellekten gelir.
-            again = lc.run_gemma_on_candidates(df, cache, ask=ask)
-            self.assertEqual(len(calls), 3)
-            self.assertEqual(list(again), list(df["gemma_verdict"]))
-
-            # Yalnızca önbellek modu istek atmaz.
-            only_cache = lc.run_gemma_on_candidates(
-                df, cache, ask=ask, allow_requests=False)
-            self.assertEqual(list(only_cache), list(df["gemma_verdict"]))
-
-        # Elle onay şartı varken Gemma önerisi bekler; Steam etiketi kalır.
-        pending = lc.finalize_labels(df.copy(), manual={}, require_manual=True)
-        self.assertEqual(pending.loc[1, "final_sentiment"], "Positive")
-        self.assertEqual(pending.loc[1, "manual_check"], "bekliyor")
-        self.assertEqual(pending.loc[3, "final_sentiment"], "Unclear")  # kısa, duygusuz
-
-        # Elle reddedilen öneri uygulanmaz.
-        key = (df.loc[1, "review_id"], lc.text_hash(df.loc[1, "review"]))
-        rejected = lc.finalize_labels(df.copy(), manual={key: "Positive"})
-        self.assertEqual(rejected.loc[1, "final_sentiment"], "Positive")
-        self.assertEqual(rejected.loc[1, "manual_check"], "reddedildi")
-        self.assertEqual(rejected.loc[1, "label_source"], "steam")
-
-        # Elle onaylanan öneri uygulanır.
-        lc.finalize_labels(df, manual={key: "Negative"})
-        self.assertEqual(df.loc[1, "manual_check"], "onaylandi")
-        lc.add_exclusion_reason(df)
+        # yapay zekânın kararı: yalnızca 1. yorum metinle açıkça çelişiyor.
+        review = {(df.loc[1, "review_id"], lc.text_hash(df.loc[1, "review"])): "Negative"}
+        df = lc.add_exclusion_reason(lc.finalize_labels(df, review=review))
 
         # Orijinal Steam etiketi değişmez.
         self.assertEqual(df["steam_sentiment"].tolist()[:3], ["Positive"] * 3)
         self.assertEqual(df.loc[0, "final_sentiment"], "Positive")
         self.assertEqual(df.loc[0, "label_source"], "steam")
         self.assertEqual(df.loc[1, "final_sentiment"], "Negative")
-        self.assertEqual(df.loc[1, "label_source"], "gemma_duzeltme")
+        self.assertEqual(df.loc[1, "label_source"], "yz_duzeltme")
+        self.assertEqual(df.loc[1, "label_check"], "yz")
         self.assertEqual(df.loc[2, "final_sentiment"], "Positive")  # "good game" kalır
         self.assertEqual(df.loc[3, "final_sentiment"], "Unclear")
         self.assertEqual(df.loc[3, "label_source"], "belirsiz")
-        self.assertEqual(df.loc[5, "final_sentiment"], "Negative")  # AGREES: Steam korunur
+        self.assertEqual(df.loc[5, "final_sentiment"], "Negative")  # karar yok: Steam korunur
         self.assertEqual(df.loc[5, "label_source"], "steam")
 
         self.assertEqual(df.loc[2, "exclude_reason"], "")
@@ -206,6 +146,7 @@ class PipelineTests(unittest.TestCase):
         summary = lc.correction_summary(df)
         self.assertEqual(summary["pos_to_neg"], 1)
         self.assertEqual(summary["neg_to_pos"], 0)
+        self.assertEqual(summary["yz_reviewed"], 1)
         self.assertEqual(summary["excluded_by_reason"], {"az_harf": 1, "belirsiz_duygu": 1})
 
 
@@ -234,10 +175,10 @@ class RealDataTests(unittest.TestCase):
             with self.subTest(game=key):
                 df = pd.read_csv(info["processed_path"], dtype={"review_id": str})
                 for column in ("steam_sentiment", "final_sentiment", "label_source",
-                               "text_sentiment", "gemma_verdict", "exclude_reason"):
+                               "text_sentiment", "label_check", "exclude_reason"):
                     self.assertIn(column, df.columns)
                 self.assertTrue(df["final_sentiment"].isin(["Positive", "Negative"]).all())
-                self.assertTrue(df["label_source"].isin(["steam", "gemma_duzeltme"]).all())
+                self.assertTrue(df["label_source"].isin(["steam", "yz_duzeltme"]).all())
                 self.assertTrue(df["exclude_reason"].isna().all()
                                 or df["exclude_reason"].fillna("").eq("").all())
                 excluded = pd.read_csv(info["excluded_path"], dtype={"review_id": str})
@@ -250,6 +191,53 @@ class RealDataTests(unittest.TestCase):
                 df = pd.read_csv(info["processed_path"])
                 expected = df["recommended"].map({True: "Positive", False: "Negative"})
                 self.assertTrue(df["steam_sentiment"].eq(expected).all())
+
+
+class LabelReviewTests(unittest.TestCase):
+    def _df(self):
+        df = frame([
+            {"review": "Very Realistic", "steam_sentiment": "Positive",
+             "conflict_reason": "kisa_belirsiz"},
+            {"review": "this game is bad", "steam_sentiment": "Positive",
+             "conflict_reason": "olumsuz_ifade"},
+            {"review": "potato potato salad", "steam_sentiment": "Positive",
+             "conflict_reason": "model_celiski"},
+        ])
+        return df
+
+    def test_review_overrides_short_rule_and_flips_label(self):
+        df = self._df()
+        review = {
+            ("0", lc.text_hash("Very Realistic")): "Positive",
+            ("1", lc.text_hash("this game is bad")): "Negative",
+            ("2", lc.text_hash("potato potato salad")): "Unclear",
+        }
+        out = lc.add_exclusion_reason(lc.finalize_labels(df, review=review))
+        self.assertEqual(list(out["final_sentiment"]), ["Positive", "Negative", "Unclear"])
+        self.assertEqual(list(out["label_source"]), ["steam", "yz_duzeltme", "belirsiz"])
+        self.assertEqual(out.loc[0, "exclude_reason"], "")
+        self.assertEqual(out.loc[1, "exclude_reason"], "")
+        self.assertNotEqual(out.loc[2, "exclude_reason"], "")
+
+    def test_without_review_file_short_review_stays_unclear(self):
+        out = lc.finalize_labels(self._df())
+        self.assertEqual(out.loc[0, "final_sentiment"], "Unclear")
+
+    def test_missing_review_file(self):
+        self.assertEqual(lc.load_label_review(Path("yok/label_review.csv")), {})
+        self.assertEqual(lc.language_keep_ids(Path("yok/label_review.csv")), set())
+
+    def test_review_file_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "label_review.csv"
+            pd.DataFrame([
+                {"review_id": "7", "text_hash": lc.text_hash("ok"), "final_label": "Positive",
+                 "english": "1"},
+                {"review_id": "8", "text_hash": lc.text_hash("x"), "final_label": "Unclear",
+                 "english": ""},
+            ]).to_csv(path, index=False)
+            self.assertEqual(lc.load_label_review(path)[("7", lc.text_hash("ok"))], "Positive")
+            self.assertEqual(lc.language_keep_ids(path), {"7"})
 
 
 if __name__ == "__main__":

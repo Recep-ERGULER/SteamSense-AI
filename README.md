@@ -24,18 +24,18 @@ SteamSense AI, bir oyun güncellemesi çevresindeki Steam değerlendirmelerini i
 
 | Anahtar | Oyun | Güncelleme | Analiz kümesi (öncesi / sonrası) |
 | --- | --- | --- | ---: |
-| `nms` (varsayılan) | No Man’s Sky | Worlds Part I (17.07.2024) | 7.255 (630 / 6.625) |
-| `cs2` | Counter-Strike 2 | The Armory (02.10.2024) | 8.219 (4.130 / 4.089) |
-| `helldivers2` | Helldivers 2 | Escalation of Freedom (06.08.2024) | 9.101 (4.065 / 5.036) |
-| `cyberpunk2077` | Cyberpunk 2077 | Update 2.2 (10.12.2024) | 8.017 (3.255 / 4.762) |
-| `bg3` | Baldur's Gate 3 | Patch 7 (05.09.2024) | 10.011 (4.960 / 5.051) |
-| `eldenring` | Elden Ring | Shadow of the Erdtree (21.06.2024) | 9.424 (4.617 / 4.807) |
-| `dota2` | Dota 2 | 7.36 ve Crownfall Act II (23.05.2024) | 5.676 (2.793 / 2.883) |
-| `rust` | Rust | The World Update 2.0 (03.10.2024) | 5.331 (2.319 / 3.012) |
-| `apex` | Apex Legends | Season 22: Shockwave (06.08.2024) | 7.527 (4.509 / 3.018) |
-| `pubg` | PUBG: Battlegrounds | Update 32.1 (09.10.2024) | 2.744 (1.235 / 1.509) |
+| `nms` (varsayılan) | No Man’s Sky | Worlds Part I (17.07.2024) | 7.469 (651 / 6.818) |
+| `cs2` | Counter-Strike 2 | The Armory (02.10.2024) | 8.919 (4.484 / 4.435) |
+| `helldivers2` | Helldivers 2 | Escalation of Freedom (06.08.2024) | 9.365 (4.187 / 5.178) |
+| `cyberpunk2077` | Cyberpunk 2077 | Update 2.2 (10.12.2024) | 8.468 (3.426 / 5.042) |
+| `bg3` | Baldur's Gate 3 | Patch 7 (05.09.2024) | 10.488 (5.182 / 5.306) |
+| `eldenring` | Elden Ring | Shadow of the Erdtree (21.06.2024) | 10.065 (4.956 / 5.109) |
+| `dota2` | Dota 2 | 7.36 ve Crownfall Act II (23.05.2024) | 6.003 (2.951 / 3.052) |
+| `rust` | Rust | The World Update 2.0 (03.10.2024) | 5.629 (2.454 / 3.175) |
+| `apex` | Apex Legends | Season 22: Shockwave (06.08.2024) | 8.125 (4.846 / 3.279) |
+| `pubg` | PUBG: Battlegrounds | Update 32.1 (09.10.2024) | 2.987 (1.351 / 1.636) |
 
-Her oyunun verisi `data/<anahtar>/` klasöründedir (Git dışı). Analiz kümesi sayıları 02.12.2026 tarihli `processed_reviews.csv` dosyalarındandır.
+Her oyunun verisi `data/<anahtar>/` klasöründedir (Git dışı). Analiz kümesi sayıları 06.12.2026 tarihli (etiket kontrolünden sonraki) `processed_reviews.csv` dosyalarındandır.
 
 Oyun kayıtları `config.py` içindeki `GAMES` sözlüğündedir. Uygulamada oyun **kenar çubuğundaki "Oyun" listesinden** seçilir; listede yalnızca işlenmiş verisi (`processed_reviews.csv`) olan oyunlar görünür. Güncelleme tarihleri ve saatleri oyunların Steam duyurularından alındı (`source_url`); Elden Ring'de duyuru çıkıştan saatler sonra yazıldığı için dönem ayrımı gün başına göre yapılır. Chatbot'ta soruda oyunun adı geçerse (ör. *"CS2'de en çok ne şikâyet ediliyor?"*) o soru için o oyunun verisi kullanılır; seçili oyun değişmez.
 
@@ -140,7 +140,7 @@ python scripts/veri/download_reviews.py --game cs2 --per-day-cap 185 --max-revie
 python scripts/veri/download_reviews.py --game helldivers2 --per-day-cap 185 --max-reviews 20000
 ```
 
-02.12.2026'da eklenen 7 oyun da aynı ayarlarla indirildi (`--game cyberpunk2077`, `bg3`, `eldenring`, `dota2`, `rust`, `apex`, `pubg`). Bazı oyunlarda günde 185'ten az İngilizce yorum olduğu için yorum sayıları farklıdır (PUBG 3.732, Rust 6.699 ham yorum). Bu oyunlar `--gemma cache` ile hazırlandı: Gemma'ya sorulmadı ve elle etiket kontrolü yapılmadı, yani `final_sentiment` Steam etiketidir (kısa ve duygusu anlaşılamayan yorumlar yine analiz dışıdır).
+02.12.2026'da eklenen 7 oyun da aynı ayarlarla indirildi (`--game cyberpunk2077`, `bg3`, `eldenring`, `dota2`, `rust`, `apex`, `pubg`). Bazı oyunlarda günde 185'ten az İngilizce yorum olduğu için yorum sayıları farklıdır (PUBG 3.732, Rust 6.699 ham yorum). Etiket kontrolü bütün oyunlarda aynı yöntemle yapıldı (aşağıya bakın).
 
 Varsayılan oyun No Man's Sky için `python scripts/veri/download_reviews.py` yeterlidir. Özel tarih aralığı örneği:
 
@@ -156,16 +156,16 @@ Ham veri `data/<oyun>/raw_reviews.csv` konumuna kaydedilir (NMS: `data/nms/`). D
 python scripts/veri/prepare_data.py
 ```
 
-Bu işlem boş yorumları ayıklar, dönem ve oyuncu segmentlerini ekler, konu sınıflandırması yapar, DistilBERT tahminini ekler, ardından **duygu etiketlerini metne göre kontrol eder** ve analiz kümesini ayırır. Başka oyun için: `python scripts/veri/prepare_data.py --game helldivers2`. Ollama kapalıysa `--gemma cache` yalnızca önbellekteki Gemma cevaplarını kullanır.
+Bu işlem boş yorumları ayıklar, dönem ve oyuncu segmentlerini ekler, konu sınıflandırması yapar, DistilBERT tahminini ekler, ardından **duygu etiketlerini metne göre kontrol eder** ve analiz kümesini ayırır. Başka oyun için: `python scripts/veri/prepare_data.py --game helldivers2`.
 
 #### Duygu etiketi düzeltmesi (`final_sentiment`)
 
 Steam'in "tavsiye ediyorum" işareti bazen metinle çelişir (ör. *"I hate this game"* + tavsiye; şaka ya da ironi). `src/label_correction.py`:
 
 1. Her yoruma hazır İngilizce duygu modeli uygulanır (`models/sentiment_roberta_siebert`, `siebert/sentiment-roberta-large-english`; sonuçlar `data/<oyun>/text_sentiment_cache.csv`).
-2. Model Steam etiketine ≥ %95 güvenle karşı çıkıyorsa, metinde güçlü bir olumsuz/olumlu ifade etiketle çelişiyorsa (*hate this game, worst game, don't buy, uninstall, refund, waste of money* / *masterpiece, highly recommend, 10/10* …) ya da 1–2 kelimelik yorumun sözlükteki duygusu Steam etiketine tersse, yorum yerel Gemma'ya yazarın Steam seçimiyle birlikte sorulur: "metin bu seçimle açıkça çelişiyor mu?" (*AGREES / CONTRADICTS / UNCLEAR*). Cevaplar `data/<oyun>/gemma_label_cache.csv` dosyasına yazılır; işlem kaldığı yerden devam eder (`python scripts/veri/prepare_data.py --game <oyun> --gemma run`).
-3. Gemma 4B bu işte çok yanlış alarm verdiği için (önerilerinin yalnızca %27'si doğruydu) **etiket ancak elle onaylanırsa değişir** (`config.REQUIRE_MANUAL_CONFIRMATION = True`). Öneriler `python scripts/veri/manual_review.py --game cs2 --export` ile listelenir, kararlar `--apply kararlar.csv` ile `data/<oyun>/manual_label_review.csv` dosyasına yazılır, ardından `python scripts/veri/refinalize.py --game cs2` (model çalıştırmadan) son dosyaları yeniden yazar.
-4. `final_sentiment`: onaylanan düzeltmede yeni etiket (`label_source = gemma_duzeltme`), duygusu anlaşılamayan yorumda `Unclear` (`belirsiz`), diğer bütün durumlarda Steam etiketi (`steam`). Orijinal `steam_sentiment` sütunu değişmez. 1–2 kelimelik ve duygu kelimesi içermeyen yorumlar ("space", "meow") doğrudan belirsiz sayılır.
+2. Model Steam etiketine ≥ %95 güvenle karşı çıkıyorsa, metinde güçlü bir olumsuz/olumlu ifade etiketle çelişiyorsa (*hate this game, worst game, don't buy, uninstall, refund, waste of money* / *masterpiece, highly recommend, 10/10* …) ya da 1–2 kelimelik yorumun sözlükteki duygusu Steam etiketine tersse, yorum **çelişki adayı** olur.
+3. **Yapay zekâ ile etiket kontrolü:** çelişki adayları, analiz dışı kalan yorumlar ve dil filtresinin İngilizce saymadığı yorumlar bir yapay zekâ modeli tarafından tek tek okundu. Kural: metin yazarın Steam seçimiyle açıkça çelişiyorsa (*"i hate this game"* + tavsiye) etiket metne göre çevrilir; karışık veya şakalı yorumlarda yazarın kendi Steam seçimi geçerli kalır; anlamlı bir görüş içeren kısa yorumlar (*"very realistic"*) analize alınır; İngilizce olduğu hâlde dil tespitinin kaçırdığı yorumlar geri eklenir. Kararlar `data/<oyun>/label_review.csv` dosyasındadır (`review_id`, metin özeti `text_hash`, `final_label`, `english`, kontrol türü). Ayrıca her oyundan rastgele 300 yorumluk kör bir örneklem okunarak kalan hata oranı ölçüldü. Kararlar değişirse `python scripts/veri/refinalize.py --game <oyun>` modelleri çalıştırmadan son dosyaları yeniden yazar.
+4. `final_sentiment`: yapay zekânın metne göre çevirdiği yorumda yeni etiket (`label_source = yz_duzeltme`), duygusu anlaşılamayan yorumda `Unclear` (`belirsiz`), diğer bütün durumlarda Steam etiketi (`steam`). Yapay zekânın okuduğu satırlarda `label_check = yz` yazar. Orijinal `steam_sentiment` sütunu değişmez. 1–2 kelimelik ve duygu kelimesi içermeyen yorumlar ("space", "meow") doğrudan belirsiz sayılır.
 
 Bütün oranlar, z-testleri, grafikler ve asistan `final_sentiment` kullanır (`config.SENTIMENT_COLUMN`).
 
@@ -192,13 +192,13 @@ Yalnızca NMS ile eğitilen ilk model `python scripts/model/train_sentiment.py` 
 streamlit run app.py
 ```
 
-Arayüzde genel bakış, oyuncu segmentleri, konu ve şikâyet analizi ve gerçek yorumlar sayfaları bulunur. **Asistan** (chatbot) ayrı bir sayfa değildir: her sayfada sağ üst köşedeki *Asistan* tuşu sağda sabit bir sohbet paneli açar. Sohbet geçmişi sayfa değişince korunur; sorular seçili oyunun verisiyle cevaplanır; cevaplar akış hâlinde gelir ve her cevabın altında *Teknik detaylar* bölümü vardır. Çeviri dili seçicisi yalnızca çeviri yapılan bölümlerde (Genel Bakış'taki *Son yorumlar*, *Gerçek Yorumlar* sonuç tablosu, örnek yorum içeren sohbet) başlığın sağında durur. Bağlantıyla açılış: `http://localhost:8501/?oyun=cs2&asistan=1`. Açık temalı arayüzün renkleri, kart stilleri ve grafik düzeni `src/ui_theme.py` ve `.streamlit/config.toml` dosyalarındadır. Uygulama için seçili oyunun `processed_reviews.csv` dosyası gereklidir; dosya yoksa, bozuksa veya gerekli sütunlar eksikse uygulama çökmek yerine ne yapılacağını Türkçe olarak yazar ve başka bir oyuna geçmeyi önerir. Intent modeli yoksa uygulama yine açılır; chatbot kural tabanlı yönlendirmeyle çalışır ve sınıflandıramadığı analiz sorularında sorulabilecek konuları listeler.
+Arayüzde genel bakış, oyuncu segmentleri, konu ve şikâyet analizi ve yorumlar sayfaları bulunur. **Asistan** (chatbot) ayrı bir sayfa değildir: her sayfada sağ üst köşedeki *Asistan* tuşu sağda sabit bir sohbet paneli açar. Sohbet geçmişi sayfa değişince korunur; sorular seçili oyunun verisiyle cevaplanır; cevaplar akış hâlinde gelir ve her cevabın altında *Teknik detaylar* bölümü vardır. Çeviri dili seçicisi yalnızca çeviri yapılan bölümlerde (Genel Bakış'taki *Son yorumlar*, *Yorumlar* sonuç tablosu, örnek yorum içeren sohbet) başlığın sağında durur. Bağlantıyla açılış: `http://localhost:8501/?oyun=cs2&asistan=1`. Açık temalı arayüzün renkleri, kart stilleri ve grafik düzeni `src/ui_theme.py` ve `.streamlit/config.toml` dosyalarındadır. Uygulama için seçili oyunun `processed_reviews.csv` dosyası gereklidir; dosya yoksa, bozuksa veya gerekli sütunlar eksikse uygulama çökmek yerine ne yapılacağını Türkçe olarak yazar ve başka bir oyuna geçmeyi önerir. Intent modeli yoksa uygulama yine açılır; chatbot kural tabanlı yönlendirmeyle çalışır ve sınıflandıramadığı analiz sorularında sorulabilecek konuları listeler.
 
-Not: Paneldeki ve asistandaki oranlar düzeltilmiş duygu etiketinden (`final_sentiment`) hesaplanır. Gerçek Yorumlar tablosunda Steam etiketi ve etiket kaynağı da gösterilir. Eğitilen DistilBERT modelinin tahmini (`predicted_sentiment`) işlenmiş veriye eklenir ancak oranlarda kullanılmaz.
+Not: Paneldeki ve asistandaki oranlar düzeltilmiş duygu etiketinden (`final_sentiment`) hesaplanır. Yorumlar tablosunda Steam etiketi ve etiket kaynağı da gösterilir. Eğitilen DistilBERT modelinin tahmini (`predicted_sentiment`) işlenmiş veriye eklenir ancak oranlarda kullanılmaz.
 
 ## Testler
 
-Model, Ollama veya internet gerektirmeyen birim testleri (139 test; `tests/test_game_selection.py` 10 oyunun kaydını ve her oyunun cevabının kendi verisinden geldiğini kontrol eder; `tests/test_stability.py` hata yönetimini, düşük bilgili yorum işaretini, oyun geçişini ve her oyun/sayfa için asistan açık/kapalı Streamlit `AppTest` duman testini; `tests/test_label_correction.py` etiket düzeltmeyi ve analiz dışı ayrımı içerir):
+Model, Ollama veya internet gerektirmeyen birim testleri (149 test; `tests/test_game_selection.py` 10 oyunun kaydını ve her oyunun cevabının kendi verisinden geldiğini kontrol eder; `tests/test_stability.py` hata yönetimini, düşük bilgili yorum işaretini, oyun geçişini ve her oyun/sayfa için asistan açık/kapalı Streamlit `AppTest` duman testini; `tests/test_label_correction.py` etiket düzeltmeyi ve analiz dışı ayrımı içerir):
 
 ```powershell
 python -m unittest discover -s tests -t .
@@ -232,7 +232,8 @@ Sorular `tests/data/chatbot_questions.psv` (ana set) ve `tests/data/chatbot_ques
 │   │   ├── raw_reviews.csv          # Steam'den inen ham yorumlar
 │   │   ├── processed_reviews.csv    # temizlenmiş analiz kümesi (arayüz ve asistan bunu kullanır)
 │   │   ├── excluded_reviews.csv     # analiz dışı bırakılan yorumlar + neden
-│   │   └── manual_label_review.csv  # etiket düzeltmelerinin elle kontrolü
+│   │   ├── text_sentiment_cache.csv # RoBERTa metin duygusu önbelleği
+│   │   └── label_review.csv  # Yapay zekâ ile etiket kontrolü kararları
 │   ├── cs2/                     # Counter-Strike 2 verisi (Git dışı)
 │   └── helldivers2/ ...         # Helldivers 2 ve diğer 7 oyunun verisi (Git dışı)
 ├── models/                      # Yerel modeller (Git dışı)

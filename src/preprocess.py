@@ -269,7 +269,8 @@ def assign_playtime_segments(playtime_hours: pd.Series) -> pd.Series:
 
 def prepare_reviews(
     df: pd.DataFrame,
-    update_date: str
+    update_date: str,
+    keep_ids=None,
 ) -> pd.DataFrame:
 
     required = {
@@ -367,6 +368,9 @@ def prepare_reviews(
     # 'uncertain' yorumları da koruyoruz.
     # Çünkü "Great game!" gibi kısa İngilizce yorumların
     # yanlışlıkla silinmesini istemiyoruz.
+    # Dil algılayıcının İngilizce saymadığı ama yapay zekâ kontrolünde İngilizce
+    # çıkan yorumlar (keep_ids, bkz. label_correction.language_keep_ids) korunur.
+    keep_ids = {str(i) for i in (keep_ids or ())}
     out = out[
         out["detected_language"].isin(
             [
@@ -374,6 +378,7 @@ def prepare_reviews(
                 "uncertain"
             ]
         )
+        | out["review_id"].astype(str).isin(keep_ids)
     ].copy()
 
     removed_languages = (
@@ -455,4 +460,4 @@ def prepare_reviews(
 
     return out.reset_index(
         drop=True
-    )
+    )

@@ -2,82 +2,71 @@
 # label_correction.py — Duygu etiketinin metne göre kontrolü (final_sentiment)
 # --------------------------------------------------------------------------
 # Steam'in 'tavsiye ediyorum' işareti metinle çelişebilir. Hazır İngilizce
-# model (RoBERTa) ve Gemma şüpheli yorumları bulur, öneriler elle onaylanır.
-# Ayrıca anlamsız/belirsiz yorumları analiz dışına ayırır.
+# model (RoBERTa) ve kurallar şüpheli yorumları bulur; yapay zekâ bu yorumları ve
+# kurallarla analiz dışı kalan yorumları okuyarak son etiketi belirler.
 # ==========================================================================
 
 """
-Yorum duygu etiketlerinin metne göre düzeltilmesi ve analiz kümesinin ayrılması.
+Yorum duygu etiketlerinin metne göre kontrolü ve analiz kümesinin ayrılması.
 
 Sorun: Steam'deki "tavsiye ediyorum" (recommended) işareti bazen yorum
-metniyle çelişir ("I hate this game" + recommended=True gibi şaka/ironi ya da
-yanlış tıklama). Orijinal etiket `steam_sentiment` sütununda hiç değişmeden
-kalır; bu modül şu sütunları ekler:
+metniyle çelişir ("I hate this game" + recommended=True gibi). Ayrıca çok
+kısa yorumlar ("Very realistic", "Ruined") kurallarla anlamsız sayılabilir.
+Orijinal etiket `steam_sentiment` sütununda hiç değişmeden kalır; bu modül
+şu sütunları ekler:
 
     text_sentiment / text_confidence  Hazır İngilizce duygu modeli
                                       (models/sentiment_roberta_siebert).
-    conflict_reason                   Yorum neden Gemma'ya soruldu
-                                      ("" = sorulmadı).
-    gemma_verdict                     Gemma'ya göre metnin duygusu: Positive /
-                                      Negative / Unclear ("" = sorulmadı).
+    conflict_reason                   Yorum neden şüpheli sayıldı
+                                      ("" = şüpheli değil).
     final_sentiment                   Analizlerde kullanılan etiket:
                                       Positive / Negative / Unclear.
     label_source                      "steam" (Steam etiketi korundu),
-                                      "gemma_duzeltme" (Gemma metne göre
-                                      değiştirdi) veya "belirsiz".
+                                      "yz_duzeltme" (metin etiketle açıkça
+                                      çelişiyor) veya "belirsiz".
+    label_check                       "yz" = yorum yapay zekâ tarafından
+                                      okunup karara bağlandı.
     exclude_reason                    Analiz dışı bırakılma nedeni
                                       ("" = analizde).
 
-Gemma'ya yalnızca şüpheli yorumlar sorulur:
+Şüpheli yorumlar:
   * metin modeli Steam etiketine güvenle (>= TEXT_CONFLICT_CONFIDENCE) karşı
     çıkıyorsa,
   * metinde güçlü olumsuz/olumlu bir ifade Steam etiketiyle çelişiyorsa
     ("hate this game" + tavsiye, "masterpiece" + tavsiye etmiyor),
-  * 1-2 kelimelik yorumun sözlükteki duygusu Steam etiketine ters ise
-    ("bad" + tavsiye).
+  * 1-2 kelimelik yorumun sözlükteki duygusu Steam etiketine ters ise.
 
-Gemma'ya yazarın Steam seçimi de verilir ve "metin bu seçimle açıkça çelişiyor
-mu?" diye sorulur (AGREES / CONTRADICTS / UNCLEAR). İlk denemede (seçim
-verilmeden "metnin duygusu ne?" diye sorulduğunda) küçük model şaka ve
-övgü dolu küfürleri olumsuz saydı; NMS'de rastgele 25 düzeltmenin çoğu
-yanlıştı. Seçimi bilen, örnekli istem test setinde 34'te 28 doğru verdi.
-
-1-2 kelimelik ve duygu kelimesi içermeyen yorumlar ("space", "russians",
-"meow") Gemma'ya sorulmadan "belirsiz" sayılır (Gemma bu tür kısa metinlerde
-tutarsızdı). Cevaplar CSV önbelleğine yazılır; işlem yarıda kalırsa kaldığı
-yerden devam eder.
+Etiket kontrolü (data/<oyun>/label_review.csv): şüpheli yorumlar ve
+kurallarla analiz dışı kalan yorumlar yapay zekâ tarafından okunur. Kural:
+şaka, ironi, abartı ve "eskiden kötüydü" anlatımları Steam seçimiyle uyumlu
+sayılır; yalnızca oyuna açıkça ters hüküm veren metinde etiket çevrilir.
+Oyun hakkında görüş içermeyen metin "Unclear" olur ve analiz dışı kalır;
+uzunluğu ne olursa olsun görüş bildiren yorum analize alınır. Şüpheli
+sayılmayan yorumlardan oyun başına 300 rastgele örnek, Steam etiketi
+görülmeden okunarak filtrenin kaçırdığı hata oranı ölçülür.
 """
 
 from __future__ import annotations
 
-import csv
 import hashlib
 import json
-import os
 import re
-import time
-from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
-import requests
 
 from src.preprocess import low_information_reason
 
 # ----------------------------------------------------------
 # Eşikler
 # ----------------------------------------------------------
-# Metin modeli Steam etiketine bu güvenle karşı çıkıyorsa Gemma'ya sorulur.
+# Metin modeli Steam etiketine bu güvenle karşı çıkıyorsa yorum şüphelidir.
 TEXT_CONFLICT_CONFIDENCE = 0.95
 # Bu kadar (veya daha az) kelimeli yorumlar "kısa" sayılır.
 MAX_SHORT_WORDS = 2
-# Gemma'ya gönderilen metnin en fazla uzunluğu (karakter).
-GEMMA_MAX_CHARS = 1500
 
-LABEL_SOURCES = ("steam", "gemma_duzeltme", "belirsiz")
-GEMMA_LABELS = ("Positive", "Negative", "Unclear")
-# İstem değişince önbellek anahtarı da değişir (eski cevaplar karışmaz).
-GEMMA_PROMPT_VERSION = "v3"
+LABEL_SOURCES = ("steam", "yz_duzeltme", "belirsiz")
+REVIEW_LABELS = ("Positive", "Negative", "Unclear")
 
 EXCLUDE_REASON_LABELS = {
     "harf_yok": "Harf içermiyor (yalnızca sayı/sembol)",
@@ -215,7 +204,7 @@ def word_count(text) -> int:
 
 
 def conflict_reason(row) -> str:
-    """Yorumun Gemma'ya sorulma nedeni ("" = sorulmaz).
+    """Yorumun şüpheli sayılma nedeni ("" = şüpheli değil).
 
     row: review, steam_sentiment, text_sentiment, text_confidence alanları.
     """
@@ -224,7 +213,7 @@ def conflict_reason(row) -> str:
     reasons = []
 
     # Zaten anlamsız sayılan yorumlar (ör. 3 harften kısa) analiz dışı
-    # kalacağı için Gemma'ya sorulmaz.
+    # kalacağı için şüpheli sayılmaz (analiz dışı yorumlar ayrıca okunur).
     if low_information_reason(text):
         return ""
 
@@ -256,218 +245,77 @@ def conflict_reason(row) -> str:
 
 
 # ----------------------------------------------------------
-# Gemma (Ollama)
+# Yapay zekâ ile etiket kontrolü
 # ----------------------------------------------------------
-GEMMA_PROMPT = 'You check whether a Steam review\'s TEXT contradicts the author\'s own Steam click ("Recommended" or "Not Recommended").\n\nSteam reviews are full of jokes, memes, sarcasm, insults to other players, fake low scores ("0/10 no robot girlfriend"), hyperbole and stories about how bad the game USED to be. Those almost always still AGREE with the click. Only answer CONTRADICTS when the author seriously and clearly gives the opposite overall verdict about the game as it is now.\n\nAnswer with one word: AGREES, CONTRADICTS or UNCLEAR (UNCLEAR = the text contains no opinion about the game at all).\n\nExamples:\nRecommended | "please take all my money hello games" -> AGREES\nRecommended | "if you hate this game you are wrong" -> AGREES\nRecommended | "I hate this game, 2000 hours and I still can\'t stop" -> AGREES\nRecommended | "hated it at launch, now I love it" -> AGREES\nRecommended | "my wife left me 0/10" -> AGREES\nRecommended | "the enemies hate me lol" -> AGREES\nRecommended | "Cyberpunk devs should take notes" -> AGREES\nRecommended | "the combat is awful but exploring is great" -> AGREES\nRecommended | "yes" -> AGREES\nRecommended | "W game" -> AGREES\nRecommended | "lit" -> AGREES\nRecommended | "my hours speak for themselves" -> AGREES\nRecommended | "potato" -> UNCLEAR\nRecommended | "I clicked the wrong button. Don\'t buy this, it\'s broken trash, refunded." -> CONTRADICTS\nRecommended | "Great game if you like crashing every 5 minutes. Avoid." -> CONTRADICTS\nNot Recommended | "fun game but the new update broke everything" -> AGREES\nNot Recommended | "I love this game but too many cheaters" -> AGREES\nNot Recommended | "best game ever, everyone should play it, 10/10" -> CONTRADICTS\nNot Recommended | "masterpiece" -> CONTRADICTS\nNot Recommended | "hmm" -> UNCLEAR\n\n{label} | """{review}""" ->'
-
-GEMMA_CACHE_COLUMNS = [
-    "review_id", "text_hash", "gemma_verdict", "raw_answer", "model", "created_at",
-]
 
 
 def text_hash(text) -> str:
     return hashlib.sha1(str(text or "").encode("utf-8")).hexdigest()[:16]
 
 
-def gemma_key_hash(text, steam_label) -> str:
-    """Önbellek anahtarı: istem sürümü + Steam etiketi + metin."""
-    return text_hash(f"{GEMMA_PROMPT_VERSION}|{steam_label}|{text}")
-
-
-def parse_gemma_answer(answer, steam_label) -> str:
-    """AGREES/CONTRADICTS/UNCLEAR cevabını metnin duygusuna çevirir.
-
-    AGREES -> Steam etiketi, CONTRADICTS -> ters etiket, aksi -> "Unclear".
-    """
-    opposite = {"Positive": "Negative", "Negative": "Positive"}
-    for word in re.findall(r"[A-Za-z]+", str(answer or ""))[:5]:
-        word = word.upper()
-        if word.startswith("AGREE"):
-            return steam_label
-        if word.startswith("CONTRADICT"):
-            return opposite.get(steam_label, "Unclear")
-        if word.startswith("UNCLEAR"):
-            return "Unclear"
-    return "Unclear"
-
-
-def _ollama_generate_url() -> str:
-    chat_url = os.environ.get(
-        "STEAMSENSE_OLLAMA_URL", "http://127.0.0.1:11434/api/chat"
-    )
-    return chat_url.rsplit("/api/", 1)[0] + "/api/generate"
-
-
-def ask_gemma(review, steam_label, model=None, timeout=120, retries=2) -> tuple[str, str]:
-    """Tek yorumu Gemma'ya sorar; (metnin duygusu, ham cevap) döndürür."""
-    model = model or os.environ.get("STEAMSENSE_OLLAMA_MODEL", "gemma3:4b")
-    text = str(review or "")[:GEMMA_MAX_CHARS].replace('"""', '"')
-    click = "Recommended" if steam_label == "Positive" else "Not Recommended"
-    payload = {
-        "model": model,
-        "prompt": GEMMA_PROMPT.replace("{label}", click).replace("{review}", text),
-        "stream": False,
-        "keep_alive": "10m",
-        "options": {"temperature": 0, "num_predict": 4, "seed": 42},
-    }
-    last_error = None
-    for attempt in range(retries + 1):
-        try:
-            response = requests.post(_ollama_generate_url(), json=payload, timeout=timeout)
-            response.raise_for_status()
-            answer = response.json().get("response", "")
-            return parse_gemma_answer(answer, steam_label), answer.strip()
-        except (requests.RequestException, ValueError) as error:
-            last_error = error
-            time.sleep(2 * (attempt + 1))
-    raise RuntimeError(f"Gemma isteği başarısız: {last_error}")
-
-
-def unload_gemma(model=None) -> None:
-    """Gemma'yı bellekten boşaltır (sonraki istekte Ollama yeniden yükler)."""
-    model = model or os.environ.get("STEAMSENSE_OLLAMA_MODEL", "gemma3:4b")
-    try:
-        requests.post(
-            _ollama_generate_url(), json={"model": model, "keep_alive": 0}, timeout=30
-        )
-    except requests.RequestException:
-        pass
-
-
-def load_gemma_cache(path: Path) -> dict:
-    """(review_id, text_hash) -> gemma_verdict sözlüğü."""
-    path = Path(path)
-    if not path.exists():
-        return {}
-    cache = pd.read_csv(path, dtype=str, keep_default_na=False)
-    return {
-        (str(r.review_id), str(r.text_hash)): r.gemma_verdict
-        for r in cache.itertuples(index=False)
-        if r.gemma_verdict in GEMMA_LABELS
-    }
-
-
-def run_gemma_on_candidates(
-    df: pd.DataFrame,
-    cache_path: Path,
-    ask=ask_gemma,
-    allow_requests: bool = True,
-    progress_every: int = 100,
-) -> pd.Series:
-    """conflict_reason dolu satırlar için Gemma etiketini döndürür (önbellekli).
-
-    allow_requests=False ise yalnızca önbellek kullanılır; önbellekte olmayan
-    satırlar "" kalır.
-    """
-    cache_path = Path(cache_path)
-    cache = load_gemma_cache(cache_path)
-    # Aynı metin (ör. "yes", "w game") için Gemma'nın cevabı aynıdır
-    # (temperature 0); metin özetine göre de yeniden kullanılır.
-    by_text = {h: v for (_, h), v in cache.items()}
-    verdicts = pd.Series("", index=df.index, dtype=object)
-    todo = []
-    asked = df["conflict_reason"].ne("") & df["conflict_reason"].ne("kisa_belirsiz")
-    for idx, row in df.loc[asked].iterrows():
-        key = (str(row["review_id"]), gemma_key_hash(row["review"], row["steam_sentiment"]))
-        if key in cache:
-            verdicts.at[idx] = cache[key]
-        elif key[1] in by_text:
-            verdicts.at[idx] = by_text[key[1]]
-        else:
-            todo.append((idx, key, row["review"], row["steam_sentiment"]))
-
-    if todo and allow_requests:
-        print(f"Gemma'ya sorulacak yorum: {len(todo)} (önbellekte: {len(cache)})")
-        new_file = not cache_path.exists()
-        cache_path.parent.mkdir(parents=True, exist_ok=True)
-        started = time.time()
-        with open(cache_path, "a", newline="", encoding="utf-8") as handle:
-            writer = csv.writer(handle)
-            if new_file:
-                writer.writerow(GEMMA_CACHE_COLUMNS)
-            for n, (idx, key, review, steam_label) in enumerate(todo, start=1):
-                if key[1] in by_text:
-                    verdicts.at[idx] = by_text[key[1]]
-                    continue
-                label, raw = ask(review, steam_label)
-                verdicts.at[idx] = label
-                by_text[key[1]] = label
-                writer.writerow([
-                    key[0], key[1], label, raw[:40],
-                    os.environ.get("STEAMSENSE_OLLAMA_MODEL", "gemma3:4b")
-                    + "|" + GEMMA_PROMPT_VERSION,
-                    datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                ])
-                if n % 20 == 0:
-                    handle.flush()
-                if n % progress_every == 0:
-                    rate = n / max(time.time() - started, 1e-6)
-                    print(f"  Gemma {n}/{len(todo)} ({rate:.2f} yorum/sn)", flush=True)
-    elif todo:
-        print(f"Uyarı: {len(todo)} şüpheli yorumun Gemma etiketi önbellekte yok.")
-    return verdicts
-
-
-# ----------------------------------------------------------
-# Son etiket ve analiz dışı bırakma
-# ----------------------------------------------------------
-def load_manual_review(path) -> dict:
-    """(review_id, text_hash) -> elle verilen son etiket."""
+def load_label_review(path) -> dict:
+    """(review_id, text_hash) -> yapay zekânın metni okuyarak verdiği son etiket."""
     path = Path(path) if path else None
     if path is None or not path.exists():
         return {}
     table = pd.read_csv(path, dtype=str, keep_default_na=False)
     return {
-        (str(r.review_id), str(r.text_hash)): r.manual_final
+        (str(r.review_id), str(r.text_hash)): r.final_label
         for r in table.itertuples(index=False)
-        if r.manual_final in GEMMA_LABELS
+        if r.final_label in REVIEW_LABELS
     }
 
 
-def finalize_labels(df: pd.DataFrame, manual=None, require_manual=True) -> pd.DataFrame:
-    """final_sentiment, label_source ve manual_check sütunlarını ekler.
+def language_keep_ids(path) -> set:
+    """Dil algılayıcının yanlışlıkla İngilizce saymadığı yorumların kimlikleri."""
+    path = Path(path) if path else None
+    if path is None or not path.exists():
+        return set()
+    table = pd.read_csv(path, dtype=str, keep_default_na=False)
+    if "english" not in table.columns:
+        return set()
+    return set(table.loc[table["english"].eq("1"), "review_id"])
 
-    Gemma'nın Steam etiketinden farklı cevabı (ters etiket veya Unclear) bir
-    "öneri"dir. require_manual=True iken öneri ancak elle onaylanırsa
-    (manual sözlüğü) uygulanır; onay yoksa Steam etiketi kalır
-    (manual_check = "bekliyor"). 1-2 kelimelik, duygu kelimesi içermeyen
-    yorumlar her zaman belirsiz sayılır.
+
+def finalize_labels(df: pd.DataFrame, review=None) -> pd.DataFrame:
+    """final_sentiment, label_source ve label_check sütunlarını ekler.
+
+    Varsayılan etiket Steam etiketidir. 1-2 kelimelik, duygu kelimesi
+    içermeyen yorumlar belirsiz sayılır. Yapay zekânın okuduğu yorumlarda
+    (review sözlüğü) onun kararı geçerlidir.
     """
-    out = df
-    manual = manual or {}
+    out = df.drop(columns=["gemma_verdict", "manual_check"], errors="ignore")
+    review = review or {}
     steam = out["steam_sentiment"].astype(str)
-    verdict = out["gemma_verdict"].fillna("").astype(str)
     final = steam.copy()
     check = pd.Series("", index=out.index, dtype=object)
 
-    proposals = verdict.ne("") & verdict.ne(steam)
-    for idx in out.index[proposals]:
-        key = (str(out.at[idx, "review_id"]), text_hash(out.at[idx, "review"]))
-        if key in manual:
-            final.at[idx] = manual[key]
-            check.at[idx] = "onaylandi" if manual[key] == verdict.at[idx] else (
-                "reddedildi" if manual[key] == steam.at[idx] else "elle_degistirildi")
-        elif require_manual:
-            check.at[idx] = "bekliyor"
-        else:
-            final.at[idx] = verdict.at[idx]
-
-    # 1-2 kelimelik, duygu kelimesi içermeyen yorumlar Gemma'ya sorulmadan
-    # belirsiz sayılır.
     short_unclear = out["conflict_reason"].fillna("").eq("kisa_belirsiz")
     final[short_unclear] = "Unclear"
 
+    if review:
+        for idx in out.index:
+            key = (str(out.at[idx, "review_id"]), text_hash(out.at[idx, "review"]))
+            if key in review:
+                final.at[idx] = review[key]
+                check.at[idx] = "yz"
+
     source = pd.Series("steam", index=out.index, dtype=object)
-    source[final.isin(["Positive", "Negative"]) & final.ne(steam)] = "gemma_duzeltme"
+    source[final.isin(["Positive", "Negative"]) & final.ne(steam)] = "yz_duzeltme"
     source[final.eq("Unclear")] = "belirsiz"
 
     out["final_sentiment"] = final
     out["label_source"] = source
-    out["manual_check"] = check
+    out["label_check"] = check
     return out
 
 
 def exclusion_reason(row) -> str:
+    # Yapay zekâ metni okuyup görüş bulduysa kısa/az harf kuralları uygulanmaz.
+    if row.get("label_check") == "yz":
+        if row.get("final_sentiment") == "Unclear":
+            return low_information_reason(row.get("review", "")) or "belirsiz_duygu"
+        return ""
     reason = low_information_reason(row.get("review", ""))
     if reason:
         return reason
@@ -490,15 +338,12 @@ def split_analysis_set(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def correction_summary(df: pd.DataFrame) -> dict:
-    """Sayılar: Gemma'ya sorulan, düzeltilen (yön), belirsiz, dışarıda kalan."""
-    flipped = df["label_source"].eq("gemma_duzeltme")
+    """Sayılar: şüpheli, yapay zekânın okuduğu, çevrilen (yön), belirsiz, dışarıda kalan."""
+    flipped = df["label_source"].eq("yz_duzeltme")
     return {
         "total": int(len(df)),
-        "gemma_checked": int(df["gemma_verdict"].fillna("").ne("").sum()),
-        "gemma_proposals": int(df["manual_check"].fillna("").ne("").sum()),
-        "manual_confirmed": int(df["manual_check"].eq("onaylandi").sum()),
-        "manual_rejected": int(df["manual_check"].eq("reddedildi").sum()),
-        "manual_pending": int(df["manual_check"].eq("bekliyor").sum()),
+        "suspicious": int(df["conflict_reason"].fillna("").ne("").sum()),
+        "yz_reviewed": int(df["label_check"].eq("yz").sum()),
         "pos_to_neg": int((flipped & df["steam_sentiment"].eq("Positive")).sum()),
         "neg_to_pos": int((flipped & df["steam_sentiment"].eq("Negative")).sum()),
         "unclear": int(df["final_sentiment"].eq("Unclear").sum()),

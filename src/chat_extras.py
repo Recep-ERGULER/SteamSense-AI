@@ -416,10 +416,10 @@ def _model_section() -> str:
 
 _LABEL_SECTION = (
     "**Etiketler:** Olumlu/olumsuz etiketi oyuncunun Steam'de seçtiği "
-    "\"tavsiye ediyorum / etmiyorum\" işaretidir. No Man's Sky, CS2 ve "
-    "Helldivers 2'de metinle çelişen etiketler hazır bir İngilizce model "
-    "(RoBERTa) ve yerel Gemma ile aday olarak bulunup elle kontrol edildi "
-    "(final_sentiment). Sayfadaki oranlar bu etiketten hesaplanır; DistilBERT "
+    "\"tavsiye ediyorum / etmiyorum\" işaretidir. Metinle çelişebilecek "
+    "yorumlar hazır bir İngilizce model (RoBERTa) ve kurallarla aday olarak "
+    "bulundu; bu yorumlar ve kurallarla analiz dışı kalan yorumlar yapay zekâ "
+    "tarafından okunarak son etiket belirlendi (final_sentiment). Sayfadaki oranlar bu etiketten hesaplanır; DistilBERT "
     "tahmini yalnızca karşılaştırma notu olarak gösterilir."
 )
 _TOPIC_SECTION = (

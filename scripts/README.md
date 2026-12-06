@@ -7,9 +7,8 @@ Hepsi proje klasöründen çalıştırılır, ör. `python scripts/veri/prepare_
 | Betik | Ne yapar |
 | --- | --- |
 | `download_reviews.py` | Steam'den bir oyunun İngilizce yorumlarını indirir (`--game`, `--per-day-cap`) |
-| `prepare_data.py` | Temizlik, dil filtresi, konu, duygu tahmini, etiket kontrolü (`--gemma run` ile Gemma'ya da sorar); `processed_reviews.csv` ve `excluded_reviews.csv` yazar |
+| `prepare_data.py` | Temizlik, dil filtresi, konu, duygu tahmini, yapay zekâ etiket kararlarının uygulanması (`data/<oyun>/label_review.csv`); `processed_reviews.csv` ve `excluded_reviews.csv` yazar |
 | `refinalize.py` | Modelleri çalıştırmadan son etiketleri ve analiz dışı ayrımı yeniden yazar |
-| `manual_review.py` | Gemma'nın etiket önerilerini elle onaylama adımı |
 
 ## model/ — eğitim ve ölçüm
 

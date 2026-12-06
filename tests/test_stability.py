@@ -370,8 +370,8 @@ class AppSmokeTests(unittest.TestCase):
 
         app_path = str(config.PROJECT_ROOT / "app.py")
         pages = ["Genel Bakış", "Oyuncu Segmentleri", "Konu & Şikâyet",
-                 "Gerçek Yorumlar"]
-        translating_pages = {"Genel Bakış", "Gerçek Yorumlar"}
+                 "Yorumlar"]
+        translating_pages = {"Genel Bakış", "Yorumlar"}
         for game in config.GAMES:
             for assistant_open in (False, True):
                 for page in pages:
@@ -427,7 +427,7 @@ class AppSmokeTests(unittest.TestCase):
         self.assertNotIn("assistant_full_toggle", keys)
         self.assertNotIn("assistant_fullscreen", at.session_state)
         # Sayfa değişince sohbet ve tuş korunur.
-        at.sidebar.radio[0].set_value("Gerçek Yorumlar").run()
+        at.sidebar.radio[0].set_value("Yorumlar").run()
         self.assertFalse(at.exception)
         self.assertIn('class="ss-full-btn"', html_bodies())
         self.assertEqual(len(at.chat_input), 1)
@@ -465,7 +465,7 @@ class AppSmokeTests(unittest.TestCase):
              "metadata": {"intent": "count_reviews", "notes": "not"}},
         ]
         at.run()
-        for page in ("Oyuncu Segmentleri", "Gerçek Yorumlar"):
+        for page in ("Oyuncu Segmentleri", "Yorumlar"):
             at.sidebar.radio[0].set_value(page).run()
             self.assertFalse(at.exception)
             texts = " ".join(m.markdown[0].value for m in at.chat_message if m.markdown)
