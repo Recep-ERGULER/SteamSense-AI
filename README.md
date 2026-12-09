@@ -14,7 +14,7 @@
   <sub>Asistan: sayılar doğrudan veriden hesaplanır, Gemma yalnızca kısa bir yorum ekler</sub>
 </p>
 
-SteamSense AI, bir oyun güncellemesi çevresindeki Steam değerlendirmelerini inceler. Varsayılan oyun *No Man’s Sky* (**Worlds Part I**, 17 Temmuz 2024); ayrıca *Counter-Strike 2* (**The Armory**, 2 Ekim 2024) *Helldivers 2* (**Escalation of Freedom**, 6 Ağustos 2024) ile 02.12.2026'da eklenen 7 oyun daha (toplam 10 oyun, aşağıdaki tablo) desteklenir. Uygulama; oyuncu yorumlarını temizler, güncelleme öncesi ve sonrası dönemleri karşılaştırır, oyuncuları oynama süresine göre gruplar ve analiz sonuçlarını Streamlit arayüzünde sunar.
+SteamSense AI, bir oyun güncellemesi çevresindeki Steam değerlendirmelerini inceler. Varsayılan oyun *No Man’s Sky* (**Worlds Part I**, 17 Temmuz 2024); ayrıca *Counter-Strike 2* (**The Armory**, 2 Ekim 2024), *Helldivers 2* (**Escalation of Freedom**, 6 Ağustos 2024) ile 02.12.2026'da eklenen 7 oyun daha (toplam 10 oyun, aşağıdaki tablo) desteklenir. Uygulama; oyuncu yorumlarını temizler, güncelleme öncesi ve sonrası dönemleri karşılaştırır, oyuncuları oynama süresine göre gruplar ve analiz sonuçlarını Streamlit arayüzünde sunar.
 
 ## Araştırma sorusu
 
