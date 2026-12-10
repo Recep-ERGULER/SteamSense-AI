@@ -1,8 +1,5 @@
 # ==========================================================================
-# local_profile.py — Kişisel profil (Git dışı)
-# --------------------------------------------------------------------------
-# local_profile.json varsa asistanın 'kimsin, kim geliştirdi' cevaplarını
-# buradan okur; dosya yoksa veya bozuksa genel metinler kullanılır.
+# local_profile.py — Kişisel profil
 # ==========================================================================
 
 """Kullanıcıya özel kimlik bilgilerini yerel ve Git dışı bir dosyadan okur.
@@ -48,11 +45,7 @@ DEFAULT_PROFILE = {
 
 
 def backup_corrupt_profile(path: Path = None) -> Optional[Path]:
-    """Okunamayan profil dosyasının bir kopyasını _yedekler altına alır.
-
-    Asıl dosyaya dokunulmaz (kullanıcı elle düzeltebilsin). Aynı içerikli
-    bir yedek zaten varsa yeni kopya oluşturulmaz. Yedek yolunu döndürür.
-    """
+   
     path = Path(path or LOCAL_PROFILE_PATH)
     try:
         content = path.read_bytes()
@@ -73,12 +66,7 @@ def backup_corrupt_profile(path: Path = None) -> Optional[Path]:
 
 @lru_cache(maxsize=1)
 def load_profile() -> dict:
-    """Yerel profili varsayılanlarla birleştirip döndürür.
-
-    Dosya yoksa varsayılanlar kullanılır. Dosya bozuksa (geçersiz JSON,
-    okunamayan kodlama) uygulama çökmez: dosyanın kopyası
-    _yedekler/bozuk_profil/ altına alınır ve varsayılan metinlerle devam edilir.
-    """
+    
     profile = dict(DEFAULT_PROFILE)
 
     try:

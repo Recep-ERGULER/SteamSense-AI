@@ -40,8 +40,6 @@ GENERAL_TOPIC = "General / Other"
 # METİN NORMALİZASYONU
 # ==========================================================
 
-# normalize_text ve kelime sınırlı eşleştirme src/text_utils.py içindedir.
-
 # Günlük konuşmalar modele gönderilmeden karşılanır.
 SMALL_TALK = {
     "greeting": ["merhaba", "merhabalar", "selam", "selamlar", "slm", "mrb", "hey", "hello", "hi", "gunaydin", "iyi aksamlar", "iyi gunler", "selamun aleykum", "sa"],
@@ -80,17 +78,10 @@ ANALYSIS_INTENTS = {
 }
 
 
-# Hesaplanan cevabın her soruda aynı kalan uyarı/kaynak bölümü bu işaretten
-# sonra gelir. Bu bölüm cevapta değil, arayüzde "Teknik detaylar" altında gösterilir.
 NOTES_MARKER = "\n<!--steamsense-notes-->\n"
 
-
-# 1 (varsayılan): Gemma hesaplanan sonucu yorumlayarak soruyu cevaplar.
-# 0: eski düzen; Python cevabı önce gelir, Gemma açıklaması altta durur.
 GEMMA_NARRATES = os.environ.get("STEAMSENSE_GEMMA_NARRATES", "1") != "0"
 
-
-# Gemma'nın yorumlayarak anlattığı analizler (örnek yorum listeleri hariç).
 NARRATED_INTENTS = ANALYSIS_INTENTS - {"example_reviews"}
 
 
@@ -106,8 +97,6 @@ def split_notes(text):
 # Bu intent SOCIAL_ANSWERS içinde olmadığı için Ollama'ya gitmez.
 UNCLASSIFIED_ANALYSIS = "unclassified_analysis"
 
-
-# Başlangıç eşiğidir; gerçek doğrulama verileriyle ayarlanmalıdır.
 MIN_MODEL_CONFIDENCE = 0.65
 
 
@@ -119,16 +108,40 @@ MIN_MODEL_CONFIDENCE = 0.65
 # analysis_scope ve proje/tarih cevapları varsayılan olarak bunu kullanır.
 _ACTIVE_GAME = contextvars.ContextVar("steamsense_active_game", default=DEFAULT_GAME)
 
-
-# Soru cevaplanırken düşük bilgili ("anlamsız") yorumlar hariç mi tutulsun?
-# Analizlerde kullanılan duygu sütunu (config.SENTIMENT_COLUMN = "final_sentiment").
-# Eski veri dosyasında yoksa load_data Steam etiketinden kopyalar.
 SENT = SENTIMENT_COLUMN
 
 
 def sent_col(df) -> str:
     """Tabloda kullanılacak duygu sütunu: final_sentiment, yoksa steam_sentiment."""
     return SENT if SENT in df.columns else "steam_sentiment"
+
+
+def _share(labels, label: str) -> float:
+    # Oran yalnızca Positive/Negative etiketli satırlar üzerinden hesaplanır;
+    # Unclear veya boş etiket paydaya girmez. Geçerli satır yoksa 0.0.
+    labels = labels.astype(str)
+    valid = labels[labels.isin(["Positive", "Negative"])]
+    return float(valid.eq(label).mean() * 100) if len(valid) else 0.0
+
+
+def positive_share(labels) -> float:
+    """Duygu etiketi serisindeki olumlu yorum yüzdesi."""
+    return _share(labels, "Positive")
+
+
+def negative_share(labels) -> float:
+    """Duygu etiketi serisindeki olumsuz yorum yüzdesi."""
+    return _share(labels, "Negative")
+
+
+def positive_rate(frame) -> float:
+    """Tablodaki olumlu yorum yüzdesi (sent_col sütunundan)."""
+    return positive_share(frame[sent_col(frame)])
+
+
+def negative_rate(frame) -> float:
+    """Tablodaki olumsuz yorum yüzdesi (sent_col sütunundan)."""
+    return negative_share(frame[sent_col(frame)])
 
 
 # Varsayılan config.EXCLUDE_NONINFORMATIVE; arayüzdeki seçenek ask_chatbot'a geçer.
@@ -164,6 +177,10 @@ __all__ = [
     "_ACTIVE_GAME",
     "SENT",
     "sent_col",
+    "positive_share",
+    "negative_share",
+    "positive_rate",
+    "negative_rate",
     "_EXCLUDE_NONINFORMATIVE",
     "DataUnavailableError",
     "active_game",

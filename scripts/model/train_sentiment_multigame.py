@@ -2,36 +2,9 @@
 # train_sentiment_multigame.py — Duygu modelini 10 oyunla eğit
 # --------------------------------------------------------------------------
 # %70/%15/%15 eğitim/doğrulama/test; çıktı models/sentiment_distilbert_v2
-# ve reports/duygu_modeli/. Süre: GTX 1650'de yaklaşık 1,5 saat.
+# ve reports/duygu_modeli/.
 # ==========================================================================
 
-"""
-DistilBERT duygu modelini 10 oyunun verisiyle yeniden eğitir.
-
-Eski betikten (train_sentiment.py, yalnızca NMS) farkları:
-  * Bütün oyunların analiz kümesi (processed_reviews.csv) kullanılır.
-  * Etiket olarak elle düzeltilmiş final_sentiment kullanılır.
-  * En az 3 kelimelik yorumlar alınır; aynı metin bir kez sayılır.
-  * Veri %70 eğitim / %15 doğrulama / %15 test olarak, oyun ve etiket
-    oranları korunarak ayrılır. En iyi epoch doğrulama kümesine göre seçilir;
-    test kümesi yalnızca en sonda bir kez kullanılır.
-  * Benzer uzunluktaki yorumlar aynı partiye konur (group_by_length): GTX 1650'de
-    eğitim yaklaşık 4 kat hızlanır.
-
-Yeni model models/sentiment_distilbert_v2 klasörüne yazılır. Eski model
-(models/arsiv/sentiment_distilbert_v1, train_sentiment.py ile üretilir)
-varsa test kümesinde iki model oyun oyun karşılaştırılır; 02.12.2026'daki
-karşılaştırmanın sonucu reports/duygu_modeli/sentiment_v2_karsilastirma.md
-dosyasındadır (eski model sonra silindi).
-
-Kullanım:
-    python scripts/model/train_sentiment_multigame.py
-Çıktılar:
-    models/sentiment_distilbert_v2/
-    reports/duygu_modeli/sentiment_v2_metrics.json
-    reports/duygu_modeli/sentiment_v2_karsilastirma.md
-    reports/duygu_modeli/sentiment_v2_split.csv   (yorum kimliği -> küme; metin içermez)
-"""
 
 import json
 import sys
@@ -41,7 +14,6 @@ import numpy as np
 import pandas as pd
 import torch
 from datasets import Dataset
-from sklearn.metrics import accuracy_score, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.utils.class_weight import compute_class_weight
 from transformers import (
@@ -54,17 +26,10 @@ from transformers import (
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from config import (ARCHIVE_MODELS_DIR, GAMES, MODELS_DIR, SENTIMENT_COLUMN,
-                    SENTIMENT_REPORTS_DIR as REPORTS_DIR)  # noqa: E402
-from src.sentiment_model import SentimentPredictor  # noqa: E402
-from src.text_utils import model_input_text  # noqa: E402
-from src.sentiment_training import (  # noqa: E402
-    BASE_MODEL,
-    ID2LABEL,
-    LABEL2ID,
-    WeightedTrainer,
-    compute_metrics,
-)
+from config import (ARCHIVE_MODELS_DIR, GAMES, MODELS_DIR, SENTIMENT_COLUMN, SENTIMENT_REPORTS_DIR as REPORTS_DIR)  
+from src.sentiment_model import SentimentPredictor 
+from src.text_utils import model_input_text 
+from src.sentiment_training import ( BASE_MODEL,ID2LABEL,LABEL2ID,WeightedTrainer,compute_metrics,num,pct,sentiment_scores,)
 
 OUTPUT_DIR = MODELS_DIR / "sentiment_distilbert_v2"
 OLD_MODEL_DIR = ARCHIVE_MODELS_DIR / "sentiment_distilbert_v1"
@@ -75,15 +40,18 @@ SEED = 42
 
 def load_reviews() -> pd.DataFrame:
     frames = []
+
     for key, info in GAMES.items():
         df = pd.read_csv(info["processed_path"], usecols=["review_id", "review", SENTIMENT_COLUMN])
         df["game"] = key
         frames.append(df)
+
     df = pd.concat(frames, ignore_index=True)
     df = df[df[SENTIMENT_COLUMN].isin(LABEL2ID)].dropna(subset=["review"])
     df["text"] = df["review"].astype(str).map(model_input_text)
     df = df[df["text"].str.split().str.len() >= MIN_WORDS]
-    # Aynı metin (kopyala-yapıştır) eğitim ve test kümesine birlikte düşmesin.
+
+    # Aynı metin eğitim ve test kümesine birlikte düşmesin.
     df = df.drop_duplicates(subset=["text"]).reset_index(drop=True)
     df["label"] = df[SENTIMENT_COLUMN].map(LABEL2ID).astype(int)
     return df
@@ -95,18 +63,6 @@ def split(df: pd.DataFrame):
     rest_strata = rest["game"] + "_" + rest["label"].astype(str)
     val, test = train_test_split(rest, test_size=0.50, random_state=SEED, stratify=rest_strata)
     return train.reset_index(drop=True), val.reset_index(drop=True), test.reset_index(drop=True)
-
-
-def scores(truth, pred) -> dict:
-    labels = ["Negative", "Positive"]
-    return {
-        "n": int(len(truth)),
-        "accuracy": round(float(accuracy_score(truth, pred)), 4),
-        "macro_f1": round(float(f1_score(truth, pred, labels=labels, average="macro",
-                                         zero_division=0)), 4),
-        "negative_f1": round(float(f1_score(truth, pred, labels=["Negative"],
-                                            average="macro", zero_division=0)), 4),
-    }
 
 
 def predict_with(model_dir: Path, texts) -> list:
@@ -128,18 +84,10 @@ def compare(test: pd.DataFrame) -> list:
         rows.append({
             "game": game,
             "name": GAMES[game]["name"] if game in GAMES else game,
-            "old": scores(part["truth"], part["old"]),
-            "new": scores(part["truth"], part["new"]),
+            "old": sentiment_scores(part["truth"], part["old"], with_count=True),
+            "new": sentiment_scores(part["truth"], part["new"], with_count=True),
         })
     return rows
-
-
-def pct(value):
-    return f"%{value * 100:.1f}"
-
-
-def num(value):
-    return f"{value:,}".replace(",", ".")
 
 
 def write_markdown(rows, sizes):
@@ -194,13 +142,9 @@ def main():
 
     # 3) Model ve eğitim ayarları. Olumsuz yorumlar az olduğu için sınıf
     #    ağırlıklı kayıp kullanılır; en iyi tur doğrulama kümesine göre seçilir.
-    class_weights = torch.tensor(
-        compute_class_weight("balanced", classes=np.array([0, 1]), y=train["label"]),
-        dtype=torch.float32,
+    class_weights = torch.tensor(compute_class_weight("balanced", classes=np.array([0, 1]), y=train["label"]),dtype=torch.float32,
     )
-    model = AutoModelForSequenceClassification.from_pretrained(
-        BASE_MODEL, num_labels=2, id2label=ID2LABEL, label2id=LABEL2ID,
-    )
+    model = AutoModelForSequenceClassification.from_pretrained(BASE_MODEL, num_labels=2, id2label=ID2LABEL, label2id=LABEL2ID,)
     args = TrainingArguments(
         output_dir=str(CHECKPOINT_DIR),
         learning_rate=2e-5,

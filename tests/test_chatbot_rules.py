@@ -10,14 +10,10 @@ Model, Ollama veya gerçek veri dosyası gerektirmez:
 
 import unittest
 from unittest import mock
-
 import pandas as pd
-
 from src import chatbot
 
-# Testlerde Gemma'ya (Ollama) bağlanılmaz; yorum katmanı ayrı testlerde sınanır.
 _NO_NARRATION = mock.patch.object(chatbot, "narrate_analysis", return_value=(None, None))
-
 
 def setUpModule():
     _NO_NARRATION.start()
@@ -160,7 +156,7 @@ class AnswerTests(unittest.TestCase):
     def test_ask_chatbot_before_after_with_segment(self):
         df = sample_reviews()
         with mock.patch.object(chatbot, "load_data", return_value=df), \
-                mock.patch.object(chatbot, "explain_analysis", return_value=(None, None)):
+                mock.patch.object(chatbot, "narrate_analysis", return_value=(None, None)):
             result = chatbot.ask_chatbot(
                 "Düşük oynama süreli oyuncular güncellemeden önce ve sonra nasıl tepki verdi?"
             )
@@ -232,7 +228,7 @@ class FilterExtractionTests(unittest.TestCase):
 class FollowUpTests(unittest.TestCase):
     def _ask(self, question, history):
         with mock.patch.object(chatbot, "load_data", return_value=sample_reviews()), \
-                mock.patch.object(chatbot, "explain_analysis", return_value=(None, None)), \
+                mock.patch.object(chatbot, "narrate_analysis", return_value=(None, None)), \
                 mock.patch.object(chatbot, "predict_intent", side_effect=FileNotFoundError("model yok")), \
                 mock.patch.object(chatbot, "generate_reply", return_value=("<sohbet>", None)):
             result = chatbot.ask_chatbot(question, history=list(history))
@@ -299,7 +295,7 @@ class FollowUpWithModelTests(unittest.TestCase):
             "model_confidence": 0.95,
         }
         with mock.patch.object(chatbot, "load_data", return_value=sample_reviews()), \
-                mock.patch.object(chatbot, "explain_analysis", return_value=(None, None)), \
+                mock.patch.object(chatbot, "narrate_analysis", return_value=(None, None)), \
                 mock.patch.object(chatbot, "predict_intent", return_value=model_result), \
                 mock.patch.object(chatbot, "generate_reply", return_value=("<sohbet>", None)):
             result = chatbot.ask_chatbot(question, history=list(history))
@@ -345,37 +341,34 @@ class PositiveReasonTests(unittest.TestCase):
         self.assertEqual(result["intent"], "top_complaints")
 
 
-class StreamedExplanationTests(unittest.TestCase):
-    def test_calculated_answer_and_explanation_stream_as_one_answer(self):
-        def fake_explain(question, calculated, on_sentence=None):
+class StreamedNarrationTests(unittest.TestCase):
+    def test_narration_and_calculated_answer_stream_as_one_answer(self):
+        def fake_narrate(question, facts, on_sentence=None, **kwargs):
             for sentence in ("Birinci cümle.", "İkinci cümle."):
                 if on_sentence:
                     on_sentence(sentence)
             return "Birinci cümle. İkinci cümle.", None
 
         frames = []
-        with mock.patch.object(chatbot, "explain_analysis", side_effect=fake_explain), \
+        with mock.patch.object(chatbot, "narrate_analysis", side_effect=fake_narrate), \
                 mock.patch.object(chatbot, "TYPING_DELAY", 0):
-            answer = chatbot.answer_with_explanation(
-                "soru", "Hesaplanan sonuç burada.", on_chunk=frames.append
-            )
+            answer, _ = chatbot.narrated_answer("soru", "Hesaplanan sonuç burada.", on_chunk=frames.append)
 
         self.assertFalse(any("hazırlanıyor" in frame for frame in frames))
         self.assertEqual(frames[-1], answer)
-        self.assertTrue(answer.startswith("Hesaplanan sonuç burada."))
-        self.assertTrue(answer.endswith("Birinci cümle. İkinci cümle."))
+        self.assertTrue(answer.startswith("Birinci cümle. İkinci cümle."))
+        self.assertTrue(answer.endswith("Hesaplanan sonuç burada."))
         # Her kare bir öncekinin devamıdır: metin geri silinmez.
         for before, after in zip(frames, frames[1:]):
             self.assertTrue(after.startswith(before))
 
-    def test_failed_explanation_keeps_calculated_answer(self):
-        with mock.patch.object(
-            chatbot, "explain_analysis", return_value=(None, "Açıklama alınamadı.")
-        ), mock.patch.object(chatbot, "TYPING_DELAY", 0):
-            answer = chatbot.answer_with_explanation(
-                "soru", "Sonuç.", on_chunk=lambda text: None
-            )
-        self.assertEqual(answer, "Sonuç.\n\n_Not: Açıklama alınamadı._")
+    def test_failed_narration_keeps_calculated_answer(self):
+        frames = []
+        with mock.patch.object(chatbot, "narrate_analysis", side_effect=RuntimeError("bağlantı koptu")), \
+                mock.patch.object(chatbot, "TYPING_DELAY", 0):
+            answer, _ = chatbot.narrated_answer("soru", "Sonuç.", on_chunk=frames.append)
+        self.assertTrue(answer.startswith("Sonuç.\n\n_Not: Gemma yorumu alınamadı"))
+        self.assertEqual(frames[-1], answer)
 
 
 class NarrationTests(unittest.TestCase):
@@ -406,9 +399,7 @@ class NarrationTests(unittest.TestCase):
         self.assertEqual(frames[-1], answer)
 
     def test_without_gemma_python_answer_is_shown(self):
-        with mock.patch.object(
-            chatbot, "narrate_analysis", return_value=(None, "Gemma'ya ulaşılamadı.")
-        ):
+        with mock.patch.object(chatbot, "narrate_analysis", return_value=(None, "Gemma'ya ulaşılamadı.")):
             answer, _ = chatbot.narrated_answer("soru", "Tablo burada.")
         self.assertEqual(answer, "Tablo burada.\n\n_Not: Gemma'ya ulaşılamadı._")
 

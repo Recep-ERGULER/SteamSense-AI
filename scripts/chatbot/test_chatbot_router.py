@@ -4,13 +4,6 @@
 # Kurallar ve intent modeli birlikte doğru yöne mi gönderiyor, hızlı kontrol.
 # ==========================================================================
 
-"""
-SteamSense AI chatbot intent stress test.
-
-Kullanım:
-    python scripts/chatbot/test_chatbot_router.py
-"""
-
 import sys
 from pathlib import Path
 
@@ -42,7 +35,6 @@ TESTS = [
     ("Yüksek oynama süreli oyunculardan birkaç gerçek yorum göster.", "example_reviews"),
 
     # Önce/sonra + değişim soruları ayrıntılı karşılaştırma raporuna gider
-    # (src/chatbot.py: wants_comparison_report).
     ("Güncellemeden önce ve sonra tepki nasıl değişti?", "comparison_report"),
     ("Yama öncesi ve sonrası arasındaki fark ne?", "comparison_report"),
     ("Güncelleme sonrası olumlu oran arttı mı?", "comparison_report"),

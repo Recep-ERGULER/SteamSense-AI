@@ -6,9 +6,6 @@
 # Çıktı: data/<oyun>/processed_reviews.csv ve excluded_reviews.csv
 # ==========================================================================
 
-
-#prepare_data.py
-
 import argparse
 import sys
 from pathlib import Path
@@ -101,7 +98,8 @@ def main():
     df = add_text_sentiment(df, TEXT_SENTIMENT_MODEL_DIR, game["text_cache_path"])
     df["conflict_reason"] = [lc.conflict_reason(r) for r in df.to_dict("records")]
     print(f"Şüpheli yorum: {int(df['conflict_reason'].ne('').sum())}")
-    # yapay zekânın okuyup karara bağladığı yorumlar (data/<oyun>/label_review.csv).
+
+    
     df = lc.finalize_labels(df, review=lc.load_label_review(game["label_review_path"]))
     lc.add_exclusion_reason(df)
     summary = lc.correction_summary(df)

@@ -27,8 +27,7 @@ RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
 
 class PartialFetchError(RuntimeError):
-    """İndirme yarıda kaldığında o ana kadar toplanan yorumları taşır."""
-
+    
     def __init__(self, message: str, partial_df: pd.DataFrame):
         super().__init__(message)
         self.partial_df = partial_df
@@ -132,17 +131,7 @@ def fetch_reviews(
     languages: Iterable[str] = ("english",),
     pause_seconds: float = 1.0,
 ) -> pd.DataFrame:
-    """
-    Steam'in IUserReviewsService/GetAppReviews servisini kullanarak
-    belirli tarih aralığındaki yorumları çeker.
-
-    Not:
-    - API anahtarı zorunlu değildir.
-    - Anonim isteklerde rate limit daha düşüktür.
-    - Steam oynama süresini dakika olarak döndürür.
-    - Geçici hatalar yeniden denenir. Yine de başarısız olursa
-      toplanan yorumlar PartialFetchError.partial_df içinde döner.
-    """
+    
     start_ts = _to_unix(start_date)
     end_ts = _to_unix(end_date, end_of_day=True)
 

@@ -1,11 +1,6 @@
-# ==========================================================================
 # text_utils.py — Ortak metin yardımcıları
-# --------------------------------------------------------------------------
 # Türkçe karakterleri düzleştirme, kelime sınırlı eşleştirme, duygu modeli
 # girdisi ve asistan için tek harflik yazım hatası düzeltme.
-# ==========================================================================
-
-"""Chatbot kurallarında ortak kullanılan metin yardımcıları."""
 
 import re
 import unicodedata
@@ -14,7 +9,6 @@ from pathlib import Path
 
 
 def normalize_text(text: str) -> str:
-    """Küçük harfe çevirir, Türkçe karakterleri ve aksanları düzleştirir."""
     text = str(text).lower().strip()
 
     replacements = {
@@ -143,11 +137,7 @@ def _correct_word(word: str) -> str:
 
 
 def correct_typos(text: str) -> str:
-    """Bilinmeyen kelimelerdeki tek harflik yazım hatalarını düzeltir.
-
-    Değişmeyen kelimeler olduğu gibi kalır; düzeltilen kelime küçük harfli
-    ve Türkçe karaktersiz yazılır (kurallar zaten bu biçimle çalışır).
-    """
+    
     parts = re.split(r"(\W+)", str(text))
     out = []
     for part in parts:

@@ -6,12 +6,9 @@
 
 import unittest
 from unittest import mock
-
 import pandas as pd
-
 import config
 from src import chatbot
-
 
 def tiny_reviews(game_key):
     rows = []
@@ -45,9 +42,11 @@ class GameRegistryTests(unittest.TestCase):
     def test_new_games_are_registered_with_own_data_folder(self):
         for key, app_id in (("cs2", 730), ("helldivers2", 553850)):
             info = config.get_game(key)
+
             self.assertEqual(info["app_id"], app_id)
             self.assertEqual(info["data_dir"], config.DATA_DIR / key)
             self.assertTrue(str(info["processed_path"]).endswith("processed_reviews.csv"))
+
             # Steam duyurusundaki saat dönem ayrımında kullanılır.
             self.assertTrue(config.update_timestamp(key).startswith(info["update_date"]))
 
@@ -105,7 +104,6 @@ class GameRoutingTests(unittest.TestCase):
 
         with mock.patch.object(chatbot, "load_data", side_effect=fake_load), \
                 mock.patch.object(chatbot, "narrate_analysis", return_value=(None, None)), \
-                mock.patch.object(chatbot, "explain_analysis", return_value=(None, None)), \
                 mock.patch.object(chatbot, "predict_intent", side_effect=FileNotFoundError):
             result = chatbot.ask_chatbot(question, game=game)
         return result, calls
@@ -233,8 +231,7 @@ class RealDataAnswerTests(unittest.TestCase):
     """Her oyun için cevaptaki sayı o oyunun kendi verisinden mi geliyor?"""
 
     def ask(self, question, game=None):
-        with mock.patch.object(chatbot, "explain_analysis", return_value=(None, None)), \
-                mock.patch.object(chatbot, "narrate_analysis", return_value=(None, None)):
+        with mock.patch.object(chatbot, "narrate_analysis", return_value=(None, None)):
             return chatbot.ask_chatbot(question, game=game)
 
     def test_review_count_matches_each_games_data(self):

@@ -13,10 +13,7 @@ from src.text_utils import normalize_text, contains_any
 from src.chat_common import GENERAL_TOPIC, SEGMENTS, SMALL_TALK
 
 
-# ==========================================================
 # METİN NORMALİZASYONU
-# ==========================================================
-
 def conversation_text(text: str) -> str:
     return re.sub(r"[^a-z0-9 ]+", " ", normalize_text(text)).strip()
 
@@ -127,10 +124,7 @@ def has_analysis_context(question: str) -> bool:
     return bool(re.search(r"\bsorun\w*\b(?!\s+degil)", t))
 
 
-# ==========================================================
 # SORUDAN FİLTRELERİ ÇIKAR
-# ==========================================================
-
 def extract_segment(text: str) -> Optional[str]:
     t = normalize_text(text)
 
@@ -251,8 +245,7 @@ def extract_period(text: str) -> Optional[str]:
                  r"|ardindan|akabinde)", t):
         return "Güncelleme Sonrası"
 
-    # Güncellemenin adı sorudan çıkarıldıysa ("Shadow of the Erdtree
-    # sonrasında ..." -> "sonrasında ...") soru dönem kelimesiyle başlar.
+   
     lead = re.match(r"\s*(?:['’]\w*\s+)?(once\w*|sonra\w*)\b", t)
     if lead:
         return "Güncelleme Öncesi" if lead.group(1).startswith("once") else "Güncelleme Sonrası"
@@ -267,11 +260,7 @@ def extract_period(text: str) -> Optional[str]:
 
 
 def _update_name_terms():
-    """Oyun kayıtlarındaki güncelleme adlarından aranacak ifadeler.
-
-    "Season 22: Shockwave" -> season 22: shockwave, season 22, shockwave;
-    "7.36 ve Crownfall Act II" -> ..., 7.36, crownfall act ii.
-    """
+    
     terms = set()
     for info in GAMES.values():
         name = normalize_text(info["update_name"])
@@ -347,11 +336,7 @@ def extract_topic(text: str) -> Optional[str]:
     ]
 
     # "Diğer oyuncu grupları", "diğer dönem" gibi ifadeler konu değildir.
-    t_general = re.sub(
-        r"\bdiger\s+(?:oyuncu|grup|segment|donem|yorum)\w*",
-        " ",
-        t,
-    )
+    t_general = re.sub(r"\bdiger\s+(?:oyuncu|grup|segment|donem|yorum)\w*"," ",t)
 
     if contains_any(t_general, general_patterns):
         return GENERAL_TOPIC
@@ -391,8 +376,6 @@ def extract_topic(text: str) -> Optional[str]:
             "cokuyor",
             "coktu",
             "cokmesi",
-            # Çok oyunculu oyunlarda hile ve sunucu sorunları bu konuya girer
-            # (src/topic_model.py GAME_TOPIC_KEYWORDS: cheater, server).
             "hile",
             "hileci",
             "hileciler",
@@ -480,19 +463,11 @@ _COUNT_TOKEN = r"(10|[1-9]|bir|iki|uc|dort|bes|alti|yedi|sekiz|dokuz|on)"
 
 
 def extract_sample_count(text: str, default=3):
-    """Yalnızca yorum adedine bağlı sayıları kabul et.
-
-    "5 olumsuz yorum" kalıbının yanında "yorumlardan 5 tanesi",
-    "yorumların 5 tanesini" gibi ters sıralı istekler de yakalanır.
-    """
+    
     t = normalize_text(text)
     match = (
-        re.search(
-            rf"\b{_COUNT_TOKEN}\s+(?:(?:adet|tane|ornek|gercek|olumsuz|olumlu|negatif|pozitif|steam)\s+)*yorum\w*", t
-        )
-        or re.search(
-            rf"\byorum\w*\s+(?:\w+\s+){{0,2}}?{_COUNT_TOKEN}\s+(?:tane|adet)\w*", t
-        )
+        re.search(rf"\b{_COUNT_TOKEN}\s+(?:(?:adet|tane|ornek|gercek|olumsuz|olumlu|negatif|pozitif|steam)\s+)*yorum\w*", t)
+        or re.search(rf"\byorum\w*\s+(?:\w+\s+){{0,2}}?{_COUNT_TOKEN}\s+(?:tane|adet)\w*", t )
         or re.search(rf"\b{_COUNT_TOKEN}\s+(?:tane|adet)\w*", t)
     )
     if not match:
@@ -513,11 +488,7 @@ _LANGUAGE_STEMS = {
 
 
 def wants_translation(text: str):
-    """Kullanıcı yorumların çevirisini istiyor mu? İstiyorsa dil kodu döner.
-
-    "Almancaya çevir" → "de", "İngilizcesini ver" → "en",
-    dil belirtmeden "çevir/tercüme et" → "tr". İstemiyorsa None.
-    """
+    
     t = normalize_text(text)
     for stem, code in _LANGUAGE_STEMS.items():
         if re.search(rf"\b{stem}\w*", t):
@@ -539,12 +510,8 @@ def _translation_language_in(content: str):
     return "tr" if "Türkçesi:**" in content else None
 
 
-# ==========================================================
-# HESAPLANAN CEVAP + GEMMA AÇIKLAMASI (TEK AKIŞ)
-# ==========================================================
-
+# HESAPLANAN CEVAP + GEMMA AÇIKLAMASI 
 MAX_QUESTION_CHARS = 2000
-
 
 _ENGLISH_HINT_WORDS = {
     "the", "how", "what", "did", "do", "does", "is", "are", "players",
@@ -552,10 +519,7 @@ _ENGLISH_HINT_WORDS = {
 }
 
 
-# ==========================================================
 # ANA GİRİŞ: ask_chatbot
-# ==========================================================
-
 def looks_english(question: str) -> bool:
     """Soru Türkçe değil de İngilizce mi görünüyor? (kaba kontrol)"""
     text = str(question)

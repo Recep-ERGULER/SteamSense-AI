@@ -5,18 +5,9 @@
 # kaçan soruları sonradan bulup kuralları iyileştirmek için kullanılır.
 # ==========================================================================
 
-"""Chatbot soru/cevaplarını yerel bir JSONL dosyasına kaydeder.
-
-Amaç, gerçek kullanımdaki zayıf cevapları sonradan inceleyip kuralları
-iyileştirmektir. Dosya (logs/chat_history.jsonl) .gitignore kapsamındadır ve
-yalnızca bu bilgisayarda tutulur. Kaydı kapatmak için ortam değişkeni:
-STEAMSENSE_CHAT_LOG=0
-"""
-
 import json
 import os
 from datetime import datetime
-
 from config import PROJECT_ROOT
 
 CHAT_LOG_PATH = PROJECT_ROOT / "logs" / "chat_history.jsonl"

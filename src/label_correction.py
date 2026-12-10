@@ -1,50 +1,6 @@
 # ==========================================================================
 # label_correction.py — Duygu etiketinin metne göre kontrolü (final_sentiment)
-# --------------------------------------------------------------------------
-# Steam'in 'tavsiye ediyorum' işareti metinle çelişebilir. Hazır İngilizce
-# model (RoBERTa) ve kurallar şüpheli yorumları bulur; yapay zekâ bu yorumları ve
-# kurallarla analiz dışı kalan yorumları okuyarak son etiketi belirler.
 # ==========================================================================
-
-"""
-Yorum duygu etiketlerinin metne göre kontrolü ve analiz kümesinin ayrılması.
-
-Sorun: Steam'deki "tavsiye ediyorum" (recommended) işareti bazen yorum
-metniyle çelişir ("I hate this game" + recommended=True gibi). Ayrıca çok
-kısa yorumlar ("Very realistic", "Ruined") kurallarla anlamsız sayılabilir.
-Orijinal etiket `steam_sentiment` sütununda hiç değişmeden kalır; bu modül
-şu sütunları ekler:
-
-    text_sentiment / text_confidence  Hazır İngilizce duygu modeli
-                                      (models/sentiment_roberta_siebert).
-    conflict_reason                   Yorum neden şüpheli sayıldı
-                                      ("" = şüpheli değil).
-    final_sentiment                   Analizlerde kullanılan etiket:
-                                      Positive / Negative / Unclear.
-    label_source                      "steam" (Steam etiketi korundu),
-                                      "yz_duzeltme" (metin etiketle açıkça
-                                      çelişiyor) veya "belirsiz".
-    label_check                       "yz" = yorum yapay zekâ tarafından
-                                      okunup karara bağlandı.
-    exclude_reason                    Analiz dışı bırakılma nedeni
-                                      ("" = analizde).
-
-Şüpheli yorumlar:
-  * metin modeli Steam etiketine güvenle (>= TEXT_CONFLICT_CONFIDENCE) karşı
-    çıkıyorsa,
-  * metinde güçlü olumsuz/olumlu bir ifade Steam etiketiyle çelişiyorsa
-    ("hate this game" + tavsiye, "masterpiece" + tavsiye etmiyor),
-  * 1-2 kelimelik yorumun sözlükteki duygusu Steam etiketine ters ise.
-
-Etiket kontrolü (data/<oyun>/label_review.csv): şüpheli yorumlar ve
-kurallarla analiz dışı kalan yorumlar yapay zekâ tarafından okunur. Kural:
-şaka, ironi, abartı ve "eskiden kötüydü" anlatımları Steam seçimiyle uyumlu
-sayılır; yalnızca oyuna açıkça ters hüküm veren metinde etiket çevrilir.
-Oyun hakkında görüş içermeyen metin "Unclear" olur ve analiz dışı kalır;
-uzunluğu ne olursa olsun görüş bildiren yorum analize alınır. Şüpheli
-sayılmayan yorumlardan oyun başına 300 rastgele örnek, Steam etiketi
-görülmeden okunarak filtrenin kaçırdığı hata oranı ölçülür.
-"""
 
 from __future__ import annotations
 
@@ -174,7 +130,7 @@ def _short_tokens(text) -> list[str]:
 
 
 def short_review_lexicon_label(text) -> str:
-    """Kısa yorumun sözlükten okunan duygusu: Positive / Negative / ""."""
+   
     raw = str(text or "").strip().lower()
     score = _SCORE_RE.match(re.sub(r"\s+", "", raw).rstrip(".!"))
     if score:
@@ -204,10 +160,7 @@ def word_count(text) -> int:
 
 
 def conflict_reason(row) -> str:
-    """Yorumun şüpheli sayılma nedeni ("" = şüpheli değil).
-
-    row: review, steam_sentiment, text_sentiment, text_confidence alanları.
-    """
+   
     text = row.get("review", "")
     steam = row.get("steam_sentiment", "")
     reasons = []
@@ -244,17 +197,12 @@ def conflict_reason(row) -> str:
     return ";".join(reasons)
 
 
-# ----------------------------------------------------------
-# Yapay zekâ ile etiket kontrolü
-# ----------------------------------------------------------
-
-
 def text_hash(text) -> str:
     return hashlib.sha1(str(text or "").encode("utf-8")).hexdigest()[:16]
 
 
 def load_label_review(path) -> dict:
-    """(review_id, text_hash) -> yapay zekânın metni okuyarak verdiği son etiket."""
+    
     path = Path(path) if path else None
     if path is None or not path.exists():
         return {}
@@ -278,12 +226,7 @@ def language_keep_ids(path) -> set:
 
 
 def finalize_labels(df: pd.DataFrame, review=None) -> pd.DataFrame:
-    """final_sentiment, label_source ve label_check sütunlarını ekler.
-
-    Varsayılan etiket Steam etiketidir. 1-2 kelimelik, duygu kelimesi
-    içermeyen yorumlar belirsiz sayılır. Yapay zekânın okuduğu yorumlarda
-    (review sözlüğü) onun kararı geçerlidir.
-    """
+    
     out = df.drop(columns=["gemma_verdict", "manual_check"], errors="ignore")
     review = review or {}
     steam = out["steam_sentiment"].astype(str)

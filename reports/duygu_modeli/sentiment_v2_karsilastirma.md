@@ -1,6 +1,6 @@
 # Duygu modeli: 10 oyunun karşılaştırması
 
-Veri: 57.384 yorum (en az 3 kelime, tekrar eden metinler bir kez). Eğitim 40.168 · doğrulama 8.608 · test 8.608. Skorlar yalnızca hiçbir modelin eğitimde ya da model seçiminde görmediği test kümesinden hesaplandı (eski modelin NMS satırlarının bir kısmını eğitimde görmüş olabileceğini unutmayın).
+Veri: 57.384 yorum . Eğitim 40.168 · doğrulama 8.608 · test 8.608.
 
 | Oyun | Test yorumu | Eski macro F1 | Yeni macro F1 | Eski negatif F1 | Yeni negatif F1 | Eski accuracy | Yeni accuracy |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

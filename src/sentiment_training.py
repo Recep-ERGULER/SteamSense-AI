@@ -2,20 +2,17 @@
 # sentiment_training.py — Duygu modeli eğitiminin ortak parçaları
 # --------------------------------------------------------------------------
 # Temel model adı, etiket eşlemeleri, metrikler (accuracy, makro ve sınıf bazlı
-# F1) ve sınıf ağırlıklı kayıpla eğiten WeightedTrainer.
-# Kullanan: scripts/model/train_sentiment.py ve train_sentiment_multigame.py
+# F1), rapor skorları/biçimleri ve sınıf ağırlıklı kayıpla eğiten WeightedTrainer.
+# Kullanan: scripts/model/train_sentiment.py, train_sentiment_multigame.py
+# ve evaluate_sentiment_games.py
 # ==========================================================================
 
 import numpy as np
 import torch
-from sklearn.metrics import accuracy_score, precision_recall_fscore_support
+from sklearn.metrics import accuracy_score, f1_score, precision_recall_fscore_support
 from transformers import Trainer
 
-
-# ---------------------------------------------------------
 # MODEL
-# ---------------------------------------------------------
-
 BASE_MODEL = "distilbert-base-uncased"
 
 LABEL2ID = {
@@ -28,20 +25,9 @@ ID2LABEL = {
     1: "Positive",
 }
 
-
-# ---------------------------------------------------------
 # METRİKLER
-# ---------------------------------------------------------
-
 def compute_metrics(eval_pred):
-    """
-    Modelin test sonuçlarını hesaplar.
-
-    Accuracy tek başına yeterli olmadığı için
-    Positive ve Negative sınıflarını ayrı ayrı
-    değerlendiriyoruz.
-    """
-
+    
     logits, labels = eval_pred
 
     predictions = np.argmax(
@@ -84,21 +70,38 @@ def compute_metrics(eval_pred):
     }
 
 
-# ---------------------------------------------------------
+# RAPOR SKORLARI
+def _label_f1(truth, pred, labels) -> float:
+    return round(float(f1_score(truth, pred, labels=labels, average="macro", zero_division=0)), 4)
+
+
+def sentiment_scores(truth, pred, with_count=False, with_positive_f1=False) -> dict:
+    """Metin etiketli (Negative/Positive) tahminlerin rapor skorları.
+
+    Anahtar sırası rapor JSON'larında aynı kalsın diye sabittir:
+    [n], accuracy, macro_f1, negative_f1, [positive_f1].
+    """
+    result = {"n": int(len(truth))} if with_count else {}
+    result["accuracy"] = round(float(accuracy_score(truth, pred)), 4)
+    result["macro_f1"] = _label_f1(truth, pred, list(LABEL2ID))
+    result["negative_f1"] = _label_f1(truth, pred, ["Negative"])
+    if with_positive_f1:
+        result["positive_f1"] = _label_f1(truth, pred, ["Positive"])
+    return result
+
+
+def pct(value):
+    """0-1 arası oranı rapor biçiminde yazar: 0.9123 -> %91.2"""
+    return f"%{value * 100:.1f}"
+
+
+def num(value):
+    """Binlik ayırıcı olarak nokta: 12345 -> 12.345"""
+    return f"{value:,}".replace(",", ".")
+
 # WEIGHTED TRAINER
-# ---------------------------------------------------------
-
 class WeightedTrainer(Trainer):
-    """
-    Normal Trainer'dan farkı:
-
-    Negative yorum sayısı az olduğu için
-    CrossEntropyLoss içine class weight ekliyoruz.
-
-    Böylece model Negative sınıfındaki hataları
-    daha fazla önemser.
-    """
-
+    
     def __init__(
         self,
         *args,

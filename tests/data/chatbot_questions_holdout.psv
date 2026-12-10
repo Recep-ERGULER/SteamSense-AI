@@ -1,6 +1,3 @@
-# Bağımsız doğrulama seti: kurallar bu sorulara bakılarak ayarlanmadı.
-# Biçim chatbot_questions.psv ile aynıdır.
-#
 # --- Yorum sayısı ---
 kaç yorum var|review_count|-|-|-|-
 Toplamda kaç adet yorum bulunuyor?|review_count|-|-|-|-

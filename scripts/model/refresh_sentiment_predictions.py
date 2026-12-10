@@ -5,27 +5,15 @@
 # yapmadan günceller.
 # ==========================================================================
 
-"""
-Duygu modelinin tahminlerini (predicted_sentiment, sentiment_confidence)
-işlenmiş verilerde yeniler; konu ve etiket adımlarını yeniden çalıştırmaz.
-
-Model değişince (config.SENTIMENT_MODEL_DIR) prepare_data.py'yi baştan
-çalıştırmak yerine bu betik yeterlidir.
-
-Kullanım:
-    python scripts/model/refresh_sentiment_predictions.py
-"""
-
 import sys
 from pathlib import Path
-
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from config import GAMES, SENTIMENT_MODEL_DIR  # noqa: E402
-from src.sentiment_model import add_sentiment_predictions  # noqa: E402
+from config import GAMES, SENTIMENT_MODEL_DIR  
+from src.sentiment_model import add_sentiment_predictions  
 
 
 def main():

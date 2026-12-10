@@ -1,4 +1,3 @@
-# SteamSense AI chatbot soru bankası
 # Biçim: soru|beklenen intent(ler)|segment|dönem|duygu|konu
 # Birden fazla kabul edilebilir intent "/" ile ayrılır.
 # Filtre alanları: boş = kontrol edilmez, - = filtre olmamalı.

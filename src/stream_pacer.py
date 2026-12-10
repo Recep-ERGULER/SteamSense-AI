@@ -1,19 +1,9 @@
 # ==========================================================================
 # stream_pacer.py — Cevapları tek tip, akıcı hızda ekrana yazdırma
-# --------------------------------------------------------------------------
-# Arka plandaki chatbot cevabı ne hızda üretirse üretsin (Python sonucu bir
-# anda, Gemma cümle cümle), arayüz metni sabit ve akıcı bir hızla açar.
-# Böylece Gemma'lı ve Gemma'sız bütün cevaplar ChatGPT'deki gibi aynı
-# şekilde "akarak" görünür. Saf fonksiyondur; Streamlit'e bağlı değildir.
-# Kullanan: app.py (watch_chat_job)
 # ==========================================================================
 
-# Normal yazma hızı (karakter/saniye). ~250 karakter/sn, sohbet yapay
-# zekalarının akış hızına yakındır.
 BASE_CHARS_PER_SECOND = 250.0
 
-# Cevap çok uzunsa (ör. tablo) hız artar; cevabın tamamı yaklaşık en fazla
-# bu kadar saniyede yazılır. Böylece uzun cevaplarda kullanıcı beklemez.
 # (1000 karaktere kadar hız sabittir: 1000 / 250 = 4 sn.)
 MAX_CATCH_UP_SECONDS = 4.0
 

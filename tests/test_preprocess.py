@@ -3,9 +3,7 @@
 # ==========================================================================
 
 import unittest
-
 import pandas as pd
-
 from src.preprocess import SEGMENT_LABELS, assign_playtime_segments
 
 
@@ -21,6 +19,7 @@ class PlaytimeSegmentTests(unittest.TestCase):
 
         self.assertEqual(segments.isna().sum(), 0)
         self.assertEqual(segments.value_counts().tolist(), [3, 3, 3])
+
         # En yüksek süre yine yüksek grupta olmalı.
         self.assertEqual(segments.iloc[-1], "Yüksek Oynama Süresi")
 
@@ -49,10 +48,7 @@ class ReviewCleaningTests(unittest.TestCase):
 
         checkbox = "---{ Graphics }--- ☐ Beautiful ☑ Good ---{ Gameplay }--- ☐ Bad ☐ Ok"
         self.assertEqual(low_information_reason(checkbox), "sablon")
-        self.assertEqual(
-            low_information_reason("Got a cat here. Friends passing by can touch her"),
-            "sablon",
-        )
+        self.assertEqual(low_information_reason("Got a cat here. Friends passing by can touch her"),"sablon")
         self.assertEqual(low_information_reason("good game, fun with friends"), "")
 
     def test_typo_correction_fixes_single_letter_mistakes_only(self):
@@ -60,9 +56,9 @@ class ReviewCleaningTests(unittest.TestCase):
 
         self.assertEqual(correct_typos("oyunclar neye kızıyor"), "oyuncular neye kızıyor")
         self.assertEqual(correct_typos("sikayelerin dağılımı"), "sikayetlerin dağılımı")
+
         # Doğru yazılmış ekli kelimeler kısaltılmaz veya başka kelimeye dönmez.
-        for text in ("Projenin amacı ne?", "Hangi oyunu inceliyoruz?",
-                     "Bu asistan ne işe yarıyor?", "Elden Ring"):
+        for text in ("Projenin amacı ne?", "Hangi oyunu inceliyoruz?", "Bu asistan ne işe yarıyor?", "Elden Ring"):
             with self.subTest(text=text):
                 self.assertEqual(correct_typos(text), text)
 

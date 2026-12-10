@@ -1,27 +1,7 @@
-# ==========================================================================
 # translator.py — Yorum çevirisi
-# --------------------------------------------------------------------------
 # İngilizce yorumları seçilen dile çevirir (Google çeviri uç noktası) ve
 # sonucu data/translations_cache.json önbelleğinde tutar.
-# ==========================================================================
 
-"""Steam yorumlarını istenen dile çeviren küçük yardımcı.
-
-Sıra:
-1. Önbellek (bellek + data/translations_cache.json). Dosya bir kez okunur;
-   aynı yorum aynı dile ikinci kez çevrilmez. Yeni çeviriler arka planda,
-   birkaç tanesi birlikte dosyaya yazılır (her çeviride dosya yazılmaz).
-2. Google (ücretsiz JSON uç noktası, client=gtx). İş parçacığı başına
-   kalıcı bağlantı (keep-alive) ve kısa zaman aşımı: Google
-   yanıt vermezse en çok ~4 sn beklenir, sonra Gemma'ya geçilir ve Google
-   bir süre (GOOGLE_COOLDOWN) denenmez.
-3. Yerel Gemma (Ollama). İnternetsiz de çalışır, daha yavaştır. Kısa istem,
-   metin uzunluğuna göre sınırlı num_predict ve sohbetle aynı keep_alive.
-
-Birden çok yorum translate_many ile paralel çevrilir.
-İstenirse STEAMSENSE_TRANSLATOR=gemma ile doğrudan Gemma'ya geçilir.
-Yeni dil eklemek için LANGUAGES sözlüğüne bir satır eklemek yeterlidir.
-"""
 
 import atexit
 import hashlib
@@ -41,7 +21,6 @@ from src.conversation import (
     _ollama_options,
 )
 
-# kod: (Türkçe adı, İngilizce adı – Gemma istemi için, bayrak)
 LANGUAGES = {
     "tr": ("Türkçe", "Turkish", "🇹🇷"),
     "en": ("İngilizce", "English", "🇬🇧"),
@@ -96,10 +75,7 @@ def _key(text, target):
     return digest if target == "tr" else f"{target}:{digest}"
 
 
-# ==========================================================
 # ÖNBELLEK (data/translations_cache.json)
-# ==========================================================
-
 def _load_cache():
     global _cache
     if _cache is None:
@@ -115,8 +91,7 @@ def _save_cache():
         if _cache is None:
             return
         data = json.dumps(_cache, ensure_ascii=False)
-    # Önce geçici dosyaya yazıp sonra yer değiştir: yazım yarıda kalırsa
-    # mevcut önbellek bozulmaz.
+    # Önce geçici dosyaya yazıp sonra yer değiştir: yazım yarıda kalırsa mevcut önbellek bozulmaz.
     try:
         tmp = CACHE_PATH.with_suffix(".tmp")
         tmp.write_text(data, encoding="utf-8")
@@ -145,7 +120,7 @@ def _flush_save():
 
 
 def flush():
-    """Bekleyen önbellek yazımını hemen yapar (çıkışta ve testlerde)."""
+    
     global _save_timer
     with _lock:
         timer, _save_timer = _save_timer, None
@@ -157,10 +132,7 @@ def flush():
 atexit.register(flush)
 
 
-# ==========================================================
 # ÇEVİRİ
-# ==========================================================
-
 def get_cached_translation(text, target=DEFAULT_LANGUAGE):
     """Çeviri önbellekte varsa döndürür; yoksa None (ağ isteği yapmaz)."""
     text = str(text or "").strip()
@@ -181,13 +153,7 @@ def _session():
 
 
 def _translate_google(text, target):
-    """Google'ın herkese açık JSON uç noktası (client=gtx).
-
-    deep-translator'ın kullandığı translate.google.com/m sayfası sık sık
-    "429 Too Many Requests" verip boşa ~1 sn harcıyordu; bu uç nokta hem
-    daha hızlı hem de satır sonlarını korur. Metin POST gövdesinde gider
-    (uzun yorumlarda adres uzunluğu sınırı yok).
-    """
+    
     global _google_down_until
     if TRANSLATOR == "gemma" or time.monotonic() < _google_down_until:
         return None

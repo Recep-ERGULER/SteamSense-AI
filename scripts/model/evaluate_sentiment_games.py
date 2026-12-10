@@ -4,52 +4,20 @@
 # Seçili modelin her oyundaki accuracy/F1 değerini tablo olarak yazar.
 # ==========================================================================
 
-"""
-DistilBERT duygu modelinin her oyundaki başarısını ölçer (model eğitmez).
-
-Seçili model (config.SENTIMENT_MODEL_DIR) için çalışır. Bu betik, prepare_data.py'nin
-processed_reviews.csv dosyasına yazdığı predicted_sentiment tahminini
-final_sentiment etiketiyle karşılaştırır. Karşılaştırma için hazır RoBERTa
-modelinin (text_sentiment) aynı etiketlere göre başarısı da verilir.
-
-Bütün satırlar kullanıldığı için modelin eğitimde gördüğü yorumlar da skora
-girer. 10 oyunla eğitilen model (sentiment_distilbert_v2) yorumların %70'ini
-gördü; tarafsız skor için reports/duygu_modeli/sentiment_v2_karsilastirma.md (test kümesi).
-
-Kullanım:
-    python scripts/model/evaluate_sentiment_games.py
-Çıktı: reports/duygu_modeli/sentiment_oyunlar.json, reports/duygu_modeli/sentiment_oyunlar.md
-"""
-
 import json
 import sys
 from pathlib import Path
-
 import pandas as pd
-from sklearn.metrics import accuracy_score, f1_score
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from config import GAMES, SENTIMENT_MODEL_DIR, SENTIMENT_REPORTS_DIR as REPORTS_DIR  # noqa: E402
+from config import GAMES, SENTIMENT_MODEL_DIR, SENTIMENT_REPORTS_DIR as REPORTS_DIR  
+from src.sentiment_training import pct, sentiment_scores
 
 LABELS = ["Negative", "Positive"]
-# Kayıtlı test skorunun (macro F1 0,85, negatif F1 0,72) belirgin altı
-# "düşük" sayılır; bu oyunlar için yeniden eğitim önerilir.
 LOW_MACRO_F1 = 0.80
 LOW_NEGATIVE_F1 = 0.65
-
-
-def scores(truth, pred):
-    return {
-        "accuracy": round(accuracy_score(truth, pred), 4),
-        "macro_f1": round(f1_score(truth, pred, labels=LABELS, average="macro",
-                                   zero_division=0), 4),
-        "negative_f1": round(f1_score(truth, pred, labels=["Negative"], average="macro",
-                                      zero_division=0), 4),
-        "positive_f1": round(f1_score(truth, pred, labels=["Positive"], average="macro",
-                                      zero_division=0), 4),
-    }
 
 
 def evaluate_game(info):
@@ -60,18 +28,14 @@ def evaluate_game(info):
         "name": info["name"],
         "reviews": int(len(df)),
         "negative_share": round(float(df["final_sentiment"].eq("Negative").mean()), 4),
-        "distilbert": scores(df["final_sentiment"], df["predicted_sentiment"]),
+        "distilbert": sentiment_scores(df["final_sentiment"], df["predicted_sentiment"], with_positive_f1=True),
     }
     if "text_sentiment" in df:
         text = df["text_sentiment"].str.capitalize()
-        row["roberta"] = scores(df["final_sentiment"], text)
+        row["roberta"] = sentiment_scores(df["final_sentiment"], text, with_positive_f1=True)
     d = row["distilbert"]
     row["low"] = bool(d["macro_f1"] < LOW_MACRO_F1 or d["negative_f1"] < LOW_NEGATIVE_F1)
     return row
-
-
-def pct(value):
-    return f"%{value * 100:.1f}"
 
 
 def to_markdown(rows):
@@ -108,9 +72,7 @@ def main():
         if info["processed_path"].exists()
     ]
     REPORTS_DIR.mkdir(exist_ok=True)
-    (REPORTS_DIR / "sentiment_oyunlar.json").write_text(
-        json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    (REPORTS_DIR / "sentiment_oyunlar.json").write_text(json.dumps(rows, ensure_ascii=False, indent=2), encoding="utf-8")
     markdown = to_markdown(rows)
     (REPORTS_DIR / "sentiment_oyunlar.md").write_text(markdown, encoding="utf-8")
     print(markdown)

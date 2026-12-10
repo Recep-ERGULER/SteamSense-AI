@@ -1,9 +1,5 @@
 # ==========================================================================
 # preprocess.py — Yorum verisinin ön işlenmesi
-# --------------------------------------------------------------------------
-# Metin temizliği (URL, ASCII çizim), dil filtresi, güncelleme öncesi/sonrası
-# dönem, oynama süresi grupları ve düşük bilgili/şablon yorum tespiti.
-# Kullanan: scripts/veri/prepare_data.py
 # ==========================================================================
 
 import re
@@ -59,18 +55,8 @@ def clean_text(text: str) -> str:
     Yorum metnindeki URL'leri, gömülü çizimleri ve gereksiz boşlukları temizler.
     """
     text = strip_ascii_art(text)
-
-    text = re.sub(
-        r"https?://\S+",
-        " ",
-        text
-    )
-
-    text = re.sub(
-        r"\s+",
-        " ",
-        text
-    )
+    text = re.sub(r"https?://\S+", " ", text)
+    text = re.sub(r"\s+", " ", text)
 
     return text.strip()
 
@@ -86,13 +72,13 @@ def detect_review_language(text: str) -> str:
     text = str(text).strip()
 
     # Çok kısa yorumlar için detector güvenilir olmayabilir.
-    if len(text.split()) < 5:
+    if len(text.split()) < 5: 
         return "uncertain"
 
     try:
         results = detect_langs(text)
 
-        if not results:
+        if not results: 
             return "uncertain"
 
         best = results[0]
@@ -139,11 +125,6 @@ _BBCODE_TAG = re.compile(r"\[/?[a-z0-9*]+(?:=[^\]]*)?\]", re.IGNORECASE)
 _PUNCT_RUN = re.compile(r"([^\w\s])\1+")
 _TOKEN_EDGE = re.compile(r"^[^\w]+|[^\w]+$")
 
-
-# Steam'de elden ele dolaşan hazır metinler. Onay kutulu değerlendirme
-# şablonu ("---{ Graphics }--- ☐ Beautiful ☑ Good ...") bütün seçenekleri
-# yazdığı için konu ve duygu modellerini yanıltır; "kedi" ve "her beğeniye
-# ..." metinleri oyunla ilgili değildir.
 _TEMPLATE_BOXES = re.compile("[☐☑☒✅✔✓\U0001F532\U0001F533⬜⬛]")
 _TEMPLATE_HEADER = re.compile(r"-{2,}\s*\{[^{}]{1,40}\}\s*-{2,}")
 _TEMPLATE_PHRASES = re.compile(
@@ -165,13 +146,9 @@ def is_template_review(text) -> bool:
 
 
 def low_information_reason(text) -> str:
-    """Yorum düşük bilgili ise nedenini, değilse boş metin döndürür.
-
-    Nedenler: "sablon", "harf_yok", "az_harf", "sembol", "tekrar_karakter",
-    "tekrar_kelime". Eşikler yukarıdaki sabitlerdedir.
-    """
+    
     if text is None or (isinstance(text, float) and text != text):
-        text = ""  # None / NaN: boş yorum
+        text = ""  
     text = _BBCODE_TAG.sub(" ", str(text))
     text = " ".join(text.split())
 
@@ -191,31 +168,21 @@ def low_information_reason(text) -> str:
         return "sembol"
 
     raw_compact = text.replace(" ", "")
-    longest_run = max(
-        (len(m.group(0)) for m in re.finditer(r"(\w)\1*", raw_compact)),
-        default=0,
-    )
-    if (
-        longest_run >= REPEATED_CHAR_RUN
-        and longest_run / max(len(raw_compact), 1) >= REPEATED_RUN_SHARE
-    ):
+    longest_run = max((len(m.group(0)) for m in re.finditer(r"(\w)\1*", raw_compact)), default=0,)
+    if (longest_run >= REPEATED_CHAR_RUN and longest_run / max(len(raw_compact), 1) >= REPEATED_RUN_SHARE):
         return "tekrar_karakter"
 
     tokens = [_TOKEN_EDGE.sub("", w.lower()) for w in words]
     tokens = [t for t in tokens if t]
     if len(tokens) >= 2 and len(set(tokens)) == 1:
         return "tekrar_kelime"
-    if (
-        len(tokens) >= REPEAT_CHECK_MIN_TOKENS
-        and len(set(tokens)) / len(tokens) < MIN_UNIQUE_TOKEN_RATIO
-    ):
+    if (len(tokens) >= REPEAT_CHECK_MIN_TOKENS and len(set(tokens)) / len(tokens) < MIN_UNIQUE_TOKEN_RATIO):
         return "tekrar_kelime"
 
     return ""
 
 
 def is_informative_review(text) -> bool:
-    """Yorum analiz için yeterli bilgi taşıyor mu? (bkz. low_information_reason)"""
     return low_information_reason(text) == ""
 
 
@@ -225,44 +192,24 @@ def add_informative_flag(df: pd.DataFrame, text_column: str = "review") -> pd.Da
     return df
 
 
-SEGMENT_LABELS = [
-    "Düşük Oynama Süresi",
-    "Orta Oynama Süresi",
-    "Yüksek Oynama Süresi",
-]
+SEGMENT_LABELS = ["Düşük Oynama Süresi","Orta Oynama Süresi","Yüksek Oynama Süresi"]
 
 
 def assign_playtime_segments(playtime_hours: pd.Series) -> pd.Series:
-    """
-    Oynama süresini qcut(q=3) ile üç yaklaşık eşit gruba ayırır.
-
-    Aynı süre değeri çok tekrar ederse (örn. çok sayıda 0 saat)
-    qcut kesim noktalarını birleştirir ve üç etiket kullanılamaz.
-    Bu durumda süreler sıralanıp (rank) bölünür; eşit süreler
-    farklı gruplara düşebilir ve bu durum ekrana yazdırılır.
-    """
+    
     if playtime_hours.empty:
-        return pd.Series(pd.Categorical([], categories=SEGMENT_LABELS),
-                         index=playtime_hours.index)
+        return pd.Series(pd.Categorical([], categories=SEGMENT_LABELS), index=playtime_hours.index)
 
     try:
-        return pd.qcut(
-            playtime_hours,
-            q=3,
-            labels=SEGMENT_LABELS,
-        )
+        return pd.qcut(playtime_hours, q=3, labels=SEGMENT_LABELS)
     except ValueError:
-        print(
-            "Uyarı: Oynama süresinde çok fazla tekrar eden değer var; "
-            "segmentler sıralamaya göre oluşturuldu."
+        print("Uyarı: Oynama süresinde çok fazla tekrar eden değer var, segmentler sıralamaya göre oluşturuldu."
         )
 
     ranks = playtime_hours.rank(method="first")
 
     if len(ranks) < 3:
-        raise ValueError(
-            "Oynama süresi segmentleri için en az 3 yorum gerekir."
-        )
+        raise ValueError("Oynama süresi segmentleri için en az 3 yorum gerekir.")  
 
     return pd.qcut(ranks, q=3, labels=SEGMENT_LABELS)
 
@@ -284,25 +231,15 @@ def prepare_reviews(
     missing = required - set(df.columns)
 
     if missing:
-        raise ValueError(
-            f"Eksik sütunlar: {sorted(missing)}"
-        )
+        raise ValueError(f"Eksik sütunlar: {sorted(missing)}")
 
     out = df.copy()
 
-    # -------------------------------------------------
+    
     # TARIH VE SAYISAL VERİ
-    # -------------------------------------------------
+    out["review_date"] = pd.to_datetime(out["review_date"],errors="coerce")
 
-    out["review_date"] = pd.to_datetime(
-        out["review_date"],
-        errors="coerce"
-    )
-
-    out["playtime_hours"] = pd.to_numeric(
-        out["playtime_hours"],
-        errors="coerce"
-    )
+    out["playtime_hours"] = pd.to_numeric(out["playtime_hours"], errors="coerce")
 
     out = out.dropna(
         subset=[
@@ -316,93 +253,45 @@ def prepare_reviews(
     # METİN TEMİZLİĞİ
     # -------------------------------------------------
 
-    out["review"] = (
-        out["review"]
-        .astype(str)
-        .map(clean_text)
-    )
+    out["review"] = (out["review"].astype(str).map(clean_text))
 
     # Temizlikten sonra boş kalan yorumları kaldır.
     # Örneğin yalnızca URL içeren yorumlar boş kalabilir.
     before_empty_filter = len(out)
 
-    out = out[
-        out["review"].str.strip().ne("")
-    ].copy()
+    out = out[out["review"].str.strip().ne("")].copy()
 
-    print(
-        "Metin temizliğinden sonra boş kaldığı için çıkarılan yorum: "
-        f"{before_empty_filter - len(out)}"
-    )
+    print("Metin temizliğinden sonra boş kaldığı için çıkarılan yorum: "f"{before_empty_filter - len(out)}")
 
     # Tekrar eden yorumları kaldır
-    out = out.drop_duplicates(
-        subset=["review_id"]
-    )
+    out = out.drop_duplicates(subset=["review_id"])
 
-    # -------------------------------------------------
+   
     # DİL KONTROLÜ
-    # -------------------------------------------------
 
-    print(
-        f"Dil filtresinden önce yorum sayısı: {len(out)}"
-    )
+    print(f"Dil filtresinden önce yorum sayısı: {len(out)}")
 
-    out["detected_language"] = (
-        out["review"]
-        .apply(detect_review_language)
-    )
+    out["detected_language"] = (out["review"].apply(detect_review_language))
 
     print("\nTespit edilen diller:")
 
-    print(
-        out["detected_language"]
-        .value_counts()
-        .head(15)
-    )
+    print(out["detected_language"].value_counts().head(15))
 
     before_language_filter = len(out)
 
-    # İngilizce olanları koru.
-    #
-    # 'uncertain' yorumları da koruyoruz.
+    
     # Çünkü "Great game!" gibi kısa İngilizce yorumların
     # yanlışlıkla silinmesini istemiyoruz.
-    # Dil algılayıcının İngilizce saymadığı ama yapay zekâ kontrolünde İngilizce
-    # çıkan yorumlar (keep_ids, bkz. label_correction.language_keep_ids) korunur.
     keep_ids = {str(i) for i in (keep_ids or ())}
-    out = out[
-        out["detected_language"].isin(
-            [
-                "en",
-                "uncertain"
-            ]
-        )
-        | out["review_id"].astype(str).isin(keep_ids)
-    ].copy()
+    out = out[out["detected_language"].isin(["en", "uncertain"]) | out["review_id"].astype(str).isin(keep_ids)].copy()
 
-    removed_languages = (
-        before_language_filter
-        - len(out)
-    )
+    removed_languages = (before_language_filter - len(out))
 
-    print(
-        "\nİngilizce dışı olarak tespit edilip çıkarılan yorum: "
-        f"{removed_languages}"
-    )
+    print("\nİngilizce dışı olarak tespit edilip çıkarılan yorum: "f"{removed_languages}")
+    print(f"Dil filtresinden sonra yorum sayısı: "f"{len(out)}")
 
-    print(
-        f"Dil filtresinden sonra yorum sayısı: "
-        f"{len(out)}"
-    )
-
-    # -------------------------------------------------
     # GÜNCELLEME ÖNCESİ / SONRASI
-    # -------------------------------------------------
-
-    update_dt = pd.to_datetime(
-        update_date
-    )
+    update_dt = pd.to_datetime(update_date)
 
     out["period"] = (
         out["review_date"]
@@ -414,24 +303,12 @@ def prepare_reviews(
         )
     )
 
-    # -------------------------------------------------
     # OYNAMA SÜRESİ SEGMENTASYONU
-    # -------------------------------------------------
+    # Final veri setindeki oynama süresine göre üç yaklaşık eşit grup oluşturulur.
+    out["player_segment"] = assign_playtime_segments(out["playtime_hours"])
 
-    # Final veri setindeki oynama süresine göre
-    # üç yaklaşık eşit grup oluşturulur.
-
-    out["player_segment"] = assign_playtime_segments(
-        out["playtime_hours"]
-    )
-
-    # -------------------------------------------------
     # STEAM SENTIMENT
-    # -------------------------------------------------
-
-    out["steam_sentiment"] = (
-        out["recommended"]
-        .map(
+    out["steam_sentiment"] = (out["recommended"].map(
             {
                 True: "Positive",
                 False: "Negative"
@@ -439,25 +316,13 @@ def prepare_reviews(
         )
     )
 
-    # -------------------------------------------------
+
     # GÜNCELLEMEDEN KAÇ GÜN UZAKLIKTA?
-    # -------------------------------------------------
+    out["days_from_update"] = (out["review_date"].dt.normalize() - update_dt.normalize()).dt.days
 
-    out["days_from_update"] = (
-        out["review_date"].dt.normalize()
-        - update_dt.normalize()
-    ).dt.days
 
-    # -------------------------------------------------
     # DÜŞÜK BİLGİLİ YORUM İŞARETİ (satır silinmez)
-    # -------------------------------------------------
-
     add_informative_flag(out)
-    print(
-        "Düşük bilgili olarak işaretlenen yorum: "
-        f"{int((~out['is_informative']).sum())} / {len(out)}"
-    )
+    print("Düşük bilgili olarak işaretlenen yorum: "f"{int((~out['is_informative']).sum())} / {len(out)}")
 
-    return out.reset_index(
-        drop=True
-    )
+    return out.reset_index(drop=True)

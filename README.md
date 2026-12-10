@@ -70,7 +70,7 @@ Chatbot; genel sentiment, dönem karşılaştırması, oyuncu segmentleri, en s�
 - Yorum indirme betiğinin varsayılan dili: **İngilizce**
 - Steam’in `recommended` alanı `Positive` veya `Negative` etiketi olarak kullanılır.
 - Oyuncu segmentleri, veri kümesindeki oynama süresi dağılımının üç yaklaşık eşit gruba ayrılmasıyla oluşturulur: düşük, orta ve yüksek oynama süresi.
-- Konu sınıflandırmasında performans, teknik sorunlar, grafikler, dünya üretimi, oynanış, güncelleme içeriği ve arayüz/yaşam kalitesi başlıkları kullanılır.
+- Konu sınıflandırmasında performans, teknik sorunlar, grafikler, dünya üretimi, oynanış, güncelleme içeriği ve arayüz/yaşam kalitesi başlıkları kullanılır (tanımlar ve oyuna özel anahtar kelimeler: `src/topic_model.py`, `TOPIC_CONFIG` ve `GAME_TOPIC_KEYWORDS`).
 - Sentiment modeli Steam tavsiye etiketlerinden öğrenir. `steam_sentiment` kaynak etiketi ile modelin `predicted_sentiment` tahmini farklı alanlardır ve sonuçlar yorumlanırken birbirine karıştırılmamalıdır.
 
 ### Kayıtlı model değerlendirmeleri
@@ -84,7 +84,7 @@ Repodaki `reports/duygu_modeli/sentiment_v2_metrics.json` ve `reports/intent_mod
 
 Bu değerler kayıtlı eğitim/ölçüm çalışmasının sonuçlarıdır; veri kümesi ve eğitim ayarları değiştiğinde yeniden hesaplanmalıdır. Sınıf dengesizliği nedeniyle accuracy tek başına yeterli bir başarı ölçütü değildir.
 
-**02.12.2026: 10 oyunla yeniden eğitim.** Yalnızca NMS ile eğitilen ilk model diğer oyunlarda zayıftı (NMS dışındaki 9 oyunun 8'inde negatif F1 %65'in altında). `python scripts/model/train_sentiment_multigame.py` 10 oyunun analiz kümesinden (en az 3 kelime, tekrar eden metinler bir kez, etiket `final_sentiment`) 57.384 yorumu %70 eğitim / %15 doğrulama / %15 test olarak ayırır; en iyi epoch doğrulama kümesine göre seçilir, test kümesi yalnızca sonda kullanılır. Yeni model `models/sentiment_distilbert_v2` (config'de seçili); ilk model karşılaştırmadan sonra silindi (`scripts/model/train_sentiment.py` ile yeniden üretilebilir). Test kümesinde (8.608 yorum) macro F1 %78,2 → **%88,2**, negatif F1 %65,1 → **%82,3**; 10 oyunun 9'unda daha iyi, NMS'te daha düşük (eski model NMS test yorumlarının bir kısmını eğitimde görmüştü). Oyun oyun tablo: `reports/duygu_modeli/sentiment_v2_karsilastirma.md`. Model değişince tahminleri yenilemek için `python scripts/model/refresh_sentiment_predictions.py`. Bu model oranlarda kullanılmaz (oranlar `final_sentiment` ile hesaplanır), yalnızca asistanın yanında not olarak gösterilir.
+**02.12.2026: 10 oyunla yeniden eğitim.** Yalnızca NMS ile eğitilen ilk model diğer oyunlarda zayıftı (aynı test kümesinde NMS dışındaki 9 oyunun 6'sında negatif F1 %65'in altında). `python scripts/model/train_sentiment_multigame.py` 10 oyunun analiz kümesinden (en az 3 kelime, tekrar eden metinler bir kez, etiket `final_sentiment`) 57.384 yorumu %70 eğitim / %15 doğrulama / %15 test olarak ayırır; en iyi epoch doğrulama kümesine göre seçilir, test kümesi yalnızca sonda kullanılır. Yeni model `models/sentiment_distilbert_v2` (config'de seçili); ilk model karşılaştırmadan sonra silindi (`scripts/model/train_sentiment.py` ile yeniden üretilebilir). Test kümesinde (8.608 yorum) macro F1 %78,2 → **%88,2**, negatif F1 %65,1 → **%82,3**; 10 oyunun 9'unda daha iyi, NMS'te daha düşük (eski model NMS test yorumlarının bir kısmını eğitimde görmüştü). Oyun oyun tablo: `reports/duygu_modeli/sentiment_v2_karsilastirma.md`. Model değişince tahminleri yenilemek için `python scripts/model/refresh_sentiment_predictions.py`. Bu model oranlarda kullanılmaz (oranlar `final_sentiment` ile hesaplanır), yalnızca asistanın yanında not olarak gösterilir.
 
 Veri hazırlamada (`src/preprocess.py`) yorumların içine gömülü ASCII/Unicode çizimleri metinden atılır; onay kutulu değerlendirme şablonları ("---{ Graphics }--- ☐ ... ☑ ...") ve oyunla ilgisiz hazır metinler (kedi çizimi, "her beğeniye ...") `sablon` nedeniyle analiz dışına alınır. Duygu modeline giden metinde uzatılmış karakterler ikiye indirilir ("SERVERSSSS" → "SERVERSS"); yorumun kendisi değişmez.
 
@@ -108,10 +108,17 @@ cd SteamSense-AI
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
+pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
 pip install -r requirements.txt
 ```
 
-PyTorch kurulumu bilgisayarın CUDA/GPU yapılandırmasına göre ayrıca seçilebilir. CPU kurulumu da desteklenir.
+`requirements.txt` yalnızca `torch>=2.2.0` ister; doğrudan kurulursa pip genelde CPU sürümünü seçer. Bu yüzden NVIDIA GPU varsa önce CUDA'lı PyTorch kurulur (yukarıdaki komut, yaklaşık 2 GB indirme; proje Python 3.13 + `torch 2.14.1+cu130` ile denenmiştir). GPU yoksa bu satır atlanabilir, CPU sürümü de çalışır. Kurulumu kontrol etmek için:
+
+```powershell
+python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+```
+
+Proje klasörü taşınır veya yeniden adlandırılırsa `.venv` eski yolu göstermeye devam eder; bu durumda `.venv` silinip yukarıdaki adımlarla yeniden oluşturulmalıdır.
 
 İsteğe bağlı sohbet modeli:
 
@@ -125,7 +132,17 @@ Ollama'yı Başlat menüsünden açtıktan sonra modelin yüklü olduğunu kontr
 ollama list
 ```
 
-Farklı bir Ollama adresi veya modeli kullanmak için `STEAMSENSE_OLLAMA_URL` ve `STEAMSENSE_OLLAMA_MODEL` ortam değişkenlerini ayarlayabilirsiniz.
+İsteğe bağlı ortam değişkenleri:
+
+| Değişken | Varsayılan | Açıklama |
+| --- | --- | --- |
+| `STEAMSENSE_OLLAMA_URL` / `STEAMSENSE_OLLAMA_MODEL` | yerel Ollama / `gemma3:4b` | Farklı Ollama adresi veya modeli |
+| `STEAMSENSE_OLLAMA_KEEP_ALIVE` | `60m` | Modelin bellekte kalma süresi |
+| `STEAMSENSE_OLLAMA_THREADS` | Ollama'nın seçimi | Gemma'nın kullanacağı CPU iş parçacığı sayısı |
+| `STEAMSENSE_GEMMA_NARRATES` | `1` | `0` ise analiz cevaplarına Gemma yorumu eklenmez |
+| `STEAMSENSE_TRANSLATOR` | `auto` | `gemma` ise yorum çevirisinde Google atlanır, yalnızca Gemma kullanılır |
+| `STEAMSENSE_CHAT_LOG` | `1` | `0` ise sohbetler `logs/chat_history.jsonl` dosyasına kaydedilmez |
+| `STEAMSENSE_DEBUG` | kapalı | `1` ise Gemma cevap denetiminin ayrıntıları konsola yazılır |
 
 ### Kişisel chatbot profili (isteğe bağlı)
 
@@ -201,8 +218,10 @@ Yalnızca NMS ile eğitilen ilk model `python scripts/model/train_sentiment.py` 
 ### 5. Uygulamayı başlatın
 
 ```powershell
-streamlit run app.py
+.venv\Scripts\python.exe -m streamlit run app.py
 ```
+
+Uygulama sanal ortamdaki Streamlit 1.40.2 ile çalışır. Global Python'daki farklı bir Streamlit sürümüyle açılırsa arayüz bozulacağı için (asistan paneli sayfanın üstüne açılır) uygulama başlamaz ve bu komutu gösterir.
 
 Arayüzde genel bakış, oyuncu segmentleri, konu ve şikâyet analizi ve yorumlar sayfaları bulunur. **Asistan** (chatbot) ayrı bir sayfa değildir: her sayfada sağ üst köşedeki *Asistan* tuşu sağda sabit bir sohbet paneli açar. Sohbet geçmişi sayfa değişince korunur; sorular seçili oyunun verisiyle cevaplanır; cevaplar akış hâlinde gelir ve her cevabın altında *Teknik detaylar* bölümü vardır. Çeviri dili seçicisi yalnızca çeviri yapılan bölümlerde (Genel Bakış'taki *Son yorumlar*, *Yorumlar* sonuç tablosu, örnek yorum içeren sohbet) başlığın sağında durur. Bağlantıyla açılış: `http://localhost:8501/?oyun=cs2&asistan=1`. Açık temalı arayüzün renkleri, kart stilleri ve grafik düzeni `src/ui_theme.py` ve `.streamlit/config.toml` dosyalarındadır. Uygulama için seçili oyunun `processed_reviews.csv` dosyası gereklidir; dosya yoksa, bozuksa veya gerekli sütunlar eksikse uygulama çökmek yerine ne yapılacağını Türkçe olarak yazar ve başka bir oyuna geçmeyi önerir. Intent modeli yoksa uygulama yine açılır; chatbot kural tabanlı yönlendirmeyle çalışır ve sınıflandıramadığı analiz sorularında sorulabilecek konuları listeler.
 
@@ -268,8 +287,19 @@ Sorular `tests/data/chatbot_questions.psv` (ana set) ve `tests/data/chatbot_ques
 │   ├── chat_answers.py          # veriden sayı, oran, z-testi ve rapor cevapları
 │   ├── chat_extras.py           # oyun karşılaştırma, olmayan oyun, yöntem cevapları
 │   ├── conversation.py          # yerel Gemma sohbeti ve filtreleri
+│   ├── hybrid_intent.py         # kural + intent modeli birleşimi
+│   ├── chat_log.py              # sohbet kaydı (logs/chat_history.jsonl)
+│   ├── stream_pacer.py          # cevapların akış hızı
+│   ├── local_profile.py         # kişisel chatbot profili okuma
+│   ├── steam_fetcher.py         # Steam yorum indirme
+│   ├── preprocess.py            # temizleme, dil, dönem, segment, analiz dışı ayrım
+│   ├── topic_model.py           # konu tanımları ve sınıflandırma
+│   ├── sentiment_model.py       # DistilBERT tahmini ve RoBERTa metin duygusu
 │   ├── sentiment_training.py    # duygu modeli eğitiminin ortak parçaları
-│   └── label_correction.py      # final_sentiment ve analiz dışı ayrımı
+│   ├── label_correction.py      # final_sentiment ve analiz dışı ayrımı
+│   ├── translator.py            # yorum çevirisi (Google / Gemma, önbellekli)
+│   ├── text_utils.py            # metin yardımcıları
+│   └── ui_theme.py              # arayüz renkleri ve kart stilleri
 ├── tests/                       # Birim testleri (unittest)
 │   └── data/                    # soru bankaları; degerlendirme/ altında 8 ölçüm seti
 ├── logs/                        # Çalışma kayıtları (Git dışı): veri_hazirlama, egitim, chatbot_testleri ...

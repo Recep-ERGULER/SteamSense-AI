@@ -12,18 +12,14 @@ from config import GAMES, DEFAULT_GAME, get_game
 from src.chat_common import active_game
 
 
-# ==========================================================
 # SORUDA OYUN ADI
-# ==========================================================
-
 def _game_patterns():
     patterns = []
     for key, info in GAMES.items():
         for alias in sorted(info["aliases"], key=len, reverse=True):
             words = [re.escape(w) for w in re.split(r"[\s\-']+", alias) if w]
             body = r"[\s\-']*".join(words)
-            # Kısa adlar (nms, cs2, hd2) ek almadan ya da kesmeyle ek alır;
-            # uzun adlar Türkçe eki doğrudan alabilir ("helldiversta").
+
             if len(alias) <= 4:
                 tail = r"(?:['’]\w*)?(?!\w)"
             else:
@@ -80,7 +76,6 @@ def detect_games(question: str) -> list:
 
 def detect_game(question: str) -> Optional[str]:
     """Soru bir oyunun adını geçiriyorsa o oyunun anahtarını döndürür.
-
     Birden fazla oyun adı geçerse soruda ilk geçen oyun seçilir.
     """
     # Oyun adlarında Türkçe karakter yok; desenler büyük/küçük harfe
@@ -103,11 +98,7 @@ def detect_game(question: str) -> Optional[str]:
 
 
 def strip_game_mentions(question: str) -> str:
-    """Oyun adını sorudan çıkarır ("Helldivers 2'de 3 yorum" -> "3 yorum").
-
-    Böylece oyun adındaki rakam yorum sayısı gibi okunmaz ve intent
-    kuralları oyun adından etkilenmez.
-    """
+    
     text = _game_search_text(question)
     for _, pattern in _GAME_PATTERNS:
         text = pattern.sub(" ", text)
@@ -125,11 +116,7 @@ def game_label(game=None) -> str:
     date = pd.to_datetime(info["update_date"])
     return f"{info['name']} — {info['update_name']} ({date:%d.%m.%Y})"
 
-
-# ==========================================================
-# HESAPLANAN CEVAP + GEMMA AÇIKLAMASI (TEK AKIŞ)
-# ==========================================================
-
+# HESAPLANAN CEVAP + GEMMA AÇIKLAMASI 
 def resolve_game(question: str, game=None) -> str:
     """Soruda oyun adı geçiyorsa o oyun, yoksa seçili (veya varsayılan) oyun."""
     named = detect_game(question)

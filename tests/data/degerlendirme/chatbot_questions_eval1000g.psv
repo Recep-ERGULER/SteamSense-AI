@@ -1,5 +1,3 @@
-# SteamSense AI: sekizinci set: ısrar, itiraz, kapsam ve kaynak soruları, 1000 soru (otomatik üretildi)
-# scripts/chatbot/generate_eval_questions.py — kuralları ayarlarken kullanmayın.
 # Biçim: soru|intent(ler)|segment|dönem|duygu|konu|oyun|kategori|önceki soru (varsa)
 2025 yorumları var mı?|project_info/date_range||||||kapsam_ve_sohbet|
 Güncel yorumlar mı kullanılıyor?|project_info/date_range||||||kapsam_ve_sohbet|

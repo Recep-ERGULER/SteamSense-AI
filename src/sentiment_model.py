@@ -2,7 +2,7 @@
 # sentiment_model.py — Duygu modelleri
 # --------------------------------------------------------------------------
 # DistilBERT tahminini (predicted_sentiment) ve hazır RoBERTa modelinin metin
-# duygusunu (text_sentiment, önbellekli) yorumlara ekler. GPU varsa kullanır.
+# duygusunu (text_sentiment, önbellekli) yorumlara ekler.
 # ==========================================================================
 
 from pathlib import Path
@@ -91,10 +91,6 @@ def add_sentiment_predictions(
 # ==========================================================
 # HAZIR İNGİLİZCE DUYGU MODELİ (metne göre etiket kontrolü)
 # ==========================================================
-# models/sentiment_roberta_siebert: siebert/sentiment-roberta-large-english.
-# Steam etiketleriyle eğitilmemiştir; bu yüzden etiket-metin çelişkisini
-# bulmak için bağımsız bir görüş verir. Sonuçlar önbelleğe yazılır
-# (data/<oyun>/text_sentiment_cache.csv) ve tekrar hesaplanmaz.
 
 TEXT_CACHE_COLUMNS = ["review_id", "text_hash", "text_sentiment", "text_confidence"]
 

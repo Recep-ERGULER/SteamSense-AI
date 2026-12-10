@@ -7,9 +7,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-
 import pandas as pd
-
 import config
 from src import label_correction as lc
 

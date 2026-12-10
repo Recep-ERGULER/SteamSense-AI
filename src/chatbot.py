@@ -20,7 +20,7 @@ import re
 import threading
 import time
 from typing import Optional, Dict, Any
-from src.conversation import generate_reply, explain_analysis, narrate_analysis
+from src.conversation import generate_reply, narrate_analysis
 import pandas as pd
 from config import GAMES, DEFAULT_GAME, get_game
 from src.hybrid_intent import predict_intent
@@ -40,14 +40,12 @@ from src.chat_answers import *  # noqa: F401,F403
 # ==========================================================
 # VERİYİ YÜKLE
 # ==========================================================
-
 _DATA_CACHE = {}
 
 
 # ==========================================================
 # SORUDA OYUN ADI
 # ==========================================================
-
 def load_data(game=None) -> pd.DataFrame:
     info = get_game(game) if game else active_game()
     PROCESSED_REVIEWS_PATH = info["processed_path"]
@@ -69,7 +67,6 @@ def load_data(game=None) -> pd.DataFrame:
     try:
         df = pd.read_csv(PROCESSED_REVIEWS_PATH)
     except (OSError, ValueError) as error:
-        # Bozuk/yarım CSV (ParserError, UnicodeDecodeError ValueError'dır).
         raise ValueError(
             f"{PROCESSED_REVIEWS_PATH.name} okunamadı: {error}"
         ) from error
@@ -91,7 +88,6 @@ def load_data(game=None) -> pd.DataFrame:
         )
 
     if "game" not in df.columns:
-        # Eski NMS dosyasında oyun sütunu yoktur; bellekte eklenir.
         df["game"] = info["key"]
 
     if SENT not in df.columns:
@@ -103,7 +99,7 @@ def load_data(game=None) -> pd.DataFrame:
 
 
 def informative_mask(df: pd.DataFrame) -> pd.Series:
-    """is_informative sütunundan True/False maskesi (sütun yoksa hepsi True)."""
+    
     if "is_informative" not in df.columns:
         return pd.Series(True, index=df.index)
     return df["is_informative"].astype(str).str.strip().str.lower().eq("true")
@@ -164,8 +160,7 @@ def classify_question(question: str) -> Dict[str, Any]:
         topic=extract_topic(analysis_question),
         sample_count=extract_sample_count(analysis_question),
     )
-    # Yöntem soruları ("Etiketleme hatalarını nasıl azalttınız?") veriden
-    # hesaplanamaz; "hata" kelimesi yüzünden konu analizine gitmesin.
+    
     t_method = normalize_text(analysis_question)
     if re.search(r"\b\w+(?:diniz|tiniz|dunuz|tunuz)\b", t_method) and re.search(
         r"\b(?:nasil|neden|niye|nicin|hangi)\b", t_method
@@ -580,9 +575,7 @@ def answer_game_info(question: str) -> Optional[str]:
     ]
     try:
         df = load_data()
-        sentiment = df[sent_col(df)].astype(str)
-        valid = sentiment.isin(["Positive", "Negative"])
-        positive = sentiment[valid].eq("Positive").mean() * 100
+        positive = positive_rate(df)
         lines.append(
             f"Analiz edilen {len(df):,} yorumun %{positive:.1f}'i olumlu."
         )
@@ -703,13 +696,7 @@ def _period_span(dates):
 
 
 def answer_date_range(question: str) -> Optional[str]:
-    """"Güncelleme öncesi kaç günlük yorum var?" gibi soruları cevaplar.
-
-    Bu sorular yorum sayısı değil, verinin kapsadığı zaman aralığıdır.
-    Önceden "kaç" kelimesi yüzünden yorum sayısı olarak cevaplanıyor ya da
-    sınıflandırılamıyordu. Tarihler işlenmiş verideki gerçek yorum
-    tarihlerinden hesaplanır.
-    """
+    
     t = normalize_text(question)
     t = " ".join(re.sub(r"[^\w\s]", " ", t).split())
 
@@ -786,87 +773,15 @@ def answer_date_range(question: str) -> Optional[str]:
 # HESAPLANAN CEVAP + GEMMA AÇIKLAMASI (TEK AKIŞ)
 # ==========================================================
 
-EXPLANATION_HEADER = "\n\n**Gemma’nın açıklaması:**\n\n"
-
-
-TYPING_DELAY = 0  # Eski sürümle uyumluluk için duruyor; artık bekleme yok.
+TYPING_DELAY = 0  
 
 
 def _type_out(on_chunk, prefix, text, delay=TYPING_DELAY):
-    """prefix + text'i on_chunk'a hemen verir.
-
-    Yazma efekti artık arayüzde (app.watch_chat_job + src/stream_pacer.py)
-    sabit hızda yapılır; burada yapay bekleme olsaydı Gemma'lı cevaplar
-    Gemma'sız cevaplardan farklı hızda akardı.
-    """
+    
     on_chunk(prefix + text)
     if delay:
         time.sleep(delay)
     return prefix + text
-
-
-def answer_with_explanation(question, calculated_answer, on_chunk=None):
-    """
-    Hesaplanan cevabı ve Gemma açıklamasını tek bir akış olarak üretir.
-
-    Gemma açıklaması arka planda hemen başlar. Bu sırada Python'ın
-    hesapladığı sonuç kelime kelime ekrana yazılır; ardından Gemma'nın
-    kontrolden geçen her cümlesi aynı cevabın devamı olarak akar.
-    "Açıklama hazırlanıyor" gibi ara bir mesaj gösterilmez.
-    """
-    if on_chunk is None:
-        explanation, notice = explain_analysis(question, calculated_answer)
-        return _join_explanation(calculated_answer, explanation, notice)
-
-    sentences = queue.Queue()
-    outcome = {}
-
-    def worker():
-        try:
-            outcome["value"] = explain_analysis(
-                question,
-                calculated_answer,
-                on_sentence=sentences.put,
-            )
-        except Exception as error:  # Arayüz hiçbir durumda takılmasın.
-            outcome["value"] = (None, f"Ek model açıklaması alınamadı ({error!r}).")
-        finally:
-            sentences.put(None)
-
-    thread = threading.Thread(target=worker, daemon=True)
-    thread.start()
-
-    shown = _type_out(on_chunk, "", calculated_answer)
-    streamed = []
-
-    while True:
-        try:
-            sentence = sentences.get(timeout=180)
-        except queue.Empty:
-            break
-        if sentence is None:
-            break
-        prefix = shown if streamed else shown + EXPLANATION_HEADER
-        separator = " " if streamed else ""
-        shown = _type_out(on_chunk, prefix + separator, sentence)
-        streamed.append(sentence)
-
-    thread.join(timeout=1)
-    explanation, notice = outcome.get("value", (None, None))
-
-    if streamed:
-        # Ekranda görünen metinle kayıttaki metin aynı olsun.
-        explanation = " ".join(streamed)
-
-    return _join_explanation(calculated_answer, explanation, notice)
-
-
-def _join_explanation(calculated_answer, explanation, notice):
-    if explanation:
-        return calculated_answer + EXPLANATION_HEADER + explanation
-    if notice:
-        return calculated_answer + "\n\n_Not: " + notice + "_"
-    return calculated_answer
 
 
 RESULTS_HEADER = "\n\n---\n\n**Hesaplanan sonuçlar**\n\n"
@@ -890,56 +805,53 @@ def analysis_scope(intent, segment=None, period=None, sentiment=None, topic=None
     return "; ".join(parts)
 
 
+def _stream_narration(question, facts, on_chunk, scope):
+    """Gemma yorumunu ayrı iş parçacığında alır, gelen cümleleri on_chunk'a yazar."""
+    sentences = queue.Queue()
+    outcome = {}
+
+    def worker():
+        try:
+            outcome["value"] = narrate_analysis(
+                question, facts, on_sentence=sentences.put, scope=scope
+            )
+        except Exception as error:  # Arayüz hiçbir durumda takılmasın.
+            outcome["value"] = (None, f"Gemma yorumu alınamadı ({error!r}).")
+        finally:
+            sentences.put(None)
+
+    thread = threading.Thread(target=worker, daemon=True)
+    thread.start()
+
+    shown = ""
+    streamed = []
+    while True:
+        try:
+            sentence = sentences.get(timeout=180)
+        except queue.Empty:
+            break
+        if sentence is None:
+            break
+        shown = _type_out(on_chunk, shown + (" " if streamed else ""), sentence)
+        streamed.append(sentence)
+
+    thread.join(timeout=1)
+    narration, notice = outcome.get("value", (None, None))
+    if streamed:
+        # Ekranda görünen metinle kayıttaki metin aynı olsun.
+        narration = " ".join(streamed)
+    return narration, notice
+
+
 def narrated_answer(question, calculated_answer, on_chunk=None, scope=None):
-    """
-    Gemma, Python'ın hesapladığı sonucu yorumlayarak soruyu cevaplar.
 
-    Akış: Gemma'nın kontrolden geçen cümleleri hemen ekrana akar; ardından
-    hesaplanan tablo/sonuçlar "Hesaplanan sonuçlar" başlığı altında gelir.
-    Gemma'nın yazdığı her sayı hesaplanan sonuçla doğrulanır (bkz.
-    conversation.narrate_analysis). Gemma yanıt veremezse Python cevabı
-    tek başına gösterilir.
-
-    Dönüş: (ekrandaki cevap, Teknik detaylar notları)
-    """
     body, notes = split_notes(calculated_answer)
     facts = body + ("\n\n" + notes if notes else "")
 
     if on_chunk is None:
         narration, notice = narrate_analysis(question, facts, scope=scope)
     else:
-        sentences = queue.Queue()
-        outcome = {}
-
-        def worker():
-            try:
-                outcome["value"] = narrate_analysis(
-                    question, facts, on_sentence=sentences.put, scope=scope
-                )
-            except Exception as error:  # Arayüz hiçbir durumda takılmasın.
-                outcome["value"] = (None, f"Gemma yorumu alınamadı ({error!r}).")
-            finally:
-                sentences.put(None)
-
-        thread = threading.Thread(target=worker, daemon=True)
-        thread.start()
-
-        shown = ""
-        streamed = []
-        while True:
-            try:
-                sentence = sentences.get(timeout=180)
-            except queue.Empty:
-                break
-            if sentence is None:
-                break
-            shown = _type_out(on_chunk, shown + (" " if streamed else ""), sentence)
-            streamed.append(sentence)
-
-        thread.join(timeout=1)
-        narration, notice = outcome.get("value", (None, None))
-        if streamed:
-            narration = " ".join(streamed)
+        narration, notice = _stream_narration(question, facts, on_chunk, scope)
 
     if narration:
         final = narration + RESULTS_HEADER + body
@@ -954,12 +866,9 @@ def narrated_answer(question, calculated_answer, on_chunk=None, scope=None):
 
 
 # ==========================================================
-# SOHBET CEVABI DENETİMİ (Gemma uydurursa gösterme)
+# SOHBET CEVABI DENETİMİ 
 # ==========================================================
 
-# Serbest sohbette Gemma'nın uydurduğu bilgiler: oran/yüzde, "anket/rapor"
-# gibi olmayan kaynaklar ve seçili oyunun dışındaki oyun/güncelleme adları
-# (ör. PUBG sorulurken "The World Update 2.0" veya "M416 %35").
 _CHAT_NUMBER_CLAIM = re.compile(r"%\s*\d|\d\s*%|\byüzde\s*\d", re.IGNORECASE)
 
 
@@ -1011,13 +920,7 @@ def _simple_result(question, answer, intent, source):
 
 def ask_chatbot(question: str, history=None, on_chunk=None, game=None,
                 exclude_noninformative=None):
-    """Soruyu seçili oyunun verisiyle cevaplar.
-
-    game: config.GAMES anahtarı (arayüzde seçili oyun). Soru bir oyunun
-    adını geçiriyorsa ("CS2'de ...", "Helldivers ...") o oyun kullanılır.
-    exclude_noninformative: True ise düşük bilgili yorumlar (is_informative
-    False) hesaba katılmaz; None ise config.EXCLUDE_NONINFORMATIVE kullanılır.
-    """
+    
     question = "" if question is None else str(question)
     if not question.strip():
         result = _simple_result(
@@ -1071,7 +974,6 @@ def ask_chatbot(question: str, history=None, on_chunk=None, game=None,
                       other_game=other_game)
         return result
 
-    # Olmayan oyundan sonra "ver bir şey olmaz", "yine de tahmin et": ısrar.
     last_meta = _last_assistant_metadata(history)
     if (
         named is None
@@ -1108,8 +1010,7 @@ def ask_chatbot(question: str, history=None, on_chunk=None, game=None,
         return result
 
     game_key = resolve_game(question, game)
-    # "PUBG nasıl bir oyun?" -> "En çok ne şikâyet ediliyor?": oyun adı
-    # geçmeyen takip sorusu, sohbette son konuşulan oyunla devam eder.
+     
     selected_key = get_game(game)["key"] if game else DEFAULT_GAME
     context_game = conversation_game(history, selected_key) if named is None else None
     if context_game is not None and context_game != game_key:
@@ -1189,13 +1090,7 @@ def _comparison_topic(question: str) -> Optional[str]:
 
 
 def conversation_game(history, selected_game=None) -> Optional[str]:
-    """Sohbette son cevap adıyla anılan (veya ondan devam eden) bir oyun içinse o oyun.
-
-    Yalnızca en son asistan cevabına bakılır: kullanıcı araya oyun adı
-    geçmeyen sorular sorsa da zincir sürer, çünkü o cevaplar da
-    game_from_context ile işaretlenir. Kullanıcı arada kenar çubuğundan
-    başka bir oyun seçtiyse zincir kopar.
-    """
+    
     for message in reversed(list(history or [])):
         if not isinstance(message, dict) or message.get("role") != "assistant":
             continue
@@ -1290,7 +1185,6 @@ def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
             "topic": None,
         }
 
-    # Yöntem/model soruları ("Modelin ne kadar doğru?"): sabit, ölçüme dayalı cevap.
     if chat_extras.is_method_question(question):
         return _simple_result(
             question, chat_extras.answer_method_info(question), "method_info", "local_method_info"
@@ -1393,7 +1287,7 @@ def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
     topic = parsed["topic"]
     sample_count = parsed["sample_count"]
 
-    # Günlük sohbet: Ollama yanıtını üretirken ekrana aktar.
+   
     if intent in SOCIAL_ANSWERS:
         reply, notice = generate_reply(
             question,
@@ -1403,15 +1297,14 @@ def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
         )
 
         if reply and unsupported_chat_claim(reply):
-            # Gemma veride olmayan sayı/kaynak/oyun bilgisi uydurdu: gösterme.
+            
             answer = safe_chat_answer()
             parsed["intent_source"] = "ollama_filtered"
         elif reply:
             answer = reply
             parsed["intent_source"] = "ollama"
         else:
-            # Ollama kapalı/model yok: hazır Türkçe cevap ve kullanım ipucu.
-            # Veri soruları Ollama olmadan da hesaplanır.
+            
             answer = SOCIAL_ANSWERS.get(intent) or SOCIAL_ANSWERS["fallback"]
             parsed["intent_source"] = "ollama_unavailable"
             if notice:
@@ -1556,17 +1449,6 @@ def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
                 "diye sorabilirsin."
             )
 
-    # Önce Python'ın hesapladığı cevabı göster.
-    explanation_intents = {
-        "overall_sentiment",
-        "before_after",
-        "segment_sentiment",
-        "segment_comparison",
-        "top_complaints",
-        "topic_analysis",
-        "comparison_report",
-    }
-
     footer = game_footer(_ACTIVE_GAME.get())
     if intent in ANALYSIS_INTENTS and _EXCLUDE_NONINFORMATIVE.get():
         excluded = excluded_review_count()
@@ -1585,10 +1467,8 @@ def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
         if intent == "comparison_report":
             scope = analysis_scope(intent, segment)
         answer, notes = narrated_answer(question, answer, on_chunk, scope=scope)
-    elif intent in explanation_intents:
-        body, notes = split_notes(answer)
-        answer = answer_with_explanation(question, body, on_chunk)
     else:
+        # GEMMA_NARRATES kapalıysa analiz cevabı Gemma yorumu olmadan döner.
         answer, notes = split_notes(answer)
 
     return {

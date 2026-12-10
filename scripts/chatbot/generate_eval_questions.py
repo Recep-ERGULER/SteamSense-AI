@@ -5,22 +5,6 @@
 # üretir; her set bir öncekinden sonra, sonuçlara bakılmadan yazıldı.
 # ==========================================================================
 
-"""
-Sunum ve savunmada sorulabilecek tarzda 1000 soruluk chatbot değerlendirme seti üretir.
-
-Sorular şablonlardan, 10 oyunun adları (ve bazılarında güncellemenin adı)
-yerleştirilerek üretilir; her satırda beklenen intent, filtreler ve oyun
-vardır. Bu set kurallar ayarlanırken KULLANILMAZ; yalnızca ölçüm içindir.
-
-"kapsam dışı" satırlar (yöntem, model başarısı, istatistik soruları) chatbot'un
-şu an hesaplayamadığı sorulardır; bunlarda beklenen, uydurma sayı vermeden
-proje bilgisi / yardım / "anlamadım" cevabıdır.
-
-Kullanım:
-    python scripts/chatbot/generate_eval_questions.py
-    python scripts/chatbot/test_chatbot_questions.py --files tests/data/degerlendirme/chatbot_questions_eval1000.psv
-"""
-
 import random
 from pathlib import Path
 
@@ -241,9 +225,7 @@ def build(templates, plain, method, total, seed):
     return rows
 
 
-# Üçüncü set (1000 soru): ilk iki setteki hatalar düzeltildikten sonra,
-# sonuçlara bakılmadan yazıldı. Soru gövdeleri (core) oyun adından bağımsızdır;
-# oyun adı başa eklenir ve soruların bir kısmı öğrencinin yazdığı gibi
+# oyun adı başa eklenir ve soruların bir kısmı kullanıcını yazdığı gibi
 # küçük harfli, Türkçe karaktersiz ve soru işaretsiz yazılır.
 # (gövde, intentler, segment, dönem, duygu, konu, kategori)
 CORES_C = [
@@ -348,10 +330,8 @@ METHOD_C = [
 ]
 
 
-# Dördüncü set (1000 soru): önceki üç setteki hatalar düzeltildikten sonra,
-# sonuçlara bakılmadan yazıldı. ~%20'si iki adımlı sohbettir: önce bir oyun
-# adıyla soru sorulur, sonra oyun adı geçmeyen takip sorusu gelir; takip
-# sorusunun da o oyunun verisiyle cevaplanması beklenir (seçili oyun NMS).
+# Önce bir oyun adıyla soru sorulur, sonra oyun adı geçmeyen takip sorusu gelir; takip
+# sorusunun da o oyunun verisiyle cevaplanması beklenir.
 CORES_D = [
     # sayı
     ("veride toplam kaç oyuncu yorumu bulunuyor", "review_count", "-", "-", "-", "-", "sayi"),
@@ -480,9 +460,6 @@ def build_conversational(total, seed):
     return rows
 
 
-# Beşinci set (1000 soru): önceki dört setteki hatalar düzeltildikten sonra,
-# sonuçlara bakılmadan yazıldı. Yeni ifadeler, farklı ilk sorularla iki adımlı
-# sohbetler ve %8 oranında tek harflik yazım hatası ("sikayt", "yorumar").
 CORES_E = [
     # sayı
     ("veri setinin büyüklüğü nedir", "review_count", "-", "-", "-", "-", "sayi"),
@@ -566,11 +543,6 @@ METHOD_E = [
 ]
 
 
-# Altıncı set (1000 soru): projeyi dinleyen birinin ilk soracağı sorular ve
-# zorlayıcı sorular. Önceki düzeltmelerden sonra, sonuçlara bakılmadan yazıldı.
-# Yeni beklenen intentler: method_info (yöntem/model soruları),
-# game_comparison (oyunlar arası karşılaştırma), unsupported_game (projede
-# olmayan oyun). Bunlar yazıldığında chatbot'ta henüz yoktu.
 METHOD_INFO = "method_info"
 PRESENTATION_F = [
     ("Bu proje tam olarak ne yapıyor?", "project_info/help"),
@@ -699,10 +671,7 @@ def build_presentation(total, seed):
     return rows
 
 
-# Yedinci set (1000 soru): altıncı setteki eksikler tamamlandıktan sonra,
-# sonuçlara bakılmadan yazıldı. Jüri/dinleyici soruları, konu ve oyuncu
-# grubu içeren oyunlar arası karşılaştırmalar, yanıltıcı oyun adları
-# ("Baldur's Gate 2"), yanlı ve çok parçalı sorular.
+#Yanıltıcı oyun adları ("Baldur's Gate 2"), yanlı ve çok parçalı sorular.
 JURY_G = [
     ("Bu analizin pratik faydası ne?", METHOD_INFO + "/project_info"),
     ("Geliştiriciler bu sonuçları nasıl kullanabilir?", METHOD_INFO + "/project_info"),
@@ -793,7 +762,6 @@ def build_presentation_g(total, seed):
     return rows
 
 
-# Sekizinci set (1000 soru): yedinci setten sonra, sonuçlara bakılmadan yazıldı.
 # Israr ve itiraz içeren iki adımlı sohbetler, kapsam ve kaynak soruları,
 # projede olmayan oyunla karışık karşılaştırmalar, kaba/anlamsız mesajlar.
 INSIST_H = [
@@ -1006,28 +974,28 @@ def write(path, rows, title):
 
 def main():
     write(OUT, build(TEMPLATES, PLAIN, METHOD, TOTAL, SEED),
-          "akademik tarzda 1000 soruluk değerlendirme seti")
+          "birinci 1000 soruluk değerlendirme seti")
     write(OUT.with_name("chatbot_questions_eval300.psv"),
           build(TEMPLATES_B, PLAIN_B, METHOD_B, 300, SEED + 1),
           "ikinci, bağımsız 300 soruluk değerlendirme seti")
     write(OUT.with_name("chatbot_questions_eval1000b.psv"),
           build_compositional(1000, SEED + 2),
-          "üçüncü, birbirinden farklı ifadelerle 1000 soruluk değerlendirme seti")
+          "üçüncü 1000 soruluk değerlendirme seti")
     write(OUT.with_name("chatbot_questions_eval1000c.psv"),
           build_conversational(1000, SEED + 3),
-          "dördüncü set: yeni ifadeler ve iki adımlı sohbetler, 1000 soru")
+          "dördüncü 1000 soruluk değerlendirme seti")
     write(OUT.with_name("chatbot_questions_eval1000d.psv"),
           build_conversational_e(1000, SEED + 4),
-          "beşinci set: yeni ifadeler, iki adımlı sohbetler ve yazım hataları, 1000 soru")
+          "beşinci 1000 soruluk değerlendirme seti")
     write(OUT.with_name("chatbot_questions_eval1000e.psv"),
           build_presentation(1000, SEED + 5),
-          "altıncı set: sunum sonrası sorular ve zorlayıcı sorular, 1000 soru")
+          "altıncı 1000 soruluk değerlendirme seti")
     write(OUT.with_name("chatbot_questions_eval1000f.psv"),
           build_presentation_g(1000, SEED + 6),
-          "yedinci set: dinleyici ve jüri soruları, zorlayıcı karşılaştırmalar, 1000 soru")
+          "yedinci 1000 soruluk değerlendirme seti")
     write(OUT.with_name("chatbot_questions_eval1000g.psv"),
           build_adversarial_h(1000, SEED + 7),
-          "sekizinci set: ısrar, itiraz, kapsam ve kaynak soruları, 1000 soru")
+          "sekizinci 1000 soruluk değerlendirme seti")
 
 
 if __name__ == "__main__":

@@ -1,4 +1,3 @@
-# SteamSense AI chatbot soru bankası: soruda oyun adı geçen sorular (10 oyun)
 # Biçim: soru|beklenen intent(ler)|segment|dönem|duygu|konu|oyun
 # Son sütun cevabın hangi oyunun verisinden hesaplanması gerektiğini söyler
 # (config.GAMES anahtarı). Diğer alanlar chatbot_questions.psv ile aynıdır.

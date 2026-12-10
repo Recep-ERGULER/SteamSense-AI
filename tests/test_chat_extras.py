@@ -2,21 +2,15 @@
 # test_chat_extras.py — Test: oyun karşılaştırma, olmayan oyun, ısrar, yöntem
 # ==========================================================================
 
-"""Oyunlar arası karşılaştırma, projede olmayan oyun ve yöntem soruları."""
-
 import unittest
-
 import pandas as pd
-
 from src import chat_extras, chatbot
-
 
 def fake_reviews(positive_before, positive_after, n=20):
     rows = []
     for period, share in (("Güncelleme Öncesi", positive_before), ("Güncelleme Sonrası", positive_after)):
         for i in range(n):
-            rows.append({"period": period,
-                         "final_sentiment": "Positive" if i < share * n else "Negative"})
+            rows.append({"period": period, "final_sentiment": "Positive" if i < share * n else "Negative"})
     return pd.DataFrame(rows)
 
 
@@ -71,8 +65,8 @@ class InsistenceScopeSourceTests(unittest.TestCase):
 
 class MethodQuestionTests(unittest.TestCase):
     def test_method_questions_are_detected(self):
-        for question in ("Modelin ne kadar doğru?", "Konuları nasıl belirledin?",
-                         "Etiketler nereden geliyor?", "Yapay zekâ cevapları uyduruyor mu?"):
+        for question in ("Modelin ne kadar doğru?", "Konuları nasıl belirledin?", "Etiketler nereden geliyor?", 
+                        "Yapay zekâ cevapları uyduruyor mu?"):
             with self.subTest(question=question):
                 self.assertTrue(chat_extras.is_method_question(question))
         for question in ("Kaç yorum var?", "Oyuncular memnun mu?", "En çok ne şikayet ediliyor?"):

@@ -1,19 +1,13 @@
 # ==========================================================================
 # download_reviews.py — 1. adım: Steam yorumlarını indir
 # --------------------------------------------------------------------------
-# Örnek: python scripts/veri/download_reviews.py --game cs2 --per-day-cap 185
-# Çıktı: data/<oyun>/raw_reviews.csv
-# ==========================================================================
 
 # Program çalıştırılırken terminalden verilen seçenekleri okumayı sağlar.
 # Örneğin: --start 2024-07-03 --max-reviews 5000
 import argparse
+import sys # Python'un modülleri aradığı klasör listesine erişmek için kullanılır.
 
-# Python'un modülleri aradığı klasör listesine erişmek için kullanılır.
-import sys
-
-# Dosya ve klasör yollarıyla işlem yapmayı sağlar.
-from pathlib import Path
+from pathlib import Path   # Dosya ve klasör yollarıyla işlem yapmayı sağlar.
 
 
 # Bu Python dosyasının tam yolunu bulur ve iki seviye üstündeki

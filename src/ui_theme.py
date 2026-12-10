@@ -1,25 +1,13 @@
-# ==========================================================================
 # ui_theme.py — Arayüz teması
-# --------------------------------------------------------------------------
 # Renkler, CSS, grafik (Plotly) düzeni ve kart/rozet gibi HTML parçaları.
 # Kullanan: app.py
-# ==========================================================================
-
-"""SteamSense AI arayüz teması: renkler, CSS, Plotly düzeni ve HTML bileşenleri.
-
-Tasarım dili: açık zemin, beyaz yuvarlak kartlar, siyah "hap" vurgular,
-yeşil/turuncu durum etiketleri ve yumuşak geçişler.
-Veriden gelen bütün metinler html.escape ile kaçırılır.
-"""
 
 import base64
 import html
 import math
 
-# ==========================================================
-# RENKLER
-# ==========================================================
 
+# RENKLER
 INK = "#0F1115"
 MUTED = "#6B7280"
 FAINT = "#9CA3AF"
@@ -48,10 +36,7 @@ SEGMENT_COLORS = {
 FONT_FAMILY = "'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif"
 
 
-# ==========================================================
 # CSS
-# ==========================================================
-
 CSS = """
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
@@ -616,10 +601,7 @@ html, body, [class*="css"], .stApp, button, input, textarea, select {
 """
 
 
-# ==========================================================
 # PLOTLY
-# ==========================================================
-
 PLOTLY_CONFIG = {"displayModeBar": False, "responsive": True}
 
 
@@ -654,9 +636,8 @@ def style_figure(fig, height=320, show_legend=False):
     return fig
 
 
-# ==========================================================
+
 # HTML BİLEŞENLERİ
-# ==========================================================
 
 def esc(value) -> str:
     return html.escape(str(value))

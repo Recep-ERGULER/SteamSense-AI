@@ -9,8 +9,7 @@ from src.conversation import drop_unasked_yes_no, is_yes_no_question
 
 class YesNoTests(unittest.TestCase):
     def test_question_types(self):
-        for q in ["Güncelleme genel olarak sevildi mi?", "Oyuncular memnun mu?",
-                  "Düşük oynayanlar daha mı olumsuz?"]:
+        for q in ["Güncelleme genel olarak sevildi mi?", "Oyuncular memnun mu?", "Düşük oynayanlar daha mı olumsuz?"]:
             self.assertTrue(is_yes_no_question(q), q)
         for q in ["Hangi oyuncu grubu daha olumlu?", "Kaç yorum var?",
                   "Peki orta oynayanlarda?", "En çok neden şikâyet ediliyor?",

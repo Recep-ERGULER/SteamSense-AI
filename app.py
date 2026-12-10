@@ -19,7 +19,8 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from config import GAMES, DEFAULT_GAME, SENTIMENT_COLUMN, get_game
-from src.chatbot import ask_chatbot
+from src.chatbot import ask_chatbot, load_data as load_reviews
+from src.chat_common import negative_rate, positive_rate, positive_share
 from src.conversation import ollama_status, warm_up_model
 from src.chat_log import log_interaction
 from src.stream_pacer import next_reveal, reconcile
@@ -45,40 +46,38 @@ st.set_page_config(
     initial_sidebar_state="auto",
 )
 
+# Arayüz CSS'i Streamlit'in iç DOM yapısına bağlı (ör. stVerticalBlockBorderWrapper);
+# başka sürümde asistan paneli sayfanın üstüne açılır ve sütunlar taşar. Bu yüzden
+# requirements.txt ile aynı sürüm şart (genelde .venv yerine global Python ile
+# çalıştırınca olur).
+REQUIRED_STREAMLIT = "1.40.2"
+if st.__version__ != REQUIRED_STREAMLIT:
+    st.error(
+        f"Bu uygulama Streamlit {REQUIRED_STREAMLIT} ile çalışır, ama şu an "
+        f"{st.__version__} ile açıldı; arayüz bozuk görünür. Proje klasöründe "
+        "sanal ortamla başlatın:\n\n"
+        "`.venv\\Scripts\\python.exe -m streamlit run app.py`"
+    )
+    st.stop()
+
 st.html(ui.CSS)
 
 PERIOD_BEFORE = "Güncelleme Öncesi"
 PERIOD_AFTER = "Güncelleme Sonrası"
 GENERAL_TOPIC = "General / Other"
-SEGMENT_ORDER = [
-    "Düşük Oynama Süresi",
-    "Orta Oynama Süresi",
-    "Yüksek Oynama Süresi",
-]
-PAGES = [
-    "Genel Bakış",
-    "Oyuncu Segmentleri",
-    "Konu & Şikâyet",
-    "Yorumlar",
-]
+SEGMENT_ORDER = ["Düşük Oynama Süresi", "Orta Oynama Süresi", "Yüksek Oynama Süresi"]
+PAGES = ["Genel Bakış", "Oyuncu Segmentleri", "Konu & Şikâyet", "Yorumlar",]
 
 
-# ==========================================================
 # CHATBOT ARKA PLAN İŞİ
-# ==========================================================
-
 @st.cache_resource
 def get_chat_executor():
-    return ThreadPoolExecutor(
-        max_workers=1,
-        thread_name_prefix="steamsense-chat",
-    )
+    return ThreadPoolExecutor(max_workers=1,thread_name_prefix="steamsense-chat")
 
 
 @st.cache_resource
 def start_model_warm_up():
     """Gemma'yı arka planda belleğe yükler; ilk soru model yüklenmesini beklemez.
-
     Ayrı bir iş parçacığı kullanılır; böylece sohbet kuyruğu meşgul edilmez.
     """
     return ThreadPoolExecutor(max_workers=1).submit(warm_up_model)
@@ -137,18 +136,10 @@ def _finished_message(job):
 # çizilir (render_messages_area). Metin stream_pacer ile sabit hızda açılır.
 @st.fragment(run_every=0.06)
 def watch_chat_job():
-    """Cevabı, kaynağı ne olursa olsun aynı akıcı hızla ekrana yazar.
-
-    Arka plan (ask_and_log) metni üretildiği hızda progress["text"]'e koyar:
-    Python sonucu bir anda, Gemma cümle cümle. Burada ise görünen kısım
-    stream_pacer.next_reveal ile sabit hızda büyütülür. Böylece Gemma'lı
-    ve Gemma'sız cevaplar ChatGPT'deki gibi aynı şekilde akar. Cevap tamamen
-    yazıldıktan sonra geçmişe eklenir.
-    """
+    
     job = st.session_state.get("chat_job")
 
-    if job is None:
-        return
+    if job is None: return
 
     progress = st.session_state.get("chat_progress") or {}
 
@@ -193,10 +184,10 @@ def file_signature(path):
 
 
 @st.cache_data(show_spinner="Yorum verisi yükleniyor…")
-def load_data(file_signature):
-    # file_signature (yol + değişim zamanı + boyut) değişince önbellek yenilenir;
-    # böylece prepare_data.py yeniden çalıştırılınca eski veri gösterilmez.
-    data = pd.read_csv(file_signature[0])
+def load_data(file_signature, game_key):
+    # Okuma ve sütun kontrolü sohbetle ortak; file_signature yalnızca dosya
+    # değişince Streamlit önbelleğini yenilemek için anahtardır.
+    data = load_reviews(game_key)
     if "review_date" in data.columns:
         data["review_date"] = pd.to_datetime(data["review_date"], errors="coerce")
     return data
@@ -215,10 +206,8 @@ def load_review_lookup(file_signature):
     return dict(zip(data["review_id"].astype(str), data["review"].astype(str)))
 
 
-# ==========================================================
-# TÜRKÇE ÇEVİRİ TUŞU
-# ==========================================================
 
+# TÜRKÇE ÇEVİRİ TUŞU
 def _toggle_translation(state_key):
     st.session_state[state_key] = not st.session_state.get(state_key, False)
 
@@ -233,17 +222,13 @@ def _sync_language(widget_key):
 
 
 def language_picker(where):
-    """Çeviri yapılan bölümün başlığına konan küçük dil seçici.
-
-    Her bölümün kendi widget anahtarı vardır; seçim ortak "translate_lang"
-    değerine yazılır, böylece bir sayfada seçilen dil diğerlerinde de geçerli.
-    """
+    
     codes = list(LANGUAGES)
     widget_key = f"lang_pick_{where}"
     current = current_language()
     st.session_state[widget_key] = current if current in codes else codes[0]
     st.selectbox(
-        "Çeviri dili",
+        "Çeviri dili", 
         codes,
         format_func=lambda code: f"Çeviri: {language_name(code)}",
         key=widget_key,
@@ -297,11 +282,7 @@ def show_translation(text, title=None):
 
 
 def prefetch_translations(texts):
-    """Açık olan birden çok çeviriyi tek seferde, paralel ister.
-
-    Önceden her yorum ayrı ayrı ve sırayla çevriliyordu (6 yorum = 6 kez
-    bekleme). Önbellekte olanlar için ağ isteği yapılmaz.
-    """
+    
     lang = current_language()
     missing = [t for t in dict.fromkeys(texts) if t and get_cached_translation(t, lang) is None]
     if len(missing) > 1:
@@ -319,14 +300,9 @@ def translatable_review(text, key, label=None, title=None):
         show_translation(text, title=title)
 
 
-# ==========================================================
-# OYUN SEÇİMİ
-# ==========================================================
-# Kenar çubuğundaki seçim "selected_game" anahtarında tutulur. Yalnızca
-# işlenmiş verisi olan oyunlar listelenir; varsayılan No Man's Sky'dır.
+# OYUN SEÇİMİ varsayılan No Man's Sky'dır.
 
-AVAILABLE_GAMES = [
-    key for key, info in GAMES.items()
+AVAILABLE_GAMES = [key for key, info in GAMES.items()
     if key == DEFAULT_GAME or info["processed_path"].exists()
 ]
 
@@ -357,10 +333,7 @@ def stop_with_data_error(message):
     st.error(message)
     others = [key for key in AVAILABLE_GAMES if key != GAME["key"]]
     if others:
-        st.info(
-            "Başka bir oyunun verisine geçebilirsiniz: "
-            + ", ".join(GAMES[key]["name"] for key in others)
-        )
+        st.info("Başka bir oyunun verisine geçebilirsiniz: "+ ", ".join(GAMES[key]["name"] for key in others))
         st.selectbox(
             "Oyun",
             AVAILABLE_GAMES,
@@ -382,7 +355,7 @@ start_model_warm_up()
 
 try:
     _signature = file_signature(PROCESSED_REVIEWS_PATH)
-    full_df = load_data(_signature)
+    full_df = load_data(_signature, GAME["key"])
 except (OSError, ValueError) as error:
     # Bozuk/yarım CSV, kodlama hatası (pandas ParserError da ValueError'dır).
     print(f"[SteamSense] Veri okunamadı: {error!r}", flush=True)
@@ -443,15 +416,7 @@ if missing:
     )
 
 if df.empty:
-    stop_with_data_error(
-        f"{GAME_NAME} için gösterilecek yorum kalmadı."
-    )
-
-
-def positive_rate(frame) -> float:
-    if len(frame) == 0:
-        return 0.0
-    return float(frame[SENT].eq("Positive").mean() * 100)
+    stop_with_data_error(f"{GAME_NAME} için gösterilecek yorum kalmadı.")
 
 
 before_df = df[df["period"] == PERIOD_BEFORE]
@@ -476,9 +441,7 @@ update_dt = pd.to_datetime(UPDATE_DATE)
 
 
 def segment_hours(segment):
-    hours = pd.to_numeric(
-        df.loc[df["player_segment"].eq(segment), "playtime_hours"],
-        errors="coerce",
+    hours = pd.to_numeric(df.loc[df["player_segment"].eq(segment), "playtime_hours"],errors="coerce",
     ).dropna() if "playtime_hours" in df.columns else pd.Series(dtype=float)
 
     if hours.empty:
@@ -488,15 +451,11 @@ def segment_hours(segment):
 
 
 def html_card(content: str):
-    """Yalnızca HTML içeren kart."""
     with st.container(border=True):
         st.html('<span class="ss-card-marker"></span>' + content)
 
 
-# ==========================================================
 # OTURUM
-# ==========================================================
-
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
@@ -504,10 +463,7 @@ if "pending_question" not in st.session_state:
     st.session_state.pending_question = None
 
 
-# ==========================================================
 # KENAR ÇUBUĞU
-# ==========================================================
-
 with st.sidebar:
     st.html(
         """
@@ -580,7 +536,7 @@ def weekly_frame():
         work.groupby("week")
         .agg(
             reviews=(SENT, "size"),
-            positive=(SENT, lambda s: s.eq("Positive").mean() * 100),
+            positive=(SENT, positive_share),
             start=("review_date", "min"),
             end=("review_date", "max"),
         )
@@ -604,10 +560,7 @@ def render_overview():
             "Hoş geldin",
             f"{GAME_NAME} oyuncularının {UPDATE_NAME} güncellemesine verdiği tepki; "
             "duygu etiketleri, oynama süresi grupları ve yorum konularıyla.",
-            chips=[
-                (date_range_text, False),
-                (UPDATE_NAME, True),
-            ],
+            chips=[(date_range_text, False),(UPDATE_NAME, True),],
         )
     )
 
@@ -760,7 +713,7 @@ def render_overview():
             for topic_name, count in counts.items():
                 part = classified[classified["topic"] == topic_name]
                 share = count / len(classified) * 100 if len(classified) else 0
-                neg = 100 - positive_rate(part)
+                neg = negative_rate(part)
                 rows_html.append(ui.list_row(
                     topic_name,
                     f"{fmt_int(count)} yorum · olumsuz {fmt_pct(neg)}",
@@ -771,10 +724,8 @@ def render_overview():
 
 
 
-# ==========================================================
-# 2. OYUNCU SEGMENTLERİ
-# ==========================================================
 
+# 2. OYUNCU SEGMENTLERİ
 def render_segments():
     st.html(
         ui.page_header(
@@ -916,10 +867,7 @@ def render_segments():
         )
 
 
-# ==========================================================
 # 3. KONU & ŞİKÂYET
-# ==========================================================
-
 def render_topics():
     st.html(
         ui.page_header(
@@ -973,11 +921,8 @@ def render_topics():
     with right:
         with st.container(border=True):
             st.html(ui.card_head("", "Konulara göre olumsuz oran", "Her konudaki olumsuz yorum payı."))
-            neg = (
-                classified.groupby("topic")[SENT]
-                .apply(lambda s: s.eq("Negative").mean() * 100)
-                .sort_values()
-            )
+            neg = (classified.groupby("topic")[SENT].apply(lambda s: s.eq("Negative").mean() * 100).sort_values())
+
             fig = go.Figure(go.Bar(
                 x=neg.values, y=neg.index, orientation="h",
                 marker=dict(color=ui.ORANGE, cornerradius=8),
@@ -990,9 +935,7 @@ def render_topics():
             fig.update_layout(margin=dict(l=6, r=60, t=10, b=6))
             st.plotly_chart(fig, use_container_width=True, config=ui.PLOTLY_CONFIG)
 
-    negative_after = df[
-        (df["period"] == PERIOD_AFTER) & (df[SENT] == "Negative")
-    ]
+    negative_after = df[(df["period"] == PERIOD_AFTER) & (df[SENT] == "Negative")]
     classified_negative = negative_after[negative_after["topic"] != GENERAL_TOPIC]
     complaints = classified_negative["topic"].value_counts()
 

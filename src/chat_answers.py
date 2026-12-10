@@ -10,7 +10,7 @@ import re
 from typing import Optional
 import pandas as pd
 from src.text_utils import normalize_text
-from src.chat_common import GENERAL_TOPIC, NOTES_MARKER, SEGMENTS, TOPIC_NAMES, active_game, sent_col
+from src.chat_common import GENERAL_TOPIC, NOTES_MARKER, SEGMENTS, TOPIC_NAMES, active_game, negative_rate, positive_rate, sent_col
 from src.chat_parsing import MAX_SAMPLE_COUNT
 
 
@@ -28,53 +28,26 @@ def filter_data(
     result = df.copy()
 
     if segment is not None:
-        result = result[
-            result["player_segment"] == segment
-        ]
+        result = result[result["player_segment"] == segment]
 
     if period is not None:
-        result = result[
-            result["period"] == period
-        ]
+        result = result[result["period"] == period]
 
     if sentiment is not None:
-        result = result[
-            result[sent_col(result)] == sentiment
-        ]
+        result = result[result[sent_col(result)] == sentiment]
 
     if topic is not None:
-        result = result[
-            result["topic"] == topic
-        ]
+        result = result[result["topic"] == topic]
 
     return result
 
 
 def sentiment_percentages(df: pd.DataFrame):
-    if len(df) == 0:
-        return 0.0, 0.0
-
-    counts = (
-        df[sent_col(df)]
-        .value_counts(normalize=True)
-        * 100
-    )
-
-    positive = float(counts.get("Positive", 0))
-    negative = float(counts.get("Negative", 0))
-
-    return positive, negative
+    return positive_rate(df), negative_rate(df)
 
 
 def model_sentiment_note(filtered: pd.DataFrame) -> str:
-    """
-    Eğitilen DistilBERT duygu modelinin aynı yorumlar için tahminini özetler.
 
-    Ana oranlar düzeltilmiş duygu etiketinden (final_sentiment) hesaplanır;
-    bu not, modelin yorum metninden çıkardığı duyguyu ve bu etiketle ne kadar
-    uyuştuğunu
-    yan yana gösterir. Sütun yoksa boş metin döner.
-    """
     if "predicted_sentiment" not in filtered.columns or filtered.empty:
         return ""
 
@@ -89,8 +62,7 @@ def model_sentiment_note(filtered: pd.DataFrame) -> str:
     model_positive = predicted.eq("positive").mean() * 100
     agreement = predicted.eq(actual[valid]).mean() * 100
 
-    # Model 02.12.2026'dan beri 10 oyunun yorumlarının %70'iyle eğitildi
-    # (reports/duygu_modeli/sentiment_v2_karsilastirma.md); uyum oranı iyimserdir.
+    
     return (
         "\n\n_Duygu modeli (DistilBERT) aynı yorumların metninden "
         f"%{model_positive:.2f} olumlu tahmin ediyor; "
@@ -128,10 +100,7 @@ def _filter_description(
     return " • ".join(parts) + " filtresinde"
 
 
-# ==========================================================
 # CEVAP ÜRETİCİLER
-# ==========================================================
-
 def answer_review_count(
     df,
     segment=None,
@@ -158,14 +127,10 @@ def answer_review_count(
 
     # Kullanıcı filtre vermediyse sadece toplamı söyle.
     if not any([segment, period, sentiment, topic]):
-        return (
-            f"Analiz edilen veri setinde toplam "
-            f"{len(df):,} Steam yorumu bulunmaktadır."
-        )
+        return (f"Analiz edilen veri setinde toplam {len(df):,} Steam yorumu bulunmaktadır.")
 
     # Filtrenin toplam veri içindeki payı.
-    percentage = (
-        count / len(df) * 100
+    percentage = (count / len(df) * 100
         if len(df) > 0
         else 0.0
     )
@@ -220,10 +185,7 @@ def answer_overall_sentiment(df, period=None):
 
 
 def two_proportion_p_value(before, after):
-    """
-    İki oran z-testi: güncelleme öncesi ve sonrası olumlu oran farkı
-    şans eseri mi? Çift yönlü p-değeri döner; hesaplanamazsa None.
-    """
+    
     def counts(frame):
         labels = frame[sent_col(frame)]
         valid = labels.isin(["Positive", "Negative"])
@@ -231,10 +193,12 @@ def two_proportion_p_value(before, after):
 
     n1, x1 = counts(before)
     n2, x2 = counts(after)
+
     if n1 == 0 or n2 == 0:
         return None
     pooled = (x1 + x2) / (n1 + n2)
     variance = pooled * (1 - pooled) * (1 / n1 + 1 / n2)
+
     if variance <= 0:
         return None
     z = (x2 / n2 - x1 / n1) / math.sqrt(variance)
@@ -284,25 +248,15 @@ def answer_before_after(df, segment=None):
             f"(öncesi: {len(before):,}, sonrası: {len(after):,} yorum)."
         )
 
-    before_positive, before_negative = sentiment_percentages(
-        before
-    )
-    after_positive, after_negative = sentiment_percentages(
-        after
-    )
-
+    before_positive, before_negative = sentiment_percentages(before)
+    after_positive, after_negative = sentiment_percentages(after)
     difference = after_positive - before_positive
 
     if difference > 0:
-        change_text = (
-            f"olumlu yorum oranı "
-            f"{difference:.2f} yüzde puan artmıştır"
-        )
+        change_text = (f"olumlu yorum oranı {difference:.2f} yüzde puan artmıştır"
+                       )
     elif difference < 0:
-        change_text = (
-            f"olumlu yorum oranı "
-            f"{abs(difference):.2f} yüzde puan azalmıştır"
-        )
+        change_text = (f"olumlu yorum oranı {abs(difference):.2f} yüzde puan azalmıştır")
     else:
         change_text = "olumlu yorum oranı değişmemiştir"
 
@@ -346,11 +300,7 @@ def answer_segment_sentiment(
         filtered
     )
 
-    period_text = (
-        f", {period.lower()} dönemde"
-        if period
-        else ""
-    )
+    period_text = (f", {period.lower()} dönemde" if period else "")
 
     if requested_sentiment == "Negative":
         return (
@@ -378,24 +328,17 @@ def answer_segment_comparison(
     df,
     period=None,
 ):
-    filtered = filter_data(
-        df,
-        period=period,
-    )
+    filtered = filter_data(df, period=period)
 
     results = []
 
     for segment in SEGMENTS.values():
-        segment_df = filtered[
-            filtered["player_segment"] == segment
-        ]
+        segment_df = filtered[filtered["player_segment"] == segment]
 
         if len(segment_df) == 0:
             continue
 
-        positive, negative = sentiment_percentages(
-            segment_df
-        )
+        positive, negative = sentiment_percentages(segment_df)
 
         results.append(
             {
@@ -409,11 +352,7 @@ def answer_segment_comparison(
     if not results:
         return "Karşılaştırılabilecek segment verisi bulunamadı."
 
-    results = sorted(
-        results,
-        key=lambda x: x["positive"],
-        reverse=True,
-    )
+    results = sorted(results,key=lambda x: x["positive"],reverse=True)
 
     lines = []
 
@@ -428,11 +367,7 @@ def answer_segment_comparison(
     best = results[0]
     worst = results[-1]
 
-    period_text = (
-        f"{period} için "
-        if period
-        else ""
-    )
+    period_text = (f"{period} için " if period else "")
 
     return (
         period_text
@@ -461,9 +396,7 @@ def answer_top_complaints(
     )
 
     if len(filtered) == 0:
-        return (
-            "Bu filtrelere uygun olumsuz yorum bulunamadı."
-        )
+        return ("Bu filtrelere uygun olumsuz yorum bulunamadı.")
 
     classified = filtered[
         filtered["topic"] != GENERAL_TOPIC
@@ -509,11 +442,7 @@ def answer_top_complaints(
             + f" (her biri {top_count:,} yorum, %{top_percentage:.1f})."
         )
 
-    general_percentage = (
-        general_count / len(filtered) * 100
-        if len(filtered) > 0
-        else 0.0
-    )
+    general_percentage = (general_count / len(filtered) * 100 if len(filtered) > 0 else 0.0)
 
     classified_percentage = (
         len(classified) / len(filtered) * 100
@@ -550,14 +479,10 @@ def answer_topic_analysis(
     )
 
     if len(filtered) == 0:
-        return (
-            "Bu filtrelere uygun yorum bulunamadı."
-        )
+        return ("Bu filtrelere uygun yorum bulunamadı.")
 
     if topic is not None:
-        topic_count = int(
-            (filtered["topic"] == topic).sum()
-        )
+        topic_count = int((filtered["topic"] == topic).sum())
 
         percentage = (
             topic_count / len(filtered) * 100
@@ -579,10 +504,7 @@ def answer_topic_analysis(
 
     for topic_name, count in counts.items():
         percentage = count / len(filtered) * 100
-        lines.append(
-            f"- {topic_name}: "
-            f"{count:,} yorum (%{percentage:.1f})"
-        )
+        lines.append(f"- {topic_name}: " f"{count:,} yorum (%{percentage:.1f})")
 
     return (
         f"{_filter_description(segment, period, sentiment)} "
@@ -616,9 +538,7 @@ def answer_example_reviews(
         filtered = filtered[~filtered["review_id"].astype(str).isin(set(exclude_ids))]
 
     if len(filtered) == 0:
-        return (
-            "Bu filtrelere uygun örnek yorum bulunamadı."
-        )
+        return ("Bu filtrelere uygun örnek yorum bulunamadı.")
 
     count = min(
         max(int(count), 1),
@@ -670,15 +590,10 @@ def answer_example_reviews(
     total = f"{filter_total:,}".replace(",", ".")
 
     if description == "Tüm veri setinde":
-        header = (
-            f"Tüm veri setinden ({total} yorum) rastgele seçilen "
-            f"{count} gerçek Steam yorumu"
-        )
+        header = (f"Tüm veri setinden ({total} yorum) rastgele seçilen " f"{count} gerçek Steam yorumu")
     else:
-        header = (
-            f"{description.removesuffix(' filtresinde')} filtresindeki {total} yorumdan "
-            f"rastgele seçilen {count} gerçek Steam yorumu"
-        )
+        header = (f"{description.removesuffix(' filtresinde')} filtresindeki {total} yorumdan "
+            f"rastgele seçilen {count} gerçek Steam yorumu")
 
     if target:
         header += f" ve {language_name(target)} çevirileri"

@@ -4,19 +4,6 @@
 # Soru bankası, intent verisi ve kural kelimelerinden src/chat_vocabulary.txt üretir.
 # ==========================================================================
 
-"""
-Asistanın yazım hatası düzeltmesi için kelime listesini üretir.
-
-Kaynaklar: ana soru bankası, kurallar ayarlanırken bakılmayan doğrulama seti,
-oyun soruları, intent eğitim verileri ve src/chatbot.py içindeki kural
-kelimeleri. Değerlendirme setleri (chatbot_questions_eval*.psv) bilerek
-KULLANILMAZ; yoksa ölçüm kendi cevabını görmüş olur.
-
-Kullanım:
-    python scripts/chatbot/build_chat_vocabulary.py
-Çıktı: src/chat_vocabulary.txt
-"""
-
 import csv
 import re
 import sys
@@ -33,10 +20,9 @@ SOURCES = [
     PROJECT_ROOT / "tests" / "data" / "chatbot_questions_holdout.psv",
     PROJECT_ROOT / "tests" / "data" / "chatbot_questions_games.psv",
 ]
-INTENT_DATA = [
-    PROJECT_ROOT / "data" / "intent_training.csv",
-]
+INTENT_DATA = [PROJECT_ROOT / "data" / "intent_training.csv",]
 OUT = PROJECT_ROOT / "src" / "chat_vocabulary.txt"
+
 # Kaynaklarda geçmeyen ama sorularda sık kullanılabilecek kelimeler.
 EXTRA_WORDS = """
 olcut olcute olcutu kriter kriteri kriterine deneyen deneyenler deneyenlerin
@@ -82,10 +68,12 @@ def main():
             vocab.update(words_of(name))
             trusted.update(words_of(name))
     vocab = {w: n for w, n in vocab.items() if len(w) >= MIN_LENGTH}
+
     # Intent eğitim verisinde bilerek yazım hataları var ("yourmu",
     # "guncellmeden"). Bunlar listeye girmesin: en az 5 kat daha sık geçen bir
     # kelimeden tek harf farklı olan kelime atılır.
     from src.text_utils import _one_edit_apart
+    
     # Soru bankası ve kural kelimeleri doğru yazılmış kabul edilir; yalnızca
     # intent eğitim verisinden gelen kelimeler elenebilir.
     for word, count in sorted(vocab.items(), key=lambda item: item[1]):

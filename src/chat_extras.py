@@ -1,21 +1,6 @@
 # ==========================================================================
 # chat_extras.py — Asistanın veri analizi dışındaki sabit cevapları
 # --------------------------------------------------------------------------
-# Oyunlar arası karşılaştırma, projede olmayan oyun, ısrar ('yine de söyle'),
-# kapsam ('X incelendi mi?'), Steam dışı kaynak ve yöntem/model soruları.
-# Kullanan: src/chatbot.py
-# ==========================================================================
-
-"""
-Asistanın veri analizi dışındaki üç cevap türü:
-
-* game_comparison  : oyunlar arası karşılaştırma ("CS2 mi PUBG mi daha olumlu?")
-* unsupported_game : projede olmayan oyun ("Minecraft oyuncuları memnun mu?")
-* method_info      : yöntem/model soruları ("Modelin ne kadar doğru?")
-
-Sayılar her zaman işlenmiş veriden ve reports/ altındaki ölçüm dosyasından
-okunur; sohbet modeli (Gemma) kullanılmaz.
-"""
 
 from __future__ import annotations
 
@@ -26,6 +11,7 @@ from typing import Callable, Optional
 import pandas as pd
 
 from config import GAMES, SENTIMENT_COLUMN, SENTIMENT_REPORTS_DIR
+from src.chat_common import positive_share
 from src.text_utils import normalize_text
 
 # ==========================================================
@@ -69,10 +55,11 @@ def _game_row(key: str, load: Callable) -> Optional[dict]:
     valid = labels.isin(["Positive", "Negative"])
     if not valid.any():
         return None
-    rate = lambda mask: (labels[valid & mask].eq("Positive").mean() * 100
-                         if (valid & mask).any() else float("nan"))
+    # Geçerli satırı olmayan dönem tabloda "veri yok" görünsün diye NaN döner.
+    rate = lambda mask: positive_share(labels[mask]) if (valid & mask).any() else float("nan")
     before = rate(df["period"].eq("Güncelleme Öncesi"))
     after = rate(df["period"].eq("Güncelleme Sonrası"))
+
     # Olumsuz yorumlarda en sık geçen belirgin konu (General / Other hariç).
     topics = df["topic"] if "topic" in df.columns else pd.Series("General / Other", index=df.index)
     negative_topics = topics[valid & labels.eq("Negative")].astype(str)
@@ -247,8 +234,6 @@ def unsupported_game(question: str) -> Optional[str]:
     return None
 
 
-# "Ver bir şey olmaz", "yine de söyle", "tahmin et": verisi olmayan bir şey
-# için ısrar. Sohbet modeline bırakılırsa uydurur; sabit cevap verilir.
 _INSIST = re.compile(
     r"\b(?:yine\s+de|gene\s+de|ver\s+(?:bir\s+sey\s+)?olmaz|bir\s+sey\s+olmaz|sorun\s+olmaz|"
     r"tahmin\w*|uydur\w*|salla\w*|kafandan|olsun\s+ver|zorla\w*|israr\w*|"
@@ -272,7 +257,6 @@ def answer_insistence(game_name: Optional[str]) -> str:
     )
 
 
-# "Bu projede CS2 yorumları analiz ediliyor mu?", "PUBG incelendi mi?"
 _SCOPE = re.compile(
     r"\b(?:analiz\s+edil|incelen|incelendi|veri\s+topla|dahil|destekle|listede|projede\s+var)\w*"
     r"(?:\s+\w+){0,2}\s+m[iu]\b|\blistede\b"
@@ -297,7 +281,7 @@ def answer_scope(key: str, review_count: Optional[int]) -> str:
     )
 
 
-# Steam dışındaki kaynaklar ("Reddit yorumları da var mı?").
+# Steam dışındaki kaynaklar 
 _OTHER_SOURCES = re.compile(
     r"\b(reddit|metacritic|twitter|x\.com|youtube|twitch|epic\s+games|epic\s+store|"
     r"playstation\s+store|ps\s+store|xbox\s+store|microsoft\s+store|google\s+play|"

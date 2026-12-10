@@ -1,5 +1,3 @@
-# SteamSense AI: üçüncü, birbirinden farklı ifadelerle 1000 soruluk değerlendirme seti (otomatik üretildi)
-# scripts/chatbot/generate_eval_questions.py — kuralları ayarlarken kullanmayın.
 # Biçim: soru|intent(ler)|segment|dönem|duygu|konu|oyun|kategori|önceki soru (varsa)
 Selam, nasılsın?|greeting/how_are_you|||||nms|sohbet
 Günaydın|greeting|||||nms|sohbet

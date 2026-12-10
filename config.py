@@ -288,48 +288,5 @@ INTENT_MODEL_DIR = MODELS_DIR / "intent_multilingual_bert"
 LOCAL_PROFILE_PATH = PROJECT_ROOT / "local_profile.json"
 
 
-TOPICS = {
-
-    "Graphics & Visuals": (
-        "The player is specifically discussing graphics, "
-        "visual quality, lighting, water graphics, clouds, "
-        "textures, visual effects, scenery, rendering, "
-        "planet appearance or graphical improvements."
-    ),
-
-    "Performance": (
-        "The player is specifically discussing technical performance "
-        "such as FPS, frame rate, lag, stuttering, optimization, "
-        "slow performance, loading times, freezes or hardware performance."
-    ),
-
-    "Bugs & Technical Issues": (
-        "The player is reporting bugs, glitches, crashes, "
-        "broken features, technical errors, save problems, "
-        "missing objects or game-breaking technical problems."
-    ),
-
-    "World Generation": (
-        "The player is discussing procedural world generation, "
-        "planet generation, terrain generation, biome changes, "
-        "flora, fauna, planetary terrain or changes to existing planets."
-    ),
-
-    "Gameplay": (
-        "The player is specifically discussing gameplay mechanics, "
-        "combat, exploration mechanics, building, crafting, controls, "
-        "movement, missions or how the game plays."
-    ),
-
-    "Content & Update Features": (
-        "The player is discussing new content introduced by the update, "
-        "new features, expeditions, ships, creatures, items, rewards, "
-        "new game modes or additions to the game."
-    ),
-
-    "UI & Quality of Life": (
-        "The player is specifically discussing the user interface, "
-        "menus, inventory management, controls, accessibility, "
-        "navigation or quality-of-life improvements."
-    ),
-}
+# Konu tanımları src/topic_model.py içindeki TOPIC_CONFIG ve GAME_TOPIC_KEYWORDS
+# sözlüklerindedir.

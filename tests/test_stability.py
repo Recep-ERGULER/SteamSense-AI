@@ -1,21 +1,14 @@
 # ==========================================================================
-# test_stability.py — Test: hata yönetimi ve arayüz duman testi (AppTest)
+# test_stability.py — Test: hata yönetimi 
 # ==========================================================================
 
-"""Kararlılık testleri: düşük bilgili yorum işareti, hata yönetimi, oyun geçişi.
-
-Ollama'ya gerçek istek atılmaz; sohbet/açıklama çağrıları ya taklit edilir ya da
-bağlantı hatası verdirilir.
-"""
 
 import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
-
 import pandas as pd
 import requests
-
 import config
 from src import chatbot, conversation, local_profile, preprocess
 
@@ -24,7 +17,6 @@ def no_gemma():
     """Analiz cevaplarında Gemma çağrılarını kapatan yamalar."""
     return [
         mock.patch.object(chatbot, "narrate_analysis", return_value=(None, None)),
-        mock.patch.object(chatbot, "explain_analysis", return_value=(None, None)),
     ]
 
 
@@ -51,10 +43,8 @@ def tiny_reviews(segments=None, periods=None, informative=None):
     return df
 
 
-# ==========================================================
-# DÜŞÜK BİLGİLİ YORUM İŞARETİ
-# ==========================================================
 
+# DÜŞÜK BİLGİLİ YORUM İŞARETİ
 class InformativeFlagTests(unittest.TestCase):
     def test_meaningful_reviews_are_informative(self):
         for text in (
@@ -124,7 +114,7 @@ class ExcludeNonInformativeTests(unittest.TestCase):
 
     def ask(self, question, exclude):
         patches = no_gemma() + [mock.patch.object(chatbot, "load_data")]
-        with patches[0], patches[1], patches[2] as load:
+        with patches[0], patches[1] as load:
             def fake_load(game=None):
                 return chatbot._apply_informative_filter(self.df)
             load.side_effect = fake_load
@@ -154,10 +144,7 @@ class ExcludeNonInformativeTests(unittest.TestCase):
             chatbot._EXCLUDE_NONINFORMATIVE.reset(token)
 
 
-# ==========================================================
 # OLLAMA HATALARI
-# ==========================================================
-
 class OllamaFailureTests(unittest.TestCase):
     def test_small_talk_without_ollama_gives_turkish_fallback(self):
         with mock.patch.object(
@@ -209,10 +196,7 @@ class OllamaFailureTests(unittest.TestCase):
             self.assertEqual(conversation.ollama_status()[0], "ready")
 
 
-# ==========================================================
 # EKSİK / BOZUK DOSYALAR
-# ==========================================================
-
 class DataFileErrorTests(unittest.TestCase):
     def ask_with_path(self, path, question="Toplam kaç yorum var?"):
         chatbot._DATA_CACHE.clear()
@@ -271,10 +255,7 @@ class CorruptProfileTests(unittest.TestCase):
         self.assertEqual(profile, local_profile.DEFAULT_PROFILE)
 
 
-# ==========================================================
 # BOŞ FİLTRE SONUÇLARI VE GİRDİ KONTROLLERİ
-# ==========================================================
-
 class EmptyResultTests(unittest.TestCase):
     def test_segment_with_zero_reviews_is_reported_without_nan(self):
         df = tiny_reviews(segments=["Düşük Oynama Süresi", "Yüksek Oynama Süresi"])
@@ -346,7 +327,7 @@ class FollowUpAndGameSwitchTests(unittest.TestCase):
             return tiny_reviews()
 
         with mock.patch.object(chatbot, "load_data", side_effect=fake_load), \
-                no_gemma()[0], no_gemma()[1]:
+                no_gemma()[0]:
             first = chatbot.ask_chatbot("Kaç yorum var?", game="helldivers2")
             second = chatbot.ask_chatbot("CS2'de kaç yorum var?", game="helldivers2")
             third = chatbot.ask_chatbot("Kaç yorum var?")
@@ -363,7 +344,7 @@ class FollowUpAndGameSwitchTests(unittest.TestCase):
     "Gerçek oyun verisi yok",
 )
 class AppSmokeTests(unittest.TestCase):
-    """Uygulama her oyun ve sayfada hata vermeden açılıyor mu? (Streamlit AppTest)"""
+    
 
     def test_every_page_for_every_game(self):
         from streamlit.testing.v1 import AppTest
@@ -405,8 +386,6 @@ class AppSmokeTests(unittest.TestCase):
                         self.assertIn("ss-open" if assistant_open else "ss-closed", panel_html)
 
     def test_fullscreen_toggle_is_client_side(self):
-        """Tam ekran tuşu Streamlit'i yeniden çalıştırmaz (kasma olmasın):
-        düz HTML tuştur, tıklamayı üst sayfaya eklenen betik yakalar."""
         from streamlit.testing.v1 import AppTest
 
         at = AppTest.from_file(str(config.PROJECT_ROOT / "app.py"), default_timeout=120)
@@ -439,7 +418,6 @@ class AppSmokeTests(unittest.TestCase):
 
     def test_fullscreen_animates_only_transform_and_opacity(self):
         import re as _re
-
         from src import ui_theme
 
         # Hiçbir CSS geçişi yerleşim özelliği (genişlik/konum/dolgu) canlandırmaz.
@@ -447,8 +425,7 @@ class AppSmokeTests(unittest.TestCase):
             for prop in ("width", "max-width", "top", "right", "bottom", "left", "padding", "inset"):
                 self.assertIsNone(_re.search(r"(^|[\s,])" + prop + r"\s", block),
                                   f"geçişte yerleşim özelliği var: {prop} -> {block}")
-        # CSS içinde (yorumlar dahil) başka HTML etiketi olmasın: st.html onu
-        # etiket sanıp tüm <style> bloğunu düşürür (tema hiç yüklenmez).
+                
         self.assertEqual(_re.findall(r"<[a-zA-Z/][^>]*>", ui_theme.CSS), ["<style>", "</style>"])
         app_src = (config.PROJECT_ROOT / "app.py").read_text(encoding="utf-8")
         self.assertIn("el.animate(", app_src)

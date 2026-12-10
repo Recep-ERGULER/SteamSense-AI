@@ -2,11 +2,6 @@
 # test_translator.py — Test: çeviri ve önbellek
 # ==========================================================================
 
-"""Çeviri yardımcısı: önbellek, paralel çeviri, Google -> Gemma geçişi.
-
-Ağ isteği yapılmaz: Google ve Gemma çağrıları sahte fonksiyonlarla değişir.
-"""
-
 import json
 import tempfile
 import threading
@@ -14,9 +9,7 @@ import time
 import unittest
 from pathlib import Path
 from unittest import mock
-
 import requests
-
 from src import translator
 
 

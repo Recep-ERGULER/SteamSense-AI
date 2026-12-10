@@ -368,10 +368,7 @@ def assign_topics(
 
     for row_index, text in enumerate(texts):
 
-        # ---------------------------------------
         # 1. KEYWORD KONTROLÜ
-        # ---------------------------------------
-
         keyword_scores = {
             topic: keyword_score(
                 text,
@@ -393,8 +390,7 @@ def assign_topics(
                 if score == max_keyword_score
             ]
 
-            # Birden fazla aday varsa semantic score
-            # ile en uygun olanı seç
+            # Birden fazla aday varsa semantic score ile en uygun olanı seç
             candidate_indices = [
                 topic_names.index(topic)
                 for topic in candidates
@@ -426,10 +422,7 @@ def assign_topics(
 
             continue
 
-        # ---------------------------------------
         # 2. SEMANTIC KONTROL
-        # ---------------------------------------
-
         scores = semantic_scores[row_index]
 
         sorted_indices = np.argsort(

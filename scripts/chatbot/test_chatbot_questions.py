@@ -130,8 +130,6 @@ def run(cases, verbose=False):
     started = time.time()
 
     with mock.patch.object(
-        chatbot, "explain_analysis", return_value=(None, None)
-    ), mock.patch.object(
         chatbot, "narrate_analysis", return_value=(None, None)
     ), mock.patch.object(
         chatbot, "generate_reply", return_value=("[sohbet yanıtı]", None)

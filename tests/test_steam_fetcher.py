@@ -2,11 +2,8 @@
 # test_steam_fetcher.py — Test: Steam indiricinin yeniden deneme davranışı
 # ==========================================================================
 
-"""Steam indirme mantığı; ağa çıkmadan sahte yanıtlarla test edilir."""
-
 import unittest
 from unittest import mock
-
 from src import steam_fetcher
 
 

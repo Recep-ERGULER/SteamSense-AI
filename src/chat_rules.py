@@ -36,8 +36,7 @@ def _last_example_request(history):
 
 
 def example_follow_up(question, history):
-    """"Önceki 5 tane yorumu istemiştim", "2 tane daha", "bunları çevir" gibi
-    takip mesajlarını önceki örnek yorum isteğine bağlar."""
+    
     previous = _last_example_request(history)
     if previous is None:
         return None
@@ -64,11 +63,7 @@ def example_follow_up(question, history):
 
 
 def is_playtime_trend_question(normalized: str) -> bool:
-    """Duygunun oynama süresine göre nasıl değiştiğini mi soruyor?
-
-    "Oynama süresi arttıkça ...", "Oynama süresine göre memnuniyet nasıl
-    değişiyor?", "Gruplar arasında fark var mı?" (dönem anılmadan).
-    """
+   
     return bool(
         re.search(r"\boynama\s+sure\w*\s+(?:art|azal|uzadik|kisal)\w*", normalized)
         or (
@@ -142,14 +137,13 @@ def wants_comparison_report(question: str) -> bool:
 
     one_period = before or after
 
-    # "Sonuçlar ne gösteriyor?", "Kısaca özet geçer misin?", "En önemli bulgu
-    # ne?": dönem ve grup özetini veren karşılaştırma raporu.
+    # "Sonuçlar ne gösteriyor?", "Kısaca özet geçer misin?", "En önemli bulgune?"
+    #  dönem ve grup özetini veren karşılaştırma raporu.
     if re.search(r"\bsonuclar\w*\s+(?:\w+\s+)?ne\s+goster\w*|\bozet\w*|\bbulgu\w*"
                  r"|\brapor\w*\s+(?:hazirla|olustur|yaz|cikar|ver)\w*|\bsunum\w*", t):
         return True
 
-    # "Oynama süresi arttıkça memnuniyet değişiyor mu?" dönem değil, oyuncu
-    # grupları arasındaki ilişkiyi sorar (segment_comparison).
+    
     if is_playtime_trend_question(t) and not one_period:
         return False
 
@@ -209,11 +203,7 @@ def asks_positive_reason(question: str) -> bool:
 
 
 def rule_intent(question: str) -> Optional[str]:
-    """
-    Net ve hesaplanabilir soruları önce kuralla yakalar.
-    Bu sayede DistilBERT'in 'kaç yorum var?' sorusunu
-    example_reviews sanması gibi hatalar engellenir.
-    """
+    
     t = normalize_text(question)
 
     # Tek kelimelik sorular: "oran?", "örnek?", "gruplar?"
@@ -333,7 +323,7 @@ def rule_intent(question: str) -> Optional[str]:
     if asks_positive_reason(question):
         return "topic_analysis"
 
-    # 1) Örnek yorum isteme: "göster/getir/ver" açıkça olmalı.
+    # 1) Örnek yorum isteme açıkça olmalı.
     example_actions = [
         "yorum goster",
         "yorumlari goster",
@@ -703,11 +693,7 @@ def _last_analysis_metadata(history):
 
 
 def is_bare_follow_up(question: str) -> bool:
-    """
-    Mesaj yalnızca yeni bir filtre mi söylüyor? ("Peki grafikler?")
-    Kendi başına analiz isteği taşıyan kısa mesajlar ("Peki olumsuz
-    yorumları göster") kurala bırakılır.
-    """
+   
     t = normalize_text(question)
     t = " ".join(re.sub(r"[^\w\s]", " ", t).split())
     if len(t.split()) > 4:
@@ -722,13 +708,12 @@ def is_bare_follow_up(question: str) -> bool:
 
 
 def analysis_follow_up(question, history):
-    """
-    Kısa takip sorularında önceki analizin intent'ini ve filtrelerini korur.
 
-    Örn. "Yüksek oynama süreli oyuncular memnun mu?" cevabından sonra
-    "Peki düşük oynayanlar?" sorusu aynı analizi Düşük grup için yapar.
-    Yeni soruda geçen filtre eskisinin yerine geçer; geçmeyenler aynen kalır.
-    """
+    # Kısa takip sorularında önceki analizin intent'ini ve filtrelerini korur.
+
+    # Örn. "Yüksek oynama süreli oyuncular memnun mu?" cevabından sonra
+    # "Peki düşük oynayanlar?" sorusu aynı analizi Düşük grup için yapar.
+    # Yeni soruda geçen filtre eskisinin yerine geçer; geçmeyenler aynen kalır.
     previous = _last_analysis_metadata(history)
     if previous is None:
         return None

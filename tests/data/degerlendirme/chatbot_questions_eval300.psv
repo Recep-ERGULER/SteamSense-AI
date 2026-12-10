@@ -1,5 +1,3 @@
-# SteamSense AI: ikinci, bağımsız 300 soruluk değerlendirme seti (otomatik üretildi)
-# scripts/chatbot/generate_eval_questions.py — kuralları ayarlarken kullanmayın.
 # Biçim: soru|intent(ler)|segment|dönem|duygu|konu|oyun|kategori|önceki soru (varsa)
 Hangi oyunlar analiz edildi?|project_info|||||nms|proje
 Veri setini nereden elde ettiniz?|project_info|||||nms|proje

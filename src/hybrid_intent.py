@@ -48,11 +48,6 @@ def get_intent_model():
 def rule_based_intent(text: str):
 
     t = normalize_text(text)
-
-    # ======================================================
-    # 1. ÖRNEK YORUM
-    # ======================================================
-
     example_patterns = [
         "ornek yorum",
         "yorum goster",
@@ -205,10 +200,7 @@ def rule_based_intent(text: str):
 
     # ======================================================
     # 5. ŞİKAYET ANALİZİ
-    #
-    # Örn:
-    # "Yüksek oynama süreli oyuncular en çok neden
-    # şikayet etmiş?"
+    # Örn:"Yüksek oynama süreli oyuncular en çok neden şikayet etmiş?"
     # ======================================================
 
     complaint_words = [
@@ -297,13 +289,9 @@ def rule_based_intent(text: str):
     return None
 
 
-# ==========================================================
-# DISTILBERT TAHMİNİ
-# ==========================================================
 
-# Transformer modelini kullanarak metnin hangi niyete (intent) ait olduğunu tahmin eder.
+# DISTILBERT TAHMİNİ Transformer modelini kullanarak metnin hangi niyete (intent) ait olduğunu tahmin eder.
 def model_intent(text: str):
-
     torch, tokenizer, model = get_intent_model()
 
     # Metni modelin anlayabileceği sayısal tokenlara dönüştürür.

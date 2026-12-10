@@ -5,19 +5,6 @@
 # modelleri çalıştırmadan günceller. Örnek: python scripts/veri/refinalize.py --all
 # ==========================================================================
 
-"""
-Son etiketleri ve analiz dışı ayrımı model çalıştırmadan yeniden yazar.
-
-processed_reviews.csv + excluded_reviews.csv birleştirilir; etiket kontrolü
-dosyası (label_review.csv) yeniden uygulanır; oynama süresi
-grupları analiz kümesinde yeniden hesaplanır ve iki dosya tekrar yazılır.
-Konu ve duygu modelleri çalışmaz (prepare_data.py'nin son adımı).
-
-Kullanım:
-    python scripts/veri/refinalize.py --game nms
-    python scripts/veri/refinalize.py --all
-"""
-
 import argparse
 import sys
 from pathlib import Path
@@ -35,19 +22,18 @@ from src.preprocess import assign_playtime_segments  # noqa: E402
 def refinalize(key):
     game = get_game(key)
 
-    # 1) Analiz kümesi ile analiz dışı yorumları tekrar tek tabloda birleştir.
+    # Analiz kümesi ile analiz dışı yorumları tekrar tek tabloda birleştir.
     frames = [pd.read_csv(game["processed_path"])]
     if game["excluded_path"].exists():
         frames.append(pd.read_csv(game["excluded_path"]))
     df = pd.concat(frames, ignore_index=True)
+
     # Aynı yorum iki dosyada birden olamaz (önce analiz kümesindeki kopya kalır).
     df = df.drop_duplicates(subset=["review_id"], keep="first").reset_index(drop=True)
     df["conflict_reason"] = df["conflict_reason"].fillna("")
-
-    # 2) yapay zekânın etiket kararlarıyla son etiketi (final_sentiment) yeniden yaz.
     df = lc.finalize_labels(df, review=lc.load_label_review(game["label_review_path"]))
 
-    # 3) Analiz dışı ayrımı yenile; oyuncu grupları analiz kümesinde yeniden hesaplanır.
+    # Analiz dışı ayrımı yenile; oyuncu grupları analiz kümesinde yeniden hesaplanır.
     lc.add_exclusion_reason(df)
     kept, excluded = lc.split_analysis_set(df)
     kept = kept.sort_values("review_date").reset_index(drop=True)
