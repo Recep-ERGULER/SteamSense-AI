@@ -81,3 +81,23 @@ class MethodQuestionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SplitReviewListTests(unittest.TestCase):
+    def test_splits_header_items_and_footer(self):
+        from src.chat_common import split_review_list
+
+        content = (
+            "Tüm veri setinden 2 gerçek Steam yorumu:\n\n"
+            "1. [review_id: 11] first\n\nsecond line\n\n"
+            "2. [review_id: 22] other\n\n*Veri: Test*"
+        )
+        header, items, footer = split_review_list(content)
+        self.assertTrue(header.startswith("Tüm veri"))
+        self.assertEqual(items, [(1, "11", "first\n\nsecond line"), (2, "22", "other")])
+        self.assertEqual(footer, "*Veri: Test*")
+
+    def test_plain_answer_is_not_a_review_list(self):
+        from src.chat_common import split_review_list
+
+        self.assertIsNone(split_review_list("Toplam 100 yorum var."))

@@ -20,7 +20,7 @@ import streamlit.components.v1 as components
 
 from config import GAMES, DEFAULT_GAME, SENTIMENT_COLUMN, get_game
 from src.chatbot import ask_chatbot, load_data as load_reviews
-from src.chat_common import negative_rate, positive_rate, positive_share
+from src.chat_common import negative_rate, positive_rate, positive_share, split_review_list
 from src.conversation import ollama_status, warm_up_model
 from src.chat_log import log_interaction
 from src.stream_pacer import next_reveal, reconcile
@@ -239,7 +239,7 @@ def language_picker(where):
     )
 
 
-def translate_toggle(key, label=None, help_text=None):
+def translate_toggle(key, label=None, help_text=None, open_label="Çeviriyi gizle"):
     """Küçük çeviri tuşu. Açık/kapalı durumu döndürür."""
     lang = current_language()
     label = label or f"{language_name(lang)} diline çevir"
@@ -247,7 +247,7 @@ def translate_toggle(key, label=None, help_text=None):
     state_key = f"tr_open_{key}"
     is_open = st.session_state.get(state_key, False)
     st.button(
-        "Çeviriyi gizle" if is_open else label,
+        open_label if is_open else label,
         key=f"tr_btn_{key}",
         type="secondary",
         help=help_text,
@@ -1388,33 +1388,55 @@ def render_assistant_button():
         )
 
 
+def render_review_list(message_index, message, parts):
+    """Örnek yorum listesi: her yorumun yanında tuş; basınca metin çeviriyle yer değiştirir."""
+    header, items, footer = parts
+    lookup = review_lookup_for((message.get("metadata") or {}).get("game"))
+    keys = {rid: f"chat_{message_index}_{rid}" for _, rid, _ in items}
+    prefetch_translations([
+        lookup.get(rid) for rid in keys
+        if is_translation_open(keys[rid]) and lookup.get(rid)
+    ])
+
+    if header:
+        st.markdown(header)
+    lang = current_language()
+    for number, rid, body in items:
+        text_col, button_col = st.columns([6, 1.3], vertical_alignment="top")
+        original = lookup.get(rid)
+        with button_col:
+            opened = bool(original) and translate_toggle(
+                keys[rid],
+                label=f"{language_name(lang)}",
+                help_text=f"{number}. yorumu {language_name(lang)} diline çevir",
+                open_label="Orijinal",
+            )
+        with text_col:
+            if opened:
+                translated = get_cached_translation(original, lang) or translate(original, lang)
+                if translated:
+                    st.markdown(f"{number}. [review_id: {rid}] {translated}")
+                    st.caption(f"{language_flag(lang)} {language_name(lang)} çeviri")
+                    continue
+                st.caption("Çeviri yapılamadı. İnternet bağlantısını veya Ollama'nın açık olduğunu kontrol edin.")
+            st.markdown(f"{number}. [review_id: {rid}] {body}")
+    if footer:
+        st.markdown(footer)
+
+
 def render_chat_messages():
     for message_index, message in enumerate(st.session_state.messages):
         with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-
             # Cevapta çeviri zaten varsa ayrıca tuş gösterme.
             content_text = str(message["content"])
             already_translated = "Türkçesi:**" in content_text or "**Çeviri (" in content_text
+            parts = None
             if message["role"] == "assistant" and not already_translated:
-                review_ids = message_review_ids(message)
-                if review_ids:
-                    lookup = review_lookup_for(
-                        (message.get("metadata") or {}).get("game")
-                    )
-                    prefetch_translations([
-                        lookup.get(review_id) for review_id in review_ids
-                        if is_translation_open(f"chat_{message_index}_{review_id}")
-                    ])
-                    for number, review_id in enumerate(review_ids, start=1):
-                        text = lookup.get(review_id)
-                        if text:
-                            translatable_review(
-                                text,
-                                key=f"chat_{message_index}_{review_id}",
-                                label=f"Yorum {number}: {language_name(current_language())} çeviri",
-                                title=f"{number}. yorum",
-                            )
+                parts = split_review_list(content_text)
+            if parts:
+                render_review_list(message_index, message, parts)
+            else:
+                st.markdown(message["content"])
 
             if message["role"] == "assistant" and "metadata" in message:
                 metadata = message["metadata"]
