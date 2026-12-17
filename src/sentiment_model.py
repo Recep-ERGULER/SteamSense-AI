@@ -74,16 +74,10 @@ def add_sentiment_predictions(
     predictor = SentimentPredictor(model_dir)
     out = df.copy()
 
-    predictions = predictor.predict(
-        out["review"].astype(str).tolist()
-    )
+    predictions = predictor.predict(out["review"].astype(str).tolist())
 
-    out["predicted_sentiment"] = [
-        p["predicted_sentiment"] for p in predictions
-    ]
-    out["sentiment_confidence"] = [
-        round(p["sentiment_confidence"], 4) for p in predictions
-    ]
+    out["predicted_sentiment"] = [p["predicted_sentiment"] for p in predictions]
+    out["sentiment_confidence"] = [round(p["sentiment_confidence"], 4) for p in predictions]
 
     return out
 

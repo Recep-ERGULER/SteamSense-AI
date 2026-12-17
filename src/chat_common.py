@@ -8,6 +8,7 @@
 
 import contextvars
 import os
+import re
 from config import DEFAULT_GAME, EXCLUDE_NONINFORMATIVE, SENTIMENT_COLUMN, get_game
 
 
@@ -34,6 +35,25 @@ TOPIC_NAMES = [
 
 
 GENERAL_TOPIC = "General / Other"
+
+
+# Konu etiketleri veride İngilizce tutulur (model ve testler bu adları
+# kullanır); arayüzde yalnızca Türkçe karşılıkları gösterilir.
+TOPIC_TR = {
+    "Gameplay": "Oynanış",
+    "Content & Update Features": "İçerik ve Güncelleme Özellikleri",
+    "Bugs & Technical Issues": "Hatalar ve Teknik Sorunlar",
+    "Graphics & Visuals": "Grafik ve Görsellik",
+    "UI & Quality of Life": "Arayüz ve Kullanım Kolaylığı",
+    "World Generation": "Dünya Oluşturma",
+    "Performance": "Performans",
+    GENERAL_TOPIC: "Genel / Diğer",
+}
+
+
+def topic_tr(topic) -> str:
+    """Konu etiketinin Türkçe adı (bilinmeyen etiket olduğu gibi döner)."""
+    return TOPIC_TR.get(str(topic), str(topic))
 
 
 # ==========================================================
@@ -186,3 +206,34 @@ __all__ = [
     "active_game",
 ]
 
+
+
+# ==========================================================
+# ÖRNEK YORUM LİSTESİNİ PARÇALARA AYIRMA
+# ==========================================================
+
+_REVIEW_ITEM = re.compile(r"(?m)^(?=\d+\. \[review_id:\s*\d+\])")
+_REVIEW_ITEM_HEAD = re.compile(r"^(\d+)\. \[review_id:\s*(\d+)\]\s*")
+
+
+def split_review_list(content):
+    """Örnek yorum cevabını (başlık, [(sıra, review_id, metin)], son not) olarak böler.
+
+    Yorum listesi yoksa ``None`` döner. Yorum metni boş satır içermez; ilk
+    boş satırdan sonrası (ör. "Veri: ...") son not sayılır.
+    """
+    parts = _REVIEW_ITEM.split(str(content))
+    if len(parts) < 2:
+        return None
+
+    header, items, footer = parts[0], [], ""
+    for index, part in enumerate(parts[1:]):
+        body = part
+        if index == len(parts) - 2:
+            body, _, rest = part.partition("\n\n")
+            footer = rest.strip()
+        match = _REVIEW_ITEM_HEAD.match(body.strip())
+        if not match:
+            return None
+        items.append((int(match.group(1)), match.group(2), body.strip()[match.end():]))
+    return header.strip(), items, footer

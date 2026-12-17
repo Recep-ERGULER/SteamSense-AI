@@ -1,13 +1,10 @@
 # ==========================================================================
 # preprocess.py — Yorum verisinin ön işlenmesi
 # ==========================================================================
-
 import re
 import pandas as pd
-
 from langdetect import detect_langs, DetectorFactory
 from langdetect.lang_detect_exception import LangDetectException
-
 
 # Aynı metne her çalıştırmada aynı dil sonucunu vermesi için
 DetectorFactory.seed = 42

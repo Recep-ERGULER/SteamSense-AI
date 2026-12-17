@@ -20,6 +20,7 @@ FIELDS = [
     "intent_source",
     "model_intent",
     "model_confidence",
+    "gemma_intent",
     "segment",
     "period",
     "sentiment",

@@ -319,6 +319,24 @@ html, body, [class*="css"], .stApp, button, input, textarea, select {
     background: var(--ink) !important; color: #fff !important; border-color: var(--ink) !important;
 }
 
+/* Yorum çeviri tuşu: küçük, yazıya yakın hap */
+[class*="st-key-tr_btn_"] button {
+    padding: 0.2rem 0.75rem !important; min-height: 0 !important;
+    font-size: 12.5px !important; white-space: nowrap;
+    color: #2F6FED !important; border-color: #DCE6FB !important; background: #F5F8FF !important;
+}
+[class*="st-key-tr_btn_"] button:hover { background: #EAF1FF !important; border-color: #BFD2F8 !important; }
+[class*="st-key-tr_btn_"] button p::before { content: "🌐 "; }
+
+/* Son yorumlar: satır satır, tuş yorumun yanında */
+.ss-rev-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.ss-rev-meta .ss-rev-no { font-weight: 800; color: var(--ink); }
+.ss-rev-text { font-size: 13.5px; line-height: 1.5; color: #374151; overflow-wrap: anywhere; }
+.ss-rev-text.ss-translated { color: var(--ink); }
+.ss-rev-lang { font-size: 11.5px; color: #2F6FED; font-weight: 600; margin-top: 3px; }
+[class*="st-key-lrow_"] { padding: 10px 0; border-bottom: 1px solid #F3F4F6; }
+[class*="st-key-lrow_"]:last-child { border-bottom: none; }
+
 [data-baseweb="select"] > div, .stTextInput input {
     border-radius: 14px !important;
     border-color: var(--line) !important;
@@ -672,6 +690,22 @@ def sentiment_badge(label) -> str:
     if label == "Negative":
         return badge("Olumsuz", "down")
     return badge(label, "neutral")
+
+
+def review_item(number, date, segment, topic, sentiment, text, lang_note=None) -> str:
+    """Tek yorum satırı: üstte küçük bilgi çizgisi, altında yorum metni."""
+    text = str(text).replace("\n", " ").strip()
+    if len(text) > 240:
+        text = text[:240].rstrip() + "…"
+    note = f'<div class="ss-rev-lang">{esc(lang_note)}</div>' if lang_note else ""
+    cls = "ss-rev-text ss-translated" if lang_note else "ss-rev-text"
+    return (
+        '<div class="ss-rev-meta">'
+        f'<span class="ss-rev-no">{number}</span>'
+        f'<span>{esc(date)}</span><span>{esc(segment)}</span><span>{esc(topic)}</span>'
+        f'{sentiment_badge(sentiment)}</div>'
+        f'<div class="{cls}">{esc(text)}</div>{note}'
+    )
 
 
 def page_header(crumb, title, subtitle="", chips=None) -> str:

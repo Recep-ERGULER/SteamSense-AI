@@ -81,3 +81,59 @@ class MethodQuestionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SplitReviewListTests(unittest.TestCase):
+    def test_splits_header_items_and_footer(self):
+        from src.chat_common import split_review_list
+
+        content = (
+            "Tüm veri setinden 2 gerçek Steam yorumu:\n\n"
+            "1. [review_id: 11] first\n\nsecond line\n\n"
+            "2. [review_id: 22] other\n\n*Veri: Test*"
+        )
+        header, items, footer = split_review_list(content)
+        self.assertTrue(header.startswith("Tüm veri"))
+        self.assertEqual(items, [(1, "11", "first\n\nsecond line"), (2, "22", "other")])
+        self.assertEqual(footer, "*Veri: Test*")
+
+    def test_plain_answer_is_not_a_review_list(self):
+        from src.chat_common import split_review_list
+
+        self.assertIsNone(split_review_list("Toplam 100 yorum var."))
+
+
+class UpdateRankingTests(unittest.TestCase):
+    """Farklı "hangi güncelleme" soruları aynı genel bilgi cevabını almamalı."""
+
+    def test_metric_detection(self):
+        m = chat_extras.comparison_metric
+        self.assertEqual(m("En çok hangi güncellemede yorum yapılmış?"), "reviews_most")
+        self.assertEqual(m("En az yorum hangi güncellemede?"), "reviews_least")
+        self.assertEqual(m("En eski hangi güncelleme?"), "date_oldest")
+        self.assertEqual(m("En son hangi güncelleme?"), "date_newest")
+        self.assertEqual(m("Hangi güncellemede en çok şikayet var?"), "negative")
+        self.assertEqual(m("Hangi oyun en çok sevilmiş?"), "positive")
+
+    def test_questions_get_different_answers(self):
+        questions = ["En çok hangi güncellemede yorum yapılmış?", "En eski hangi güncelleme?",
+                     "Hangi güncelleme en kötü?"]
+        answers = [chatbot.ask_chatbot(q, game="nms") for q in questions]
+        for result in answers:
+            self.assertEqual(result["intent"], "game_comparison")
+        self.assertEqual(len({r["answer"].splitlines()[0] for r in answers}), 3)
+        self.assertIn("en çok yorum", answers[0]["answer"])
+        self.assertIn("en eskisi", answers[1]["answer"])
+
+    def test_project_info_still_answers_current_update(self):
+        result = chatbot.ask_chatbot("Hangi güncelleme inceleniyor?", game="nms")
+        self.assertEqual(result["intent"], "project_info")
+
+
+class TopicTranslationTests(unittest.TestCase):
+    def test_topic_names_are_turkish(self):
+        from src.chat_common import TOPIC_NAMES, topic_tr
+        self.assertEqual(topic_tr("Gameplay"), "Oynanış")
+        self.assertEqual(topic_tr("General / Other"), "Genel / Diğer")
+        for name in TOPIC_NAMES:
+            self.assertNotEqual(topic_tr(name), name)

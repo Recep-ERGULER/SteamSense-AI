@@ -138,6 +138,8 @@ def _correct_word(word: str) -> str:
 
 def correct_typos(text: str) -> str:
     
+    # "güncelllem" → "güncellem": Türkçede aynı harf üç kez art arda gelmez.
+    text = re.sub(r"(\w)\1{2,}", r"\1\1", str(text))
     parts = re.split(r"(\W+)", str(text))
     out = []
     for part in parts:

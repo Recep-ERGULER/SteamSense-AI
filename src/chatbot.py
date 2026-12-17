@@ -24,6 +24,7 @@ from src.conversation import generate_reply, narrate_analysis
 import pandas as pd
 from config import GAMES, DEFAULT_GAME, get_game
 from src.hybrid_intent import predict_intent
+from src.gemma_intent import classify_with_gemma
 from src.text_utils import normalize_text, correct_typos
 from src import chat_extras
 from src.local_profile import load_profile
@@ -202,10 +203,16 @@ def classify_question(question: str) -> Dict[str, Any]:
         )
         if predicted in ANALYSIS_INTENTS and trusted:
             result.update(intent=predicted, intent_source=source)
-        else:
-            result["intent_source"] = "fallback"
+            return result
+        result["intent_source"] = "fallback"
     except Exception:
         result["intent_source"] = "model_unavailable"
+    # Model emin değilse (veya yüklenemediyse) soru türünü Gemma'ya sor.
+    # Gemma yalnızca türü seçer; geçersiz ya da "belirsiz" cevap kullanılmaz.
+    gemma_choice = classify_with_gemma(analysis_question)
+    result["gemma_intent"] = gemma_choice
+    if gemma_choice in ANALYSIS_INTENTS:
+        result.update(intent=gemma_choice, intent_source="gemma_intent")
     return result
 
 
@@ -407,7 +414,7 @@ def answer_segment_definition(question):
     asks_limits = any(
         phrase in t
         for phrase in [
-            "kac saat", "sinir", "aralik",
+            "kac saat", "sinir", "aralik", "aralig", "hangi saat",
             "ne demek", "nedir", "neyi ifade"
         ]
     )
@@ -499,6 +506,11 @@ PROJECT_INFO_PATTERNS = [
     r"\bhangi\s+(?:guncelleme|yama|update)\w*",
     r"\bguncelleme\w*\s+(?:ne\s+zaman|tarihi|adi)\w*",
     r"\bguncelleme\s+(?:ne|nedir|hangisi)\s*\??$",
+    # Projenin amacı: "Ne üzerine uğraşıyoruz?", "Amacımız ne?"
+    r"\bne\s+uzerin[de]e?\s+(?:calis|ugras)\w*",
+    r"\bne\s+(?:yapiyoruz|ugrasiyoruz|calisiyoruz)\b",
+    r"\bproje\w*\s+amac\w*",
+    r"\bamacimiz\w*",
     # Veri kapsamı
     r"\btarih\s+aralig\w*",
     r"\bveri\w*\s+(?:nereden|nerden|kaynag\w*|hangi\s+tarih\w*|ne\s+zaman\w*)",
@@ -955,6 +967,8 @@ def ask_chatbot(question: str, history=None, on_chunk=None, game=None,
                 named_games if len(named_games) >= 2 else [], lambda key: load_data(key),
                 # "Hangi oyunda performans şikâyeti daha çok?": konuya göre sırala.
                 topic=_comparison_topic(question),
+                # "En çok hangi güncellemede yorum var?", "En eski güncelleme?".
+                metric=chat_extras.comparison_metric(correct_typos(question)),
             ),
             "game_comparison", "local_game_comparison",
         )
@@ -1104,7 +1118,100 @@ def conversation_game(history, selected_game=None) -> Optional[str]:
     return None
 
 
+HELP_PATTERNS = [
+    r"\bne(?:ler)?\s+sor(?:abilir|ayim|mali)\w*",
+    r"\bhangi\s+soru\w*\s+(?:sor|cevapla|yanitla)\w*",
+    r"\bneler(?:i)?\s+(?:yapabilir|cevaplayabilir|biliyor)\w*",
+    r"\bne\s+(?:yapabilirsin|ise\s+yarars\w*)",
+]
+
+
+def answer_help(question: str) -> Optional[str]:
+    """"Ne sorabilirim?": cevaplayabildiğimiz soruların sabit listesi.
+
+    Bu liste dil modeline bırakılmaz; model, asistanın cevaplayamadığı
+    soruları ("oynanabilirlik arttı mı?" gibi) önerebiliyordu.
+    """
+    t = normalize_text(question)
+    if not any(re.search(pattern, t) for pattern in HELP_PATTERNS):
+        return None
+    game = active_game()
+    return (
+        f"Seçili oyun **{game['name']}** ({game['update_name']} güncellemesi). "
+        "Yorumlardan hesaplayarak cevaplayabildiğim sorulara örnekler:\n\n"
+        "**Genel durum**\n"
+        "- Güncelleme genel olarak sevildi mi?\n"
+        "- Toplam kaç yorum var?\n\n"
+        "**Güncelleme öncesi ve sonrası**\n"
+        "- Güncellemeden sonra olumlu oran nasıl değişti?\n"
+        "- Fark istatistiksel olarak anlamlı mı?\n\n"
+        "**Şikâyetler ve konular**\n"
+        "- En çok neyden şikâyet ediliyor?\n"
+        "- Oyuncular en çok neyden bahsediyor?\n\n"
+        "**Oyuncu grupları**\n"
+        "- Hangi oyuncu grubu daha olumlu?\n"
+        "- Yüksek oynama süreli oyuncular neden şikâyet ediyor?\n"
+        "- Oyuncu grupları nasıl ayrıldı, hangi saat aralıkları?\n\n"
+        "**Örnek yorumlar**\n"
+        "- 5 tane olumsuz yorum göster\n"
+        "- En çok beğenilen 3 yorumu göster\n"
+        "- 5 yorum getir ve değerlendir\n\n"
+        "**Oyunlar arası**\n"
+        "- Hangi oyunda güncelleme en çok beğenildi?\n\n"
+        "Soruların sonuna başka bir oyunun adını yazarsan (ör. \"Apex'te\") o oyunun verisine bakarım."
+    )
+
+
+def answer_shown_playtime(question: str, history=None) -> Optional[str]:
+    """"Gösterdiğin yorumları yazanlar ne kadar oynamış?" takip sorusu."""
+    t = normalize_text(question)
+    asks_playtime = re.search(r"\boyna\w*", t) and re.search(
+        r"\b(?:ne\s+kadar|kac\s+saat|sure\w*|saat\w*)\b", t
+    )
+    refers_back = re.search(
+        r"\b(?:onceki|bu|bunlar\w*|onlar\w*|yukaridaki|verdigin\w*|gosterdigin\w*|"
+        r"paylastigin\w*|getirdigin\w*)\b", t
+    )
+    if not (asks_playtime and refers_back):
+        return None
+    previous = _last_example_request(history)
+    if previous is None or not previous["shown_ids"]:
+        return None
+    try:
+        df = load_data()
+    except (OSError, ValueError):
+        return None
+    if "playtime_hours" not in df.columns or "review_id" not in df.columns:
+        return None
+    ids = previous["shown_ids"]
+    rows = df[df["review_id"].astype(str).isin(ids)].copy()
+    if rows.empty:
+        return None
+    rows["shown_order"] = rows["review_id"].astype(str).map({i: n for n, i in enumerate(ids)})
+    rows = rows.sort_values("shown_order")
+    lines = [
+        "Önceki cevapta gösterilen yorumların yazıldığı andaki oynama süreleri:",
+        "",
+        "| # | review_id | Oynama süresi | Oyuncu grubu |",
+        "|---:|---|---:|---|",
+    ]
+    for number, row in enumerate(rows.itertuples(), start=1):
+        hours = pd.to_numeric(row.playtime_hours, errors="coerce")
+        shown = f"{hours:,.1f} saat" if pd.notna(hours) else "bilinmiyor"
+        lines.append(f"| {number} | {row.review_id} | {shown} | {getattr(row, 'player_segment', '—')} |")
+    lines += ["", "_Süre, Steam'in yorum yazıldığı andaki oynama süresi (playtime_at_review) değeridir._"]
+    return "\n".join(lines)
+
+
 def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
+    for answer_fn, intent, source in (
+        (lambda: answer_shown_playtime(question, history), "shown_playtime", "local_shown_playtime"),
+        (lambda: answer_help(question), "help", "local_help"),
+    ):
+        local_answer = answer_fn()
+        if local_answer is not None:
+            return _simple_result(question, local_answer, intent, source)
+
     definition_answer = answer_segment_definition(question)
 
     if definition_answer is not None:
@@ -1235,7 +1342,12 @@ def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
     # Önceki cevap örnek yorum listesiyse ve bu mesaj sınıflandırılamadıysa
     # ("önceki 5 tane yorumu istemiştim" gibi), önceki isteğe göre devam et.
     follow_up = None
-    if parsed["intent"] in {UNCLASSIFIED_ANALYSIS, "fallback"}:
+    # Gemma'nın tahmini de kesin değildir: önceki cevap örnek listesiyse
+    # takip isteği önce denenir ("önceki 5 tane yorumu istemiştim").
+    if (
+        parsed["intent"] in {UNCLASSIFIED_ANALYSIS, "fallback"}
+        or parsed["intent_source"] == "gemma_intent"
+    ):
         follow_up = example_follow_up(question, history)
         if follow_up is not None:
             parsed.update({
@@ -1432,6 +1544,9 @@ def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
                 else wants_translation(question)
             ),
             exclude_ids=follow_up["exclude_ids"] if follow_up is not None else None,
+            popular=wants_popular(question),
+            evaluate=wants_evaluation(question),
+            only_ids=follow_up.get("only_ids") if follow_up is not None else None,
         )
 
     else:
@@ -1478,6 +1593,7 @@ def _ask_chatbot_for_game(question: str, history=None, on_chunk=None):
         "intent_source": parsed["intent_source"],
         "model_intent": parsed["model_intent"],
         "model_confidence": parsed["model_confidence"],
+        "gemma_intent": parsed.get("gemma_intent"),
         "segment": segment,
         "period": period,
         "sentiment": sentiment,

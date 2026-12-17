@@ -466,7 +466,7 @@ def extract_sample_count(text: str, default=3):
     
     t = normalize_text(text)
     match = (
-        re.search(rf"\b{_COUNT_TOKEN}\s+(?:(?:adet|tane|ornek|gercek|olumsuz|olumlu|negatif|pozitif|steam)\s+)*yorum\w*", t)
+        re.search(rf"\b{_COUNT_TOKEN}\s+(?:(?:adet|tane|ornek|gercek|olumsuz|olumlu|negatif|pozitif|steam|populer|begenilen|faydali|yararli|rastgele|farkli|yeni|baska|kisa|uzun|en|cok|iyi|kotu|ilginc|onemli)\s+)*yorum\w*", t)
         or re.search(rf"\byorum\w*\s+(?:\w+\s+){{0,2}}?{_COUNT_TOKEN}\s+(?:tane|adet)\w*", t )
         or re.search(rf"\b{_COUNT_TOKEN}\s+(?:tane|adet)\w*", t)
     )
@@ -485,6 +485,23 @@ _LANGUAGE_STEMS = {
     "ukraynaca": "uk", "arapca": "ar", "farsca": "fa", "azerbaycanca": "az",
     "azerice": "az", "japonca": "ja", "korece": "ko", "cince": "zh-CN",
 }
+
+
+_POPULAR_PATTERN = (
+    r"\bpopuler\w*|\ben\s+(?:cok\s+)?(?:begenil|faydali|yararli|oy\s+al|like)\w*"
+    r"|\bcok\s+begenil\w*|\bbegeni\s+(?:alan|sayi)\w*|\bone\s+cikan\w*"
+)
+
+
+def wants_popular(text: str) -> bool:
+    """"5 popüler yorum", "en çok beğenilen yorumlar": Steam'deki faydalı oyuna göre sırala."""
+    return bool(re.search(_POPULAR_PATTERN, normalize_text(text)))
+
+
+def wants_evaluation(text: str) -> bool:
+    """"5 yorum verip değerlendir", "bu yorumları özetle": yorumların etiket/konu özeti."""
+    return bool(re.search(r"\bdegerlendir\w*|\bozetle\w*|\banaliz\s+et\w*|\bincele(?:r\s+mi|yip|yin|)\b",
+                          normalize_text(text)))
 
 
 def wants_translation(text: str):
@@ -547,6 +564,8 @@ __all__ = [
     "extract_sample_count",
     "_LANGUAGE_STEMS",
     "wants_translation",
+    "wants_popular",
+    "wants_evaluation",
     "_translation_language_in",
     "MAX_QUESTION_CHARS",
     "_ENGLISH_HINT_WORDS",

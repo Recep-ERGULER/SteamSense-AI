@@ -11,7 +11,7 @@ from typing import Callable, Optional
 import pandas as pd
 
 from config import GAMES, SENTIMENT_COLUMN, SENTIMENT_REPORTS_DIR
-from src.chat_common import positive_share
+from src.chat_common import positive_share, topic_tr
 from src.text_utils import normalize_text
 
 # ==========================================================
@@ -28,10 +28,17 @@ _ALL_GAMES_PATTERNS = [
     r"\b(?:karsilastir|kiyasla|sirala)\w*\s+(?:\w+\s+)?oyunlar\w*",
     r"\ben\s+basarili\s+guncelleme\w*",
     r"\bhangi\s+guncelleme\w*\b.*\b(?:en|daha)\b",
+    # "En çok hangi güncellemede yorum var?", "En eski hangi güncelleme?"
+    r"\b(?:en|daha)\s+\w+\b.*\bhangi\s+guncelleme\w*",
     r"\boyunlar\w*\s+aras\w*",
+    # "Hangi oyunlarda güncelleme beğenildi?" (çoğul "oyunlar" tüm oyunları sorar)
+    r"\bhangi\s+oyunlar\w*",
+    # "Genel bir soru soruyorum, sadece NMS için değil"
+    r"\bsadece\s+\S+\s+(?:icin\s+)?degil\b",
+    r"\b(?:diger|baska)\s+oyunlar\w*",
 ]
 # "Hangi oyunu inceliyoruz?" proje bilgisidir, karşılaştırma değil.
-_NOT_COMPARISON = re.compile(r"\b(?:incele|analiz\s+ed|secil|destekle)\w*")
+_NOT_COMPARISON = re.compile(r"\b(?:incel|analiz\s+ed|secil|destekle)\w*")
 
 
 def is_game_comparison(question: str, named_games: list) -> bool:
@@ -43,6 +50,30 @@ def is_game_comparison(question: str, named_games: list) -> bool:
     if _NOT_COMPARISON.search(t):
         return False
     return any(re.search(p, t) for p in _ALL_GAMES_PATTERNS)
+
+
+def comparison_metric(question: str) -> str:
+    """Oyunlar arası soruda neye göre sıralanacağını bulur.
+
+    "positive" (varsayılan), "negative", "reviews_most", "reviews_least",
+    "date_oldest" veya "date_newest" döner. Böylece "En çok hangi güncellemede
+    yorum var?" ile "En eski güncelleme hangisi?" aynı tabloyla cevaplanmaz.
+    """
+    t = normalize_text(question)
+    if re.search(r"\ben\s+(?:eski|erken|once)\w*|\bilk\s+(?:guncelleme|yama|cikan)\w*", t):
+        return "date_oldest"
+    if re.search(r"\ben\s+(?:yeni|guncel|gec|son\b)\w*", t):
+        return "date_newest"
+    if re.search(r"\b(?:sikayet|sikay|olumsuz|kotu|begenilme|sevilme|basarisiz|nefret)\w*", t):
+        return "negative"
+    if re.search(r"\b(?:olumlu|iyi|begen|sevil|basarili|memnun)\w*", t):
+        return "positive"
+    if re.search(r"\byorum\w*", t):
+        if re.search(r"\b(?:en|daha)\s+az\b", t):
+            return "reviews_least"
+        if re.search(r"\b(?:en|daha)\s+(?:cok|fazla)\b", t):
+            return "reviews_most"
+    return "positive"
 
 
 def _game_row(key: str, load: Callable) -> Optional[dict]:
@@ -67,6 +98,7 @@ def _game_row(key: str, load: Callable) -> Optional[dict]:
     top_complaint = negative_topics.value_counts().index[0] if not negative_topics.empty else "—"
     return {
         "key": key, "name": GAMES[key]["name"], "update": GAMES[key]["update_name"],
+        "date": pd.to_datetime(GAMES[key]["update_date"]),
         "n": int(valid.sum()), "positive": rate(pd.Series(True, index=df.index)),
         "before": before, "after": after, "change": after - before,
         "top_complaint": top_complaint, "df": df, "labels": labels, "valid": valid,
@@ -82,11 +114,14 @@ def _topic_share(row: dict, topic: str) -> float:
     return share, negative
 
 
-def answer_game_comparison(keys: list, load: Callable, topic: Optional[str] = None) -> str:
+def answer_game_comparison(keys: list, load: Callable, topic: Optional[str] = None,
+                           metric: str = "positive") -> str:
     """Oyunların olumlu oranlarını ve güncelleme etkisini tabloda verir.
 
     topic verilirse ("Hangi oyunda performans şikâyeti daha çok?") oyunlar o
-    konuyu anan yorumların payına göre sıralanır.
+    konuyu anan yorumların payına göre sıralanır. metric (bkz.
+    comparison_metric) yorum sayısı ya da güncelleme tarihi sorularında
+    sıralamayı ve ilk cümleyi o soruya göre seçer.
     """
     keys = keys or list(GAMES)
     rows = [r for r in (_game_row(k, load) for k in keys) if r is not None]
@@ -97,7 +132,7 @@ def answer_game_comparison(keys: list, load: Callable, topic: Optional[str] = No
             r["topic_share"], r["topic_negative"] = _topic_share(r, topic)
         rows.sort(key=lambda r: r["topic_share"], reverse=True)
         lines = [
-            f"**{topic}** konusundan en çok **{rows[0]['name']}** yorumlarında söz ediliyor "
+            f"**{topic_tr(topic)}** konusundan en çok **{rows[0]['name']}** yorumlarında söz ediliyor "
             f"(yorumların %{rows[0]['topic_share']:.1f}'i), en az **{rows[-1]['name']}** "
             f"(%{rows[-1]['topic_share']:.1f}).",
             "",
@@ -110,22 +145,50 @@ def answer_game_comparison(keys: list, load: Callable, topic: Optional[str] = No
         lines += ["", "_Not: Konu etiketleri anahtar kelime ve anlamsal benzerlikle atanır; "
                       "oyunların güncellemeleri ve tarih aralıkları farklıdır._"]
         return "\n".join(lines)
-    rows.sort(key=lambda r: r["positive"], reverse=True)
-
     def pct(value):
         return "—" if pd.isna(value) else f"%{value:.1f}"
 
     def change(value):
         return "—" if pd.isna(value) else f"{value:+.1f} puan"
 
+    def update_label(r):
+        return f"**{r['name']}** – {r['update']} ({r['date']:%d.%m.%Y})"
+
     lines = []
-    if len(rows) == 2:
+    if metric in ("reviews_most", "reviews_least"):
+        rows.sort(key=lambda r: r["n"], reverse=metric == "reviews_most")
+        first, last = rows[0], rows[-1]
+        word, other = ("en çok", "en az") if metric == "reviews_most" else ("en az", "en çok")
+        lines.append(
+            f"İncelenen güncellemeler içinde {word} yorum {update_label(first)} "
+            f"için yazılmış: {first['n']:,} yorum. {other.capitalize()} yorum ise "
+            f"{update_label(last)} için ({last['n']:,} yorum)."
+        )
+    elif metric in ("date_oldest", "date_newest"):
+        rows.sort(key=lambda r: r["date"], reverse=metric == "date_newest")
+        first, last = rows[0], rows[-1]
+        word, other = ("en eski", "en yeni") if metric == "date_oldest" else ("en yeni", "en eski")
+        lines.append(
+            f"İncelenen güncellemelerin {word}si {update_label(first)}. "
+            f"{other.capitalize()}si ise {update_label(last)}."
+        )
+    elif metric == "negative":
+        rows.sort(key=lambda r: r["positive"])
+        worst, best = rows[0], rows[-1]
+        lines.append(
+            f"En olumsuz tepki {update_label(worst)} için: yorumların "
+            f"%{worst['positive']:.1f}'i olumlu. En az şikâyet alan ise "
+            f"{update_label(best)} (%{best['positive']:.1f} olumlu)."
+        )
+    elif len(rows) == 2:
+        rows.sort(key=lambda r: r["positive"], reverse=True)
         a, b = rows
         lines.append(
             f"**{a['name']}** yorumları daha olumlu: %{a['positive']:.1f}, "
             f"**{b['name']}** ise %{b['positive']:.1f} (fark {a['positive'] - b['positive']:.1f} puan)."
         )
     else:
+        rows.sort(key=lambda r: r["positive"], reverse=True)
         best, worst = rows[0], rows[-1]
         lines.append(
             f"En olumlu yorumlar **{best['name']}** (%{best['positive']:.1f}), "
@@ -142,13 +205,13 @@ def answer_game_comparison(keys: list, load: Callable, topic: Optional[str] = No
             )
     lines += [
         "",
-        "| Oyun | Güncelleme | Yorum | Olumlu oran | Öncesi | Sonrası | Değişim | En sık şikâyet konusu |",
-        "| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
+        "| Oyun | Güncelleme | Tarih | Yorum | Olumlu oran | Öncesi | Sonrası | Değişim | En sık şikâyet konusu |",
+        "| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | --- |",
     ]
     for r in rows:
         lines.append(
-            f"| {r['name']} | {r['update']} | {r['n']:,} | {pct(r['positive'])} | "
-            f"{pct(r['before'])} | {pct(r['after'])} | {change(r['change'])} | {r['top_complaint']} |"
+            f"| {r['name']} | {r['update']} | {r['date']:%d.%m.%Y} | {r['n']:,} | {pct(r['positive'])} | "
+            f"{pct(r['before'])} | {pct(r['after'])} | {change(r['change'])} | {topic_tr(r['top_complaint'])} |"
         )
     lines += [
         "",
@@ -410,7 +473,7 @@ _TOPIC_SECTION = (
     "**Konular:** 7 konu (performans, hatalar, grafik, dünya, oynanış, içerik, "
     "arayüz) önce anahtar kelimeyle, bulunamazsa Sentence Transformers "
     "(all-MiniLM-L6-v2) ile anlamsal benzerlikle atanır; benzerlik düşükse "
-    "yorum \"General / Other\" sayılır."
+    "yorum \"Genel / Diğer\" sayılır."
 )
 _CLEANING_SECTION = (
     "**Veri ve temizlik:** Her oyun için güncelleme gününden 30 gün önce ve "

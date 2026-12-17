@@ -20,7 +20,7 @@ import streamlit.components.v1 as components
 
 from config import GAMES, DEFAULT_GAME, SENTIMENT_COLUMN, get_game
 from src.chatbot import ask_chatbot, load_data as load_reviews
-from src.chat_common import negative_rate, positive_rate, positive_share
+from src.chat_common import negative_rate, positive_rate, positive_share, split_review_list, topic_tr
 from src.conversation import ollama_status, warm_up_model
 from src.chat_log import log_interaction
 from src.stream_pacer import next_reveal, reconcile
@@ -235,11 +235,11 @@ def language_picker(where):
         label_visibility="collapsed",
         on_change=_sync_language,
         args=(widget_key,),
-        help="Yorumların altındaki çeviri tuşları bu dile çevirir.",
+        help="Yorumların yanındaki çeviri tuşları bu dile çevirir.",
     )
 
 
-def translate_toggle(key, label=None, help_text=None):
+def translate_toggle(key, label=None, help_text=None, open_label="Çeviriyi gizle"):
     """Küçük çeviri tuşu. Açık/kapalı durumu döndürür."""
     lang = current_language()
     label = label or f"{language_name(lang)} diline çevir"
@@ -247,7 +247,7 @@ def translate_toggle(key, label=None, help_text=None):
     state_key = f"tr_open_{key}"
     is_open = st.session_state.get(state_key, False)
     st.button(
-        "Çeviriyi gizle" if is_open else label,
+        open_label if is_open else label,
         key=f"tr_btn_{key}",
         type="secondary",
         help=help_text,
@@ -671,37 +671,42 @@ def render_overview():
             with head_right:
                 language_picker("overview")
             latest = df.sort_values("review_date", ascending=False).head(6)
-            rows = [
-                {
-                    "date": r.review_date.strftime("%d.%m.%Y") if pd.notna(r.review_date) else "",
-                    "review": f"{number}. {r.review}",
-                    "segment": str(r.player_segment).replace(" Oynama Süresi", ""),
-                    "topic": r.topic,
-                    "sentiment": getattr(r, SENT),
-                }
-                for number, r in enumerate(latest.itertuples(), start=1)
-            ]
-            st.html(ui.review_table(rows))
-
-            # Her yorum için küçük çeviri tuşu (numaralar tablodakiyle aynı).
             latest_texts = [str(r.review) for r in latest.itertuples()]
             latest_keys = [f"latest_{r.Index}" for r in latest.itertuples()]
-            st.caption(f"Yorumu {language_name(current_language())} diline çevir:")
-            # Üçerli iki satır: dar ekranda tuş yazıları dikey kırılmasın.
-            per_row = 3
-            button_cols = []
-            for start in range(0, len(latest_texts), per_row):
-                button_cols += st.columns(per_row)[: len(latest_texts[start:start + per_row])]
-            opened = []
-            for number, (col, text, key) in enumerate(
-                zip(button_cols, latest_texts, latest_keys), start=1
-            ):
-                with col:
-                    if translate_toggle(key, label=f"Çevir {number}", help_text=f"{number}. yorumu {language_name(current_language())} diline çevir"):
-                        opened.append((number, text))
-            prefetch_translations([text for _, text in opened])
-            for number, text in opened:
-                show_translation(text, title=f"{number}. yorum")
+            # Çevirisi açık yorumların metni tabloda çeviriyle yer değiştirir.
+            prefetch_translations([
+                text for text, key in zip(latest_texts, latest_keys) if is_translation_open(key)
+            ])
+            lang = current_language()
+            for number, r in enumerate(latest.itertuples(), start=1):
+                key = f"latest_{r.Index}"
+                text = str(r.review)
+                opened = is_translation_open(key)
+                translated = (get_cached_translation(text, lang) or translate(text, lang)) if opened else None
+                shown = translated or text
+                with st.container(key=f"lrow_{number}"):
+                    text_col, button_col = st.columns([6, 1.5], vertical_alignment="center")
+                    with text_col:
+                        st.html(ui.review_item(
+                            number,
+                            r.review_date.strftime("%d.%m.%Y") if pd.notna(r.review_date) else "",
+                            str(r.player_segment).replace(" Oynama Süresi", ""),
+                            topic_tr(r.topic),
+                            getattr(r, SENT),
+                            shown,
+                            lang_note=(
+                                f"{language_flag(lang)} {language_name(lang)} çeviri" if translated
+                                else "Çeviri yapılamadı. İnternet bağlantısını kontrol edin." if opened
+                                else None
+                            ),
+                        ))
+                    with button_col:
+                        translate_toggle(
+                            key,
+                            label=language_name(lang),
+                            help_text=f"{number}. yorumu {language_name(lang)} diline çevir",
+                            open_label="Orijinal",
+                        )
 
     with right:
         with st.container(border=True):
@@ -715,7 +720,7 @@ def render_overview():
                 share = count / len(classified) * 100 if len(classified) else 0
                 neg = negative_rate(part)
                 rows_html.append(ui.list_row(
-                    topic_name,
+                    topic_tr(topic_name),
                     f"{fmt_int(count)} yorum · olumsuz {fmt_pct(neg)}",
                     ui.badge(fmt_pct(share), "up"),
                 ))
@@ -874,7 +879,7 @@ def render_topics():
             "Konu & Şikâyet",
             "Oyuncular nelerden bahsediyor?",
             "Konular anahtar kelime ve anlamsal benzerlikle atandı. Güvenilir konu "
-            "atanamayan yorumlar General / Other olarak ayrı tutulur.",
+            "atanamayan yorumlar Genel / Diğer olarak ayrı tutulur.",
         )
     )
 
@@ -890,7 +895,7 @@ def render_topics():
         ))
     with k2:
         html_card(ui.kpi_card(
-            "", "General / Other", fmt_int(general_count),
+            "", "Genel / Diğer", fmt_int(general_count),
             f'{ui.badge(fmt_pct(100 - classified_share), "neutral")} güvenilir konu yok',
         ))
     with k3:
@@ -907,7 +912,7 @@ def render_topics():
             counts = classified["topic"].value_counts().sort_values()
             shares = counts / counts.sum() * 100 if counts.sum() else counts
             fig = go.Figure(go.Bar(
-                x=counts.values, y=counts.index, orientation="h",
+                x=counts.values, y=[topic_tr(t) for t in counts.index], orientation="h",
                 marker=dict(color=ui.GREEN, cornerradius=8),
                 text=[f"{fmt_int(c)} · {fmt_pct(s)}" for c, s in zip(counts.values, shares.values)],
                 textposition="outside", cliponaxis=False,
@@ -924,7 +929,7 @@ def render_topics():
             neg = (classified.groupby("topic")[SENT].apply(lambda s: s.eq("Negative").mean() * 100).sort_values())
 
             fig = go.Figure(go.Bar(
-                x=neg.values, y=neg.index, orientation="h",
+                x=neg.values, y=[topic_tr(t) for t in neg.index], orientation="h",
                 marker=dict(color=ui.ORANGE, cornerradius=8),
                 text=[fmt_pct(v) for v in neg.values],
                 textposition="outside", cliponaxis=False,
@@ -952,7 +957,7 @@ def render_topics():
             else:
                 c = complaints.sort_values()
                 fig = go.Figure(go.Bar(
-                    x=c.values, y=c.index, orientation="h",
+                    x=c.values, y=[topic_tr(t) for t in c.index], orientation="h",
                     marker=dict(color=ui.INK, cornerradius=8),
                     text=[fmt_int(v) for v in c.values], textposition="outside", cliponaxis=False,
                     hovertemplate="<b>%{y}</b><br>%{x} olumsuz yorum<extra></extra>",
@@ -969,7 +974,7 @@ def render_topics():
                 st.html('<div class="ss-note">Hesaplanacak şikâyet yok.</div>')
             else:
                 top = int(complaints.iloc[0])
-                leaders = [name for name, value in complaints.items() if int(value) == top]
+                leaders = [topic_tr(name) for name, value in complaints.items() if int(value) == top]
                 title = " ve ".join(leaders)
                 tie_note = "Eşit sayıda yorum" if len(leaders) > 1 else "En çok olumsuz yorum alan konu"
                 st.html(
@@ -986,7 +991,7 @@ def render_topics():
                             <div class="ss-mini-value">{esc(fmt_int(len(classified_negative)))}</div>
                         </div>
                     </div>
-                    <div class="ss-callout">General / Other:
+                    <div class="ss-callout">Genel / Diğer:
                         {esc(fmt_int(len(negative_after) - len(classified_negative)))} olumsuz yorum
                     </div>
                     """
@@ -1054,7 +1059,8 @@ def render_reviews():
             )
         with f4:
             topic = st.selectbox(
-                "Konu", ["Tümü"] + sorted(df["topic"].dropna().unique().tolist())
+                "Konu", ["Tümü"] + sorted(df["topic"].dropna().unique().tolist(), key=topic_tr),
+                format_func=lambda v: v if v == "Tümü" else topic_tr(v),
             )
 
         search = st.text_input(
@@ -1132,6 +1138,8 @@ def render_reviews():
         shown[SENT] = shown[SENT].map(sentiment_tr).fillna(shown[SENT]).astype(str)
         # Steam etiketi düzeltilen yorumlar yıldızla işaretlenir.
         shown.loc[corrected, SENT] = shown.loc[corrected, SENT] + " *"
+        if "topic" in shown.columns:
+            shown["topic"] = shown["topic"].map(topic_tr)
         if "period" in shown.columns:
             shown["period"] = shown["period"].astype(str).str.replace("Güncelleme ", "", regex=False)
         if "player_segment" in shown.columns:
@@ -1174,14 +1182,30 @@ def render_reviews():
             str(shown.iloc[p]["review"]) for p in selected_rows
             if is_translation_open(f"reviews_{shown.index[p]}")
         ])
+        lang = current_language()
         for position in selected_rows:
             row_label = shown.index[position]
             text = str(shown.iloc[position]["review"])
-            st.html(
-                '<div style="margin-top:8px;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere">'
-                f'{esc(text[:1200] + ("…" if len(text) > 1200 else ""))}</div>'
-            )
-            translatable_review(text, key=f"reviews_{row_label}", label=f"{language_name(current_language())} diline çevir")
+            key = f"reviews_{row_label}"
+            text_col, button_col = st.columns([6, 1.3], vertical_alignment="top")
+            with button_col:
+                opened = translate_toggle(
+                    key,
+                    label=language_name(lang),
+                    help_text=f"Bu yorumu {language_name(lang)} diline çevir",
+                    open_label="Orijinal",
+                )
+            with text_col:
+                translated = (get_cached_translation(text, lang) or translate(text, lang)) if opened else None
+                if opened and not translated:
+                    st.caption("Çeviri yapılamadı. İnternet bağlantısını veya Ollama'nın açık olduğunu kontrol edin.")
+                shown_text = translated or text
+                st.html(
+                    '<div style="margin-top:8px;font-size:.92rem;line-height:1.5;overflow-wrap:anywhere">'
+                    f'{esc(shown_text[:1200] + ("…" if len(shown_text) > 1200 else ""))}</div>'
+                )
+                if translated:
+                    st.caption(f"{language_flag(lang)} {language_name(lang)} çeviri")
 
 
 # ==========================================================
@@ -1388,33 +1412,55 @@ def render_assistant_button():
         )
 
 
+def render_review_list(message_index, message, parts):
+    """Örnek yorum listesi: her yorumun yanında tuş; basınca metin çeviriyle yer değiştirir."""
+    header, items, footer = parts
+    lookup = review_lookup_for((message.get("metadata") or {}).get("game"))
+    keys = {rid: f"chat_{message_index}_{rid}" for _, rid, _ in items}
+    prefetch_translations([
+        lookup.get(rid) for rid in keys
+        if is_translation_open(keys[rid]) and lookup.get(rid)
+    ])
+
+    if header:
+        st.markdown(header)
+    lang = current_language()
+    for number, rid, body in items:
+        text_col, button_col = st.columns([6, 1.3], vertical_alignment="top")
+        original = lookup.get(rid)
+        with button_col:
+            opened = bool(original) and translate_toggle(
+                keys[rid],
+                label=f"{language_name(lang)}",
+                help_text=f"{number}. yorumu {language_name(lang)} diline çevir",
+                open_label="Orijinal",
+            )
+        with text_col:
+            if opened:
+                translated = get_cached_translation(original, lang) or translate(original, lang)
+                if translated:
+                    st.markdown(f"{number}. [review_id: {rid}] {translated}")
+                    st.caption(f"{language_flag(lang)} {language_name(lang)} çeviri")
+                    continue
+                st.caption("Çeviri yapılamadı. İnternet bağlantısını veya Ollama'nın açık olduğunu kontrol edin.")
+            st.markdown(f"{number}. [review_id: {rid}] {body}")
+    if footer:
+        st.markdown(footer)
+
+
 def render_chat_messages():
     for message_index, message in enumerate(st.session_state.messages):
         with st.chat_message(message["role"]):
-            st.markdown(message["content"])
-
             # Cevapta çeviri zaten varsa ayrıca tuş gösterme.
             content_text = str(message["content"])
             already_translated = "Türkçesi:**" in content_text or "**Çeviri (" in content_text
+            parts = None
             if message["role"] == "assistant" and not already_translated:
-                review_ids = message_review_ids(message)
-                if review_ids:
-                    lookup = review_lookup_for(
-                        (message.get("metadata") or {}).get("game")
-                    )
-                    prefetch_translations([
-                        lookup.get(review_id) for review_id in review_ids
-                        if is_translation_open(f"chat_{message_index}_{review_id}")
-                    ])
-                    for number, review_id in enumerate(review_ids, start=1):
-                        text = lookup.get(review_id)
-                        if text:
-                            translatable_review(
-                                text,
-                                key=f"chat_{message_index}_{review_id}",
-                                label=f"Yorum {number}: {language_name(current_language())} çeviri",
-                                title=f"{number}. yorum",
-                            )
+                parts = split_review_list(content_text)
+            if parts:
+                render_review_list(message_index, message, parts)
+            else:
+                st.markdown(message["content"])
 
             if message["role"] == "assistant" and "metadata" in message:
                 metadata = message["metadata"]
@@ -1438,7 +1484,7 @@ def render_chat_messages():
                         st.caption("DUYGU")
                         st.write(display_value(metadata.get("sentiment")))
                         st.caption("KONU")
-                        st.write(display_value(metadata.get("topic")))
+                        st.write(display_value(topic_tr(metadata["topic"]) if metadata.get("topic") else None))
                         st.caption("KAYNAK / MODEL GÜVENİ")
                         st.write(
                             f"{display_value(metadata.get('intent_source'))} / "

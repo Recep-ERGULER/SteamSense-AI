@@ -9,7 +9,7 @@ import re
 from typing import Optional
 from src.text_utils import normalize_text, contains_any
 from src.chat_common import ANALYSIS_INTENTS, GENERAL_TOPIC
-from src.chat_parsing import _translation_language_in, count_segment_mentions, extract_period, extract_sample_count, extract_segment, extract_sentiment, extract_topic, wants_translation
+from src.chat_parsing import _translation_language_in, count_segment_mentions, extract_period, extract_sample_count, extract_segment, extract_sentiment, extract_topic, wants_evaluation, wants_translation
 
 
 # ==========================================================
@@ -48,17 +48,24 @@ def example_follow_up(question, history):
         count is not None
         or requested_language
         or re.search(r"\b(?:yorum\w*|daha|tane\w*|istemis\w*|istedi\w*|bunlar\w*|onlar\w*)\b", t)
+        or wants_evaluation(question)
     )
     if not cue:
         return None
 
     return {
         **{key: previous[key] for key in ("segment", "period", "sentiment", "topic")},
-        "sample_count": count or 3,
+        "sample_count": count or len(previous["shown_ids"]) or 3,
         # Yeni bir dil istendiyse o dil, yoksa önceki cevabın dili.
         "translate": requested_language or previous["translated"],
         # "2 tane daha" → daha önce gösterilenleri tekrar gösterme.
         "exclude_ids": previous["shown_ids"] if re.search(r"\bdaha\b|\bbaska\w*|\byeni\w*", t) else [],
+        # "Neden değerlendirmedin?": yeni yorum değil, gösterilen yorumlar değerlendirilir.
+        "only_ids": (
+            previous["shown_ids"]
+            if wants_evaluation(question) and count is None
+            and not re.search(r"\bdaha\b|\bbaska\w*|\byeni\w*", t) else []
+        ),
     }
 
 
@@ -119,28 +126,18 @@ def wants_comparison_report(question: str) -> bool:
     )
 
     groups = bool(
-        re.search(
-            r"\b(?:grup\w*|segment\w*)\b",
-            t,
-        )
+        re.search(r"\b(?:grup\w*|segment\w*)\b",t,)
         or "oynama suresi" in t
         or "oynama sureleri" in t
     )
 
-    metrics = bool(
-        re.search(
-            r"\b(?:oran\w*|yuzde\w*|duygu\w*|"
-            r"memnun\w*|olumlu|olumsuz)\b",
-            t,
-        )
-    )
+    metrics = bool(re.search(r"\b(?:oran\w*|yuzde\w*|duygu\w*|" r"memnun\w*|olumlu|olumsuz)\b",t,))
 
     one_period = before or after
 
     # "Sonuçlar ne gösteriyor?", "Kısaca özet geçer misin?", "En önemli bulgune?"
     #  dönem ve grup özetini veren karşılaştırma raporu.
-    if re.search(r"\bsonuclar\w*\s+(?:\w+\s+)?ne\s+goster\w*|\bozet\w*|\bbulgu\w*"
-                 r"|\brapor\w*\s+(?:hazirla|olustur|yaz|cikar|ver)\w*|\bsunum\w*", t):
+    if re.search(r"\bsonuclar\w*\s+(?:\w+\s+)?ne\s+goster\w*|\bozet\w*|\bbulgu\w*" r"|\brapor\w*\s+(?:hazirla|olustur|yaz|cikar|ver)\w*|\bsunum\w*", t):
         return True
 
     
@@ -177,8 +174,7 @@ def _contains_any(text: str, patterns) -> bool:
     return contains_any(text, patterns)
 
 
-_POSITIVE_REASON = re.compile(
-    r"\b(?:neden|niye|nicin|sebep\w*|sebeb\w*)\b"
+_POSITIVE_REASON = re.compile(r"\b(?:neden|niye|nicin|sebep\w*|sebeb\w*)\b"
 )
 
 
@@ -311,6 +307,12 @@ def rule_intent(question: str) -> Optional[str]:
     if asks_reason and negative_context:
         return "top_complaints"
 
+    # "Güncelleme sonrası oyuncuların sevmediği taraf nedir?"
+    if re.search(r"\b(?:sevme|begenme|hoslanma)\w*", t) and re.search(
+        r"\b(?:nedir|neler\w*|ne|hangi\w*|taraf\w*|yon\w*|kisim\w*)\b", t
+    ):
+        return "top_complaints"
+
     # "Olumlu oran neden düştü?": düşüşün nedeni = şikâyet konuları.
     if asks_reason and re.search(r"\b(?:dustu|dusmus|azaldi|azalmis|geriledi|kotulesti)\b", t):
         return "top_complaints"
@@ -413,6 +415,20 @@ def rule_intent(question: str) -> Optional[str]:
     if re.search(r"\b(?:guncelleme|yama|update)\w*", t) and re.search(
         # Soru eki ünlü uyumuna göre "mı/mi/mu/mü" (normalize: mi/mu).
         r"\b(?:artir|azalt|iyilestir|kotulestir|dusur|yukselt|etkile)\w*\s+m[iu]\b", t
+    ):
+        return "before_after"
+
+    # "Güncellemeden sonra ne oldu?", "Oyuncular nasıl tepki gösterdi?":
+    # güncellemenin etkisi = önce/sonra karşılaştırması.
+    if re.search(r"\bnasil\s+(?:bir\s+)?tepki\w*|\btepki\w*\s+(?:nasil|ne)\b", t) or (
+        re.search(r"\bne\s+(?:oldu|olmus|degisti)\b", t)
+        and re.search(r"\b(?:guncelleme|yama|update|sonra|sonrasi)\w*", t)
+    ):
+        return "before_after"
+
+    # "Güncelleme sonrası oynanabilirlik arttı mı?": dönem karşılaştırması.
+    if re.search(r"\bsonra\w*", t) and re.search(
+        r"\b(?:artti|azaldi|iyilesti|kotulesti|dustu|yukseldi|artmis|azalmis|iyilesmis|kotulesmis)\w*\s+m[iu]\b", t
     ):
         return "before_after"
 
@@ -667,15 +683,9 @@ def rule_intent(question: str) -> Optional[str]:
 # TAKİP SORULARI ("Peki düşük oynayanlar?")
 # ==========================================================
 
-_FOLLOW_UP_START = re.compile(
-    r"^(?:peki|ya|bir de|birde|o zaman|ayni|aynisi|bunu|bu sefer)\b"
-)
+_FOLLOW_UP_START = re.compile(r"^(?:peki|ya|bir de|birde|o zaman|ayni|aynisi|bunu|bu sefer)\b")
 
-
-_ALL_GROUPS = re.compile(
-    r"\b(?:tum|butun|her|uc)\s+(?:oyuncu\s+)?(?:grup|segment)\w*"
-)
-
+_ALL_GROUPS = re.compile(r"\b(?:tum|butun|her|uc)\s+(?:oyuncu\s+)?(?:grup|segment)\w*")
 
 def _last_analysis_metadata(history):
     """Son asistan cevabı bir veri analiziyse onun intent ve filtrelerini döndürür."""

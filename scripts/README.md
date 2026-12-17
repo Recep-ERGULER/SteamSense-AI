@@ -26,5 +26,6 @@ Hepsi proje klasöründen çalıştırılır, ör. `python scripts/veri/prepare_
 | --- | --- |
 | `test_chatbot_questions.py` | Soru bankası testi; `--files` ile `tests/data/degerlendirme/` setleri |
 | `test_chatbot_router.py` | Kural/model yönlendirme testi |
+| `test_gemma_intent.py` | Emin olunamayan sorularda Gemma sınıflandırmasının doğruluğu; `--log` ile kayıttaki anlaşılamayan sorular |
 | `generate_eval_questions.py` | `tests/data/degerlendirme/` ölçüm setlerini üretir |
 | `build_chat_vocabulary.py` | Yazım hatası düzeltici için `src/chat_vocabulary.txt` |
